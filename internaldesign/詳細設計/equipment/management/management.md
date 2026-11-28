@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v2.1 2026-11-28 |
+| 版 | v2.2 2026-11-29 |
 | Jira | ZPOP-68（C-01）、ZPOP-70（C-03）、ZPOP-73（C-06）、ZPOP-109（S-07）。C-02・C-04・C-05・C-07・C-08、S-08・S-09 は、作るときに書き足す |
 | 状態 | 作成中 |
 | もとにした設計書 | 機能一覧.md v1.0 の1章・4章（F-05〜F-07・F-09）、API設計.md v1.2 の2.3〜2.5・3.3・4.8、画面設計.md v1.3 の10〜12章（S-07 は v1.11 の10章）、画面一覧.md v1.0 の2章・7章（S-07・S-08 は v1.4）、データ設計.md v1.0 の2章・5.1・5.3・5.5〜5.7・6章 |
@@ -103,7 +103,7 @@ S-07 の分を書く（S-08・S-09 は、そのときに書く）。フォルダ
 | components/EquipmentSearchForm.tsx・EquipmentTable.tsx・EquipmentCard.tsx・searchConditions.ts | 探す条件、PC の表、スマートフォンのカード、探す条件の型と URL との変換 | S-07 |
 | api.ts・types.ts | getEquipmentList（C-01）・getCategoryOptions（K-01）・confirmEquipment（C-06）と、その型 | S-07 |
 | （共有）routes.tsx・common/components/menuItems.ts | `/equipment` の1行、メニュー「備品一覧」（権限項目なし。全員）の1行を足す | S-07 |
-| （共有）common/components/TopPlaceholderPage.tsx | `/` を開いたとき、homePage に合わせて /equipment・/my-equipment に移す。別の小さな MR にして先に main に入れる（S-07 の10章 No.3） | S-07（S-05 と共通） |
+| （共有）common/components/TopPlaceholderPage.tsx | `/` を開いたとき、homePage に合わせて移す。/my-equipment に移す分は、Client #19（ZPOP-442）で入った。/equipment に移す分は、S-07 の画面ができてから、S-07 の実装 MR の中で、1行足す（S-07 の10章 No.3） | S-07（S-05 と共通） |
 
 ### 2.3 足す Enum（common.constant）
 
@@ -134,7 +134,7 @@ S-07 の分を書く（S-08・S-09 は、そのときに書く）。フォルダ
 | 2 | 同じルール | 貸出中の決め方（R-2） | mine（B-01〜B-03）、importer、equipment の C-07・C-08 | 変えるときは、同じように直す（CLAUDE.md 5章） |
 | 3 | 同じテーブルを読む | categories・users・loans を読むだけ | category・user・loan | 対応なし |
 | 4 | common・Flyway・Enum | 今月確認済みの判定は common.calendar（取り込み済み。common.md 3.11）。Enum を5つ足した（2.3）。Flyway は変更なし | ― | 足した Enum を相手に伝える（CLAUDE.md 9章） |
-| 5 | 共有ファイル・同じ API | S-07 が、routes.tsx（`/equipment`）・menuItems.ts（備品一覧）に1行ずつ足し、common/components の TopPlaceholderPage で `/` を /equipment・/my-equipment に移す。K-01（category）を、S-07 の中から呼ぶ | 共通部品・mine（S-05）・category | TopPlaceholderPage は、S-05 の分と一緒に、別の小さな MR にして先に main に入れる（S-07 の10章 No.3）。K-01 は読むだけで、対応なし |
+| 5 | 共有ファイル・同じ API | S-07 が、routes.tsx（`/equipment`）・menuItems.ts（備品一覧）に1行ずつ足し、common/components の TopPlaceholderPage で `/` を /equipment に移す（/my-equipment に移す分は、Client #19 で入った）。K-01（category）を、S-07 の中から呼ぶ | 共通部品・mine（S-05）・category | TopPlaceholderPage の /equipment に移す1行は、S-07 の実装 MR の中で足す（S-07 の10章 No.3。共有ファイルなので、もう1人に伝える）。K-01 は読むだけで、対応なし |
 
 ## 4. 設計書にない判断
 
@@ -152,4 +152,4 @@ S-07 の分を書く（S-08・S-09 は、そのときに書く）。フォルダ
 | v1.2 | 2026-11-11 | C-06（ZPOP-73）の分を足した（1.1・1.3 の R-9・R-10・2章・3章）。C-01 の1件の形を作る処理を common.equipment.EquipmentSummaryAssembler にまとめた |
 | v2.0 | 2026-11-15 | パッケージ構成の変更で、api.equipment.management に作り直した（2026-11-15）。クラス名・パッケージ・Mapper のメソッドを新しい形（controller・service・validator・model、dao の Mapper と Example、手で書く Mapper、common の部品）に書き換えた。外から見た動きは変わらない。置き場所を equipment/management/management.md にし、2.1 のクラスの表を書き直した |
 | v2.1 | 2026-11-28 | S-07（ZPOP-109）の分を足した（版・Jira、1.2 の S-07、2.2）。あわせて、備品一覧を社員全員が使うことにしたため、C-01・C-02 の権限を「ログイン」にした（1.1・2.4。C-01 の詳細設計は v2.1） |
-
+| v2.2 | 2026-11-29 | TopPlaceholderPage の分担を直した（/my-equipment に移す分は Client #19 で入った。/equipment に移す分は、S-07 の実装 MR の中で足す。2.2・3章の No.5） |
