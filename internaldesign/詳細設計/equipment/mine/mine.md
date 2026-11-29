@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.12 2026-11-26 |
+| 版 | v1.13 2026-11-29 |
 | Jira | ZPOP-63（B-01）、ZPOP-65（B-03）、ZPOP-66（B-04）、ZPOP-107（S-05）、ZPOP-67（B-05）、ZPOP-64（B-02）。S-06 は、作るときに書き足す |
 | 状態 | 作成中 |
 | もとにした設計書 | 機能一覧.md v1.1 の1章・5章・7章（F-07・F-10・F-18・F-19）、API設計.md v1.4 の2.3〜2.5・3.2・4.5〜4.7、画面設計.md v1.8 の3章・4章・10章、画面一覧.md v1.1 の2章、データ設計.md v1.0 の2章・5.6・5.7。B-02・B-05 の分は、API設計.md v1.5 の2.5・3.2・4.6、画面設計.md v1.10 の4章、機能一覧.md v1.2 の5章（それぞれの詳細設計のもとにした設計書を見る） |
@@ -156,7 +156,7 @@ S-05（ZPOP-107）の分。フォルダは features/equipment/mine/（CLAUDE.md 
 | 6 | dao に足す部品 | EquipmentCustomMapper#selectByIdsForUpdate・#updateLastConfirmedOnByIds（B-04 の詳細設計の7章。`version = version + 1` の式で、1つの SQL でまとめて更新する）。初版で足した LoanCustomMapper#selectCurrentByEquipmentIdsForUpdate は、使わなくなるので、削除する（ほかの機能は使っていない）。**実装の修正（ZPOP-436）の MR のあとで、dao の変更だけの小さな MR にして、先に main に入れる**（2人で相談。dao のテスト（LoanCustomMapperTest の該当、CustomMapperBulkLockTest の貸出履歴の分）も一緒に直す） | 2人で共有するファイル（CLAUDE.md 9章。dao） | 実装の工程の前に、相手に伝える。dao の変更として、その変更だけの小さな MR にして、先に main に入れる（B-04 の実装 MR は、それがマージされてから） |
 | 7 | 同じルール | 確認のルール（最終確認日は今日、保存のたびに version +1、今月すでに確認済みでも誤りにしない、管理中の備品だけ、複数の行を押さえるときは備品の ID の小さい順） | equipment.management の C-06・E-02 | C-06 は作成済み。E-02（CSV で確認日を更新）の詳細設計を書くとき、同じにする（日付は CSV の値）。B-04 を直したら、C-06 も同じに直す。別件：C-06・B-03 は、読んだ version に 1 を足した値を Example で書き、B-04 は式（`version + 1`）。結果は同じだが、そろえるかは、実装の工程で、人に相談する |
 | 8 | 共有ファイルへの足し（Client） | src/routes.tsx に S-05 の1行（/my-equipment）、src/common/components/menuItems.ts にメニュー「自分の備品」の1行（LOAN_SELF） | 2人で共有するファイル（CLAUDE.md 9章：routes.tsx・共通ヘッダーのメニューは「1行足すだけにする」） | 実装の MR の説明に書いて、相手に伝える |
-| 9 | 共有ファイル（common）の変更 | src/common/components/TopPlaceholderPage.tsx に、homePage が MY_EQUIPMENT のとき /my-equipment に移す処理（S-05 の詳細設計の6章・10章 No.14）。影響する既存のテスト：tests/auth/login.spec.ts・tests/common/error-page.spec.ts・tests/common/shell.spec.ts（`top-placeholder` を見ている） | common の変更（CLAUDE.md 9章：2人で相談し、その変更だけの小さな作業にして、先に main に入れる） | 実装の MR とは別の小さな MR にする（人の確認は、まだ）。「S-05・S-07 ができたら置き換える」と決まっていた分の一部（S-07 の分は、S-07 のとき） |
+| 9 | 共有ファイル（common）の変更 | src/common/components/TopPlaceholderPage.tsx に、homePage が MY_EQUIPMENT のとき /my-equipment に移す処理（S-05 の詳細設計の6章・10章 No.14）。影響する既存のテスト：tests/auth/login.spec.ts・tests/common/error-page.spec.ts・tests/common/shell.spec.ts（`top-placeholder` を見ている）。総務の分（EQUIPMENT_LIST なら /equipment に移す）は、S-07 の実装（Client #21）で足した（S-07 の10章 No.3） | common の変更（CLAUDE.md 9章：2人で相談し、その変更だけの小さな作業にして、先に main に入れる） | 実装の MR とは別の小さな MR にする（人の確認は、まだ）。「S-05・S-07 ができたら置き換える」と決まっていた分の一部（S-07 の分は、S-07 のとき） |
 | 10 | dao に足す部品 | EquipmentCustomMapper#countAvailableBySearch・#selectAvailableBySearch と、dao.entity.custom.AvailableEquipmentSearchCondition（B-05 の詳細設計の7章。管理中・保管中の備品を探す SQL。C-01 の countBySearch・selectBySearch は変えない） | 2人で共有するファイル（CLAUDE.md 9章。dao） | 実装の工程の前に、相手に伝える。dao の変更として、その変更だけの小さな MR にして、先に main に入れる（B-05 の実装 MR は、それがマージされてから）。進め方は、人が決めた（2026-11-26）。**もう1人への連絡は、実装の前** |
 | 11 | 同じ弱点 | page が非常に大きいとき、飛ばす件数 `(page - 1) × 件数` を int で計算すると溢れ、500 になるおそれがある（独立レビューで見つけた）。B-05 の設計は、long で計算し、count 以上なら読まない形にした。C-01 の実装（EquipmentManagementSearchItemServiceImpl）にも同じ計算がある | equipment.management の C-01（実装済み）。ほかに、ページ分けのある API（D-01・E-04・G-01 など）を書くとき | C-01 は、別の小さな作業で直す（2026-11-26 に人が決めた。ZPOP-68 の実装の修正として、Jira の扱いは、そのとき決める）。ほかは、詳細設計を書くとき、同じ形にする |
 | 12 | 同じルールの食い違い | B-02 は、貸出履歴を押さえず、備品だけを押さえる。common.md 3.20 と B-03 の8章は、「貸出履歴 → 備品の順に、B-02・C-07・C-08 でもそろえる」と読める。D-02・D-03（備品を押さえずに貸出履歴を直す・取り消す）は、重複禁止に当たる最後の守りの経路で、行き違う可能性がある（推測。B-02 の独立レビュー） | common.md 3.20（2人で共有するファイル）、B-03 の8章、equipment.management の C-07・C-08・D-02・D-03 | B-02 の設計（備品だけを押さえる）は、人が決めた（2026-11-26）。common.md 3.20 と B-03 に、「B-02 は貸出履歴を押さえない」と一言足すのは、あとで2人で相談する（2人で共有するファイル）。D-02・D-03 の詳細設計を書くとき、備品を先に押さえるか確かめる |
@@ -188,3 +188,4 @@ S-05（ZPOP-107）の分。フォルダは features/equipment/mine/（CLAUDE.md 
 | v1.10 | 2026-11-26 | ZPOP-64：B-02 の分を足した（1.1 のリンク、1.3 の R-8、2.1 のクラスと dao、3章の No.5 に B-02 で決めたこと） |
 | v1.11 | 2026-11-26 | ZPOP-165：B-02 の独立レビューの指摘を直した（備品 → 貸出履歴（普通の SELECT）の順にした。3章の No.5 の古い文を整理し、No.12 を足した。2章・冒頭の書き方を B-02 まで含めた） |
 | v1.12 | 2026-11-26 | 人の確認：B-02 の押さえる順（3章 No.5・12）を、人が決めた。common.md への足しは、あとで相談する |
+| v1.13 | 2026-11-29 | 3章 No.9（TopPlaceholderPage の変更）に、総務の分（EQUIPMENT_LIST なら /equipment に移す）が S-07 の実装（Client #21）で入ったことを書いた。mine の動きは変えていない |
