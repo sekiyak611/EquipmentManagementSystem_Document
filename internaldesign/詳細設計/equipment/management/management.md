@@ -2,10 +2,10 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v2.3 2026-11-29 |
-| Jira | ZPOP-68（C-01）、ZPOP-70（C-03）、ZPOP-73（C-06）、ZPOP-109（S-07）。C-02・C-04・C-05・C-07・C-08、S-08・S-09 は、作るときに書き足す |
+| 版 | v2.4 2026-12-02 |
+| Jira | ZPOP-68（C-01）、ZPOP-69（C-02）、ZPOP-70（C-03）、ZPOP-73（C-06）、ZPOP-109（S-07）。C-04・C-05・C-07・C-08、S-08・S-09 は、作るときに書き足す |
 | 状態 | 作成中 |
-| もとにした設計書 | 機能一覧.md v1.0 の1章・4章（F-05〜F-07・F-09）、API設計.md v1.2 の2.3〜2.5・3.3・4.8、画面設計.md v1.3 の10〜12章（S-07 は v1.11 の10章）、画面一覧.md v1.0 の2章・7章（S-07・S-08 は v1.4）、データ設計.md v1.0 の2章・5.1・5.3・5.5〜5.7・6章 |
+| もとにした設計書 | 機能一覧.md v1.0 の1章・4章（F-05〜F-07・F-09）（C-02 は v1.3 の13章）、API設計.md v1.2 の2.3〜2.5・3.3・4.8（C-02 は v1.6）、画面設計.md v1.3 の10〜12章（S-07 は v1.11 の10章）、画面一覧.md v1.0 の2章・7章（S-07・S-08 は v1.4）、データ設計.md v1.0 の2章・5.1・5.3・5.5〜5.7・6章 |
 
 ## 1. 概要
 
@@ -20,7 +20,7 @@
 | ID | 操作 | URL | 内容 | 権限項目 | 画面 | 詳細設計 |
 |---|---|---|---|---|---|---|
 | C-01 | GET | /api/equipment | 備品を探す（絞り込み・並び替え・ページ分け） | ログイン（全員） | S-07 | [C-01_備品を探す.md](C-01_備品を探す.md) |
-| C-02 | GET | /api/equipment/{備品のID} | 備品1件と、その備品の貸出履歴（新しい順に5件）を返す | ログイン（全員） | S-08、S-09（編集） | まだ（ZPOP-69） |
+| C-02 | GET | /api/equipment/{備品のID} | 備品1件と、その備品の貸出履歴（新しい順に5件）を返す | ログイン（全員） | S-08、S-09（編集） | [C-02_備品1件を返す.md](C-02_備品1件を返す.md) |
 | C-03 | POST | /api/equipment | 備品を登録する | EQUIPMENT_CREATE | S-09 | [C-03_備品を登録する.md](C-03_備品を登録する.md) |
 | C-04 | PUT | /api/equipment/{備品のID} | 備品を変える | EQUIPMENT_UPDATE | S-09 | まだ（ZPOP-71） |
 | C-05 | DELETE | /api/equipment/{備品のID} | 備品を削除する | EQUIPMENT_DELETE | S-08 | まだ（ZPOP-72） |
@@ -57,7 +57,10 @@
 | R-9 | 「確認した」は最終確認日をその日の日付にする。確認できるのは管理中の備品だけ | 機能一覧 F-07、画面設計 10章 |
 | R-10 | 保存のたびに version を1増やす（最終確認日だけを変えるときも。2026-11-11 に人が決めた） | データ設計 2章 |
 
-C-01 で使うのは R-1〜R-5。C-03 で使うのは R-6〜R-8。C-06 で使うのは R-1〜R-3・R-9・R-10。
+| R-11 | 貸出履歴は、取り消されていないものを、貸出日の新しい順（同じ日は貸出履歴のIDの大きい順）に、最新5件まで返す | 画面設計 11章、データ設計 5.7（C-02。2026-12-02） |
+| R-12 | 保証切れ＝保証期日が今日（日本時間）より前。保証期日の当日は、まだ保証内 | 画面設計 11章（C-02。2026-12-02） |
+
+C-01 で使うのは R-1〜R-5。C-02 で使うのは R-1〜R-3・R-11・R-12。C-03 で使うのは R-6〜R-8。C-06 で使うのは R-1〜R-3・R-9・R-10。
 
 ### 1.4 定期実行
 
@@ -65,7 +68,7 @@ C-01 で使うのは R-1〜R-5。C-03 で使うのは R-6〜R-8。C-06 で使う
 
 ## 2. クラス・ファイル構成
 
-パッケージの頭の `jp.co.highjunk.equipment` は省いて書く。名前の付け方は CLAUDE.md 5章の命名規則。C-01・C-03・C-06 の分を書く。
+パッケージの頭の `jp.co.highjunk.equipment` は省いて書く。名前の付け方は CLAUDE.md 5章の命名規則。C-01・C-02・C-03・C-06 の分を書く。
 
 ### 2.1 Server
 
@@ -74,6 +77,9 @@ C-01 で使うのは R-1〜R-5。C-03 で使うのは R-6〜R-8。C-06 で使う
 | api.equipment.management.search.item.controller | EquipmentManagementSearchItemController・EquipmentManagementSearchItemRestInDto | C-01 の入口と、条件の形式のチェック（sort・page） | C-01 |
 | api.equipment.management.search.item.service | EquipmentManagementSearchItemService（インターフェース）・…ServiceImpl・…ServiceInDto | C-01 の業務の処理（読むだけなので `@Transactional` は付けない） | C-01 |
 | api.equipment.management.search.item.model | EquipmentManagementSearchItemRestOutDto（items の1件は中の Item） | C-01 の返す値（API設計 2.5 の形） | C-01 |
+| api.equipment.management.search.itemdetails.controller | EquipmentManagementSearchItemDetailsController | C-02 の入口（パスの id だけを受け取り、本文・クエリがないので RestInDto は作らない） | C-02 |
+| api.equipment.management.search.itemdetails.service | EquipmentManagementSearchItemDetailsService（インターフェース）・…ServiceImpl・…ServiceInDto | C-02 の業務の処理（読むだけだが、読み取り専用の `@Transactional(readOnly = true)`）。ServiceInDto に、あるか（@EquipmentExists） | C-02 |
+| api.equipment.management.search.itemdetails.model | EquipmentManagementSearchItemDetailsRestOutDto（貸出履歴の1件は中の LoanHistory） | C-02 の返す値（C-01 の1件の10項目に、ほかの項目と loans を足した、平らな形） | C-02 |
 | api.equipment.management.entry.item.controller | EquipmentManagementEntryItemController・EquipmentManagementEntryItemRestInDto | C-03 の入口と、受け取る値（形式のチェック。文字の項目は common.text.TextInputs#stripToNull で直す） | C-03 |
 | api.equipment.management.entry.item.service | EquipmentManagementEntryItemService（インターフェース）・…ServiceImpl・…ServiceInDto | C-03 の業務の処理（`@Transactional`）。ServiceInDto に管理番号の重なり（@EquipmentManagementNoNotDuplicated）と種別（@CategoryExists(forShare = true)） | C-03 |
 | api.equipment.management.entry.item.validator | EquipmentManagementEntryItemValidator・…ValidatorDto | 購入日・保証期日の決まり（今日の日付が要るので Validator） | C-03 |
@@ -81,13 +87,14 @@ C-01 で使うのは R-1〜R-5。C-03 で使うのは R-6〜R-8。C-06 で使う
 | api.equipment.management.update.confirmationitem.controller | EquipmentManagementUpdateConfirmationItemController | C-06 の入口（本文を受け取らないので RestInDto は作らない） | C-06 |
 | api.equipment.management.update.confirmationitem.service | EquipmentManagementUpdateConfirmationItemService（インターフェース）・…ServiceImpl・…ServiceInDto | C-06 の業務の処理（`@Transactional`）。ServiceInDto に、あるか（@EquipmentExists(forUpdate = true)）・管理中か（@EquipmentManaged） | C-06 |
 | api.equipment.management.update.confirmationitem.model | EquipmentManagementUpdateConfirmationItemRestOutDto | C-06 の返す値（C-01 の1件と同じ形） | C-06 |
-| common.equipment | EquipmentSummaryAssembler・EquipmentSummary | 備品の行から一覧の1件の形を作る（種別の名前・借用者の氏名を IN でまとめて読んで突き合わせる）。C-01・C-06 で使うので common（2026-11-15 に決めた） | C-01・C-06 |
-| common.validation | EquipmentManagementNoNotDuplicated・EquipmentExists・EquipmentManaged（中身は …Check）、CategoryExists（forShare を足した） | C-03・C-06 の DB との整合性のチェック | C-03・C-06 |
+| common.equipment | EquipmentSummaryAssembler・EquipmentSummary | 備品の行から一覧の1件の形を作る（種別の名前・借用者の氏名を IN でまとめて読んで突き合わせる）。C-01・C-06 で使うので common（2026-11-15 に決めた）。C-02 も、先頭の10項目に使う | C-01・C-02・C-06 |
+| common.validation | EquipmentManagementNoNotDuplicated・EquipmentExists・EquipmentManaged（中身は …Check）、CategoryExists（forShare を足した） | C-03・C-06 の DB との整合性のチェック。C-02 は、すでにある EquipmentExists（forUpdate なし）を使う | C-02・C-03・C-06 |
 | common.text | TextInputs#stripToNull | 文字の項目の直し方（前後の空白を取り除き、空なら null） | C-03 |
-| dao.mapper・dao.entity | EquipmentMapper・LoanMapper・CategoryMapper・UserMapper と、テーブルの形・Example | MyBatis Generator が作ったもの。足す（insertSelective）、最終確認日を変える（updateByExampleSelective）、IN でまとめて読む（selectByExample） | C-01・C-03・C-06 |
-| dao.mapper.custom | EquipmentCustomMapper（countBySearch・selectBySearch・selectByIdForUpdate）、UserCustomMapper（selectIdsByNameContaining）、CategoryCustomMapper（selectByIdForShare） | Example では書けない SQL（LOWER と LIKE の OR、管理中だけに効かせる条件、FOR UPDATE・FOR SHARE） | C-01・C-03・C-06 |
+| dao.mapper・dao.entity | EquipmentMapper・LoanMapper・CategoryMapper・UserMapper と、テーブルの形・Example | MyBatis Generator が作ったもの。足す（insertSelective）、最終確認日を変える（updateByExampleSelective）、IN でまとめて読む（selectByExample） | C-01・C-02・C-03・C-06 |
+| dao.mapper.custom | EquipmentCustomMapper（countBySearch・selectBySearch・selectByIdForUpdate）、UserCustomMapper（selectIdsByNameContaining）、CategoryCustomMapper（selectByIdForShare）、LoanCustomMapper（selectLatestByEquipmentId を足す。C-02 の貸出履歴の最新5件。LIMIT が Example で書けないため） | Example では書けない SQL（LOWER と LIKE の OR、管理中だけに効かせる条件、FOR UPDATE・FOR SHARE） | C-01・C-02・C-03・C-06 |
 | dao.entity.custom | EquipmentSearchCondition | 備品を探す条件（EquipmentCustomMapper に渡す。テーブルの行ではない） | C-01 |
 | （テスト）api.equipment.management.search.item | EquipmentManagementSearchItemApiTest | C-01 のテスト | C-01 |
+| （テスト）api.equipment.management.search.itemdetails | EquipmentManagementSearchItemDetailsApiTest | C-02 のテスト | C-02 |
 | （テスト）api.equipment.management.entry.item | EquipmentManagementEntryItemApiTest・EquipmentManagementEntryItemLockTest | C-03 のテストと、同時に種別を消されたときの守り（FOR SHARE）のテスト | C-03 |
 | （テスト）api.equipment.management.update.confirmationitem | EquipmentManagementUpdateConfirmationItemApiTest | C-06 のテスト | C-06 |
 
@@ -121,20 +128,22 @@ S-07 の分を書く（S-08・S-09 は、そのときに書く）。フォルダ
 |---|---|
 | common.error.ApiResponse | 成功の返す値を ok で包む |
 | common.error.BusinessRuleException・ApiMessages | sort・page が決まった値でないとき 400「入力内容に誤りがあります。」 |
-| common.security | C-01 は `@PreAuthorize("isAuthenticated()")`（ログイン中なら全員。2026-11-28 に人が決めた）。C-03 は EQUIPMENT_CREATE、C-06 は CONFIRM_ALL |
+| common.security | C-01・C-02 は `@PreAuthorize("isAuthenticated()")`（ログイン中なら全員。2026-11-28 に人が決めた）。C-03 は EQUIPMENT_CREATE、C-06 は CONFIRM_ALL |
 | common.calendar.MonthlyConfirmationRule | 今月の1日（SQL の条件）、今月確認済みか（返す値。common.md 3.11） |
 | common.error.FieldErrorException | C-03 の業務チェックの誤りを、入力欄のエラー（400）で返す |
-| common.security.LoginUserId・common.config（Clock） | C-03 で、作った人のユーザIDと、作った日時・今日 |
+| common.security.LoginUserId・common.config（Clock） | C-03 で、作った人のユーザIDと、作った日時・今日。C-02 は、保証切れの判断の今日（Clock）だけ使う |
 
 ## 3. ほかの機能への影響
 
 | No. | 種類 | 内容 | 相手（機能・部品） | 対応 |
 |---|---|---|---|---|
 | 1 | 同じルール | 「確認した」で最終確認日を今日にし、version を1増やす（R-9・R-10） | mine（B-04）、貸出・返却（B-02・B-03・C-07・C-08） | 作るときに同じようにする（version を増やすことを、それぞれの詳細設計に書く） |
-| 2 | 同じルール | 貸出中の決め方（R-2） | mine（B-01〜B-03）、importer、equipment の C-07・C-08 | 変えるときは、同じように直す（CLAUDE.md 5章） |
+| 2 | 同じルール | 貸出中の決め方（R-2） | mine（B-01〜B-03）、importer、equipment の C-01・C-02・C-06・C-07・C-08 | 変えるときは、同じように直す（CLAUDE.md 5章） |
 | 3 | 同じテーブルを読む | categories・users・loans を読むだけ | category・user・loan | 対応なし |
 | 4 | common・Flyway・Enum | 今月確認済みの判定は common.calendar（取り込み済み。common.md 3.11）。Enum を5つ足した（2.3）。Flyway は変更なし | ― | 足した Enum を相手に伝える（CLAUDE.md 9章） |
 | 5 | 共有ファイル・同じ API | S-07 が、routes.tsx（`/equipment`）・menuItems.ts（備品一覧）に1行ずつ足し、common/components の TopPlaceholderPage で `/` を /equipment に移す（/my-equipment に移す分は、Client #19 で入った）。K-01（category）を、S-07 の中から呼ぶ | 共通部品・mine（S-05）・category | TopPlaceholderPage の /equipment に移す1行は、S-07 の実装 MR（Client #21）の中で足した（S-07 の10章 No.3。共有ファイルなので、もう1人に伝える。伝えたかは人が確かめる）。K-01 は読むだけで、対応なし |
+| 6 | 同じ部品・同じルール | C-02 が EquipmentSummaryAssembler（C-01・C-06 と同じ）で先頭の10項目を作る（R-2・R-3）。貸出履歴の最新5件のため、LoanCustomMapper に selectLatestByEquipmentId を足す | loan（D-01 など。貸出履歴を探す別の API）、dao（LoanCustomMapper は共有） | LoanCustomMapper の足しを、もう1人に伝える（CLAUDE.md 9章。作り直しではなく、1つの手で書く SQL を足すだけ）。D-01 は別の API として作る。共有ファイルとしての進め方は、C-02 の実装 MR の中で足す（2026-12-02 に人が決めた。C-02 の12章の No.14。実装の前に、もう1人に伝える） |
+| 7 | 画面 | S-08・S-09（編集）が、C-02 を使う（返す値の形は C-02 の3章） | S-08・S-09 | それぞれの画面の詳細設計を書くときに、C-02 の3章を写す |
 
 ## 4. 設計書にない判断
 
@@ -154,3 +163,4 @@ S-07 の分を書く（S-08・S-09 は、そのときに書く）。フォルダ
 | v2.1 | 2026-11-28 | S-07（ZPOP-109）の分を足した（版・Jira、1.2 の S-07、2.2）。あわせて、備品一覧を社員全員が使うことにしたため、C-01・C-02 の権限を「ログイン」にした（1.1・2.4。C-01 の詳細設計は v2.1） |
 | v2.2 | 2026-11-29 | TopPlaceholderPage の分担を直した（/my-equipment に移す分は Client #19 で入った。/equipment に移す分は、S-07 の実装 MR の中で足す。2.2・3章の No.5） |
 | v2.3 | 2026-11-29 | S-07 の実装（Client #21）に合わせた：2.2 に equipmentDisplay.ts、TopPlaceholderPage の /equipment に移す分が入ったこと |
+| v2.4 | 2026-12-02 | C-02（ZPOP-69。ZPOP-185）の分を足した（版・Jira、1.1 のリンク、1.3 の R-11・R-12、2.1 のクラスと dao、2.4、3章の No.6・7）。詳細は [C-02_備品1件を返す.md](C-02_備品1件を返す.md) |
