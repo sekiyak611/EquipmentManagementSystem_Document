@@ -116,7 +116,7 @@ RestOutDto：`<頭>RestOutDto`
 2. `@PreAuthorize` で権限項目を確かめる（10章）。
 3. Controller が、RestInDto・パスの値・ログインしている人の ID から `<頭>ServiceInDto` を作り、`<頭>Service#xxx` を呼ぶ（中身は `<頭>ServiceImpl`。`@Transactional` を付けるなら、ここから8章の範囲）。
 4. ServiceImpl が、`@Transactional` の中で ServiceInDto を確かめる（ServiceInDtoChecker。DB との整合性と Enum。5章・6章）。業務チェックがあれば、読んだ値を `<頭>ValidatorDto` に入れて `<頭>Validator` を呼ぶ。守れなければ9章のエラーにする（返し方は CLAUDE.md 5章）。業務チェックがなければ Validator の所を消す。
-5. ServiceImpl が dao の Mapper で書き換える（7章）。
+5. ServiceImpl が、dao.criteria の Criteria クラスを呼んで書き換える（7章。common.md 3.22）。
 6. Controller が `<頭>RestOutDto` を `ApiResponse.ok(…)` で包んで返す。
 
 ```mermaid
@@ -125,13 +125,13 @@ sequenceDiagram
     participant Controller
     participant ServiceImpl
     participant Check as チェック用アノテーション（common.validation）
-    participant Mapper as dao の Mapper
+    participant Criteria as dao.criteria の Criteria クラス
     participant MySQL
     画面->>Controller: …（RestInDto）
     Controller->>ServiceImpl: xxx(ServiceInDto)（<頭>Service を通して呼ぶ）
     ServiceImpl->>Check: Bean Validation で確かめる
-    Check->>Mapper: selectByExample ／ countByExample
-    ServiceImpl->>Mapper: insert ／ updateByPrimaryKey …
+    Check->>Criteria: find… ／ exists… ／ count…
+    ServiceImpl->>Criteria: find… ／ insert… ／ update…
     ServiceImpl-->>Controller: 結果
     Controller-->>画面: <頭>RestOutDto
 ```
@@ -159,11 +159,11 @@ sequenceDiagram
 
 写したもと：データ設計.md vX.Y の○章
 
-<!-- Mapper は dao.mapper（MyBatis Generator が作る）か dao.mapper.custom（手で書く）。条件は Example の Criteria で書く（CLAUDE.md 5章）。チェック用アノテーションの中で読むものも書く（使う所の列に書く）。 -->
+<!-- ServiceImpl・チェック用アノテーションは、Mapper を直接使わず、dao.criteria の Criteria クラスのメソッドを呼ぶ（common.md 3.22）。「Criteria クラスのメソッド」には、そのメソッドを書き、「中で呼ぶ Mapper のメソッド」には、dao.mapper（MyBatis Generator が作る）か dao.mapper.custom（手で書く）のメソッドを書く。条件は Example の Criteria で書く（CLAUDE.md 5章）。チェック用アノテーションの中で読むものも書く（使う所の列に書く）。 -->
 
-| No. | Mapper のメソッド | 使う所 | 操作 | テーブル | 条件（Criteria） | 読む・書く列 | 件数 |
-|---|---|---|---|---|---|---|---|
-| 1 | CategoryMapper#selectByExample | `<頭>ServiceImpl#xxx` ／ `@…` の中 | SELECT | categories | `andIdEqualTo(id).andDeletedAtIsNull()` | id, name, version | 0〜1件 |
+| No. | Criteria クラスのメソッド | 中で呼ぶ Mapper のメソッド | 使う所 | 操作 | テーブル | 条件（Example の Criteria） | 読む・書く列 | 件数 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | CategoryCriteria#findById | CategoryMapper#selectByExample | `<頭>ServiceImpl#xxx` ／ `@…` の中 | SELECT | categories | `andIdEqualTo(id).andDeletedAtIsNull()` | id, name, version | 0〜1件 |
 
 - 手で書く Mapper（dao.mapper.custom）を使うときは、その SQL と、自動で作れない理由：なし ／ …
 - 複数のテーブルの突き合わせ方（JOIN とサブクエリは使わない）：…

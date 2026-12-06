@@ -60,7 +60,7 @@ argument-hint: "[まとまり（例：equipment.category）、API・画面の ID
 | externaldesign/画面一覧.md | 画面のアドレス、移り方、スマートフォン優先か |
 | externaldesign/データ設計.md | 使っているテーブル・列・制約。論理削除・version の使い方 |
 | externaldesign/機能一覧.md | 業務のルールが抜けていないか、設計書にない動きがないか |
-| internaldesign/CLAUDE.md | 4.1・4.3（置き場所）、5章（Service の interface と Impl、ServiceInDto は Controller で作る、チェックは RestInDto と ServiceInDto の2段、dao の Mapper と Criteria、JOIN・サブクエリ、N+1、Clock、`@PreAuthorize`、IDOR、`@Transactional`、Slack、`#{}`、論理削除、楽観ロック、ほかの API のパッケージを使わない、命名規則）、6章（テストの決まり） |
+| internaldesign/CLAUDE.md | 4.1・4.3（置き場所）、5章（Service の interface と Impl、ServiceInDto は Controller で作る、チェックは RestInDto と ServiceInDto の2段、dao.criteria の Criteria クラスと dao の Mapper・Example、JOIN・サブクエリ、N+1、Clock、`@PreAuthorize`、IDOR、`@Transactional`、Slack、`#{}`、論理削除、楽観ロック、ほかの API のパッケージを使わない、命名規則）、6章（テストの決まり） |
 | internaldesign/テスト方針.md | API ごとの ①〜⑤ のテスト、画面のテストの大きさ |
 | すでにある詳細設計（あれば） | 書き起こした中身との違い |
 

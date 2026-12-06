@@ -23,7 +23,7 @@ when_to_use: backend-impl・frontend-impl・backend-test・frontend-test・backe
 
 | 一般的な言い方 | このプロジェクト |
 |---|---|
-| Repository（データベースを読み書きする部品） | Mapper（`dao.mapper`。MyBatis Generator が作る。自動で作れない SQL は `dao.mapper.custom` に手で書く） |
+| Repository（データベースを読み書きする部品） | Criteria クラス（`dao.criteria`。手で書く。ServiceImpl などはこれを呼ぶ）。その中で Mapper（`dao.mapper`。MyBatis Generator が作る。自動で作れない SQL は `dao.mapper.custom` に手で書く）を使う |
 | Entity（テーブルの1行の形） | テーブルの形（`dao.entity`。MyBatis Generator が作る。取得の条件は同じ場所の Example） |
 | Request / Response DTO | `controller.<頭>RestInDto`（受け取る値）・`service.<頭>ServiceInDto`（Service に渡す値）・`model.<頭>RestOutDto`（返す値）。API のパッケージの中に置く |
 | カスタムバリデータ（自作のチェック） | チェック用アノテーション（`common.validation`。ConstraintValidator で中身を書く）。ServiceImpl の値が要る業務チェックは `validator.<頭>Validator`（渡す値は `<頭>ValidatorDto`） |

@@ -62,7 +62,7 @@ Server のフォルダ（`EquipmentManagementSystem_Server`）と Document の�
 - [ ] Controller に URL と操作が1つだけ。Controller は自分の API の interface を使い、ServiceImpl を直接使っていない。
 - [ ] Controller が、RestInDto・パスの値・ログインしている人の ID から ServiceInDto を作り、Service に渡している。Service が RestInDto やパスの値をそのまま受け取っていない。
 - [ ] 形式のチェックが RestInDto の印と Controller の `@Valid` にある。受け取った値だけで DB と照らして確かめられるものが、ServiceInDto の common.validation のチェック用アノテーションにあり、ServiceImpl の `@Transactional` の中で ServiceInDtoChecker で確かめている。ServiceImpl が読んだ・計算した値が要る業務チェックが、`validator.<頭>Validator` にあり、ServiceImpl が `<頭>ValidatorDto` を渡して、書き換えの前に呼んでいる（Controller から呼んでいない）。これらのチェックが ServiceImpl や Controller に直接書かれていない。
-- [ ] チェック用アノテーションの中と Validator が読むだけ（Mapper の select・count だけ）で、書き換えをしていない。
+- [ ] チェック用アノテーションの中と Validator が読むだけ（Criteria クラスの find・exists・count だけ）で、書き換えをしていない。
 - [ ] 業務のルールが Controller に書かれていない。（Controller から common.security.LoginSession を呼ぶのは、決まった例外なので指摘しない。CLAUDE.md 5章）
 - [ ] ほかの API のパッケージ（同じまとまりの API も）のクラスを import していない（import の行を見て確かめる）。使っているのは自分の API のパッケージと common・dao だけ。common・dao から api・batch を使っていない。循環がない。
 - [ ] Mapper・テーブルの形・Example の import が `dao.mapper`・`dao.entity` のもの。dao.entity をそのまま画面に返していない（RestOutDto に移している）。
@@ -71,12 +71,12 @@ Server のフォルダ（`EquipmentManagementSystem_Server`）と Document の�
 - [ ] common の部品（common.validation のチェック用アノテーションを足す・変えるのを含む）、Flyway のファイル、dao（MyBatis Generator の設定と作ったファイル）、build.gradle・settings.gradle、すでにある Enum を変えていたら、「2人で相談が必要な変更」として指摘する（CLAUDE.md 9章）。
 
 **データベースと SQL**
-- [ ] DB の読み書きが dao の Mapper と Example の Criteria で書かれている。手で書く SQL（dao.mapper.custom）は XML にあり、値は `#{}`。`${}` があれば、外から入る値でないかを確かめる（SQLインジェクション）。手で書く Mapper は、Example では書けないものだけ。
+- [ ] DB の読み書きが、`dao.criteria` の Criteria クラス（テーブルごとに1つ）の中だけで、Mapper と Example の Criteria で書かれている。ServiceImpl・Validator・Controller・チェック用アノテーションが、Mapper・Example を直接使っていない（詳細設計 common.md 3.22。まだ直していない既存のクラスは、例外）。手で書く SQL（dao.mapper.custom）は XML にあり、値は `#{}`。`${}` があれば、外から入る値でないかを確かめる（SQLインジェクション）。手で書く Mapper は、Example では書けないものだけ。
 - [ ] JOIN・サブクエリ（SQL の中の2つ目の SELECT）がない。
-- [ ] ループの中で Mapper を呼んでいない（N+1）。Criteria の `andIdIn`（手で書く XML なら `<foreach>`）でまとめて読んでいる。
+- [ ] ループの中で Criteria クラス・Mapper を呼んでいない（N+1）。Example の Criteria の `andIdIn`（手で書く XML なら `<foreach>`）でまとめて読んでいる。
 - [ ] 一覧・検索で削除済み（`deleted_at` が入った行）を出していない。削除は論理削除。
 - [ ] 編集は `version` で楽観ロックし、先に保存されていたら 409。
-- [ ] UPDATE・DELETE の条件（id、`deleted_at IS NULL`、`version`）が足りていて、条件の抜けで全件が変わらない（`updateByExample` などで Criteria が空になっていない）。
+- [ ] UPDATE・DELETE の条件（id、`deleted_at IS NULL`、`version`）が足りていて、条件の抜けで全件が変わらない（`updateByExample` などで Example の Criteria が空になっていない）。
 
 **安全と決まり**
 - [ ] すべての API に権限項目の確認（`@PreAuthorize`）がある。ログインなしで呼べる API は、API設計で決めたものだけ。

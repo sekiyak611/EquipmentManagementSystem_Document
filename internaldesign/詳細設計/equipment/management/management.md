@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v2.5 2026-12-06 |
+| 版 | v2.6 2026-12-07 |
 | Jira | ZPOP-68（C-01）、ZPOP-69（C-02）、ZPOP-70（C-03）、ZPOP-73（C-06）、ZPOP-72（C-05）、ZPOP-109（S-07）。C-04・C-07・C-08、S-08・S-09 は、作るときに書き足す |
 | 状態 | 作成中 |
 | もとにした設計書 | 機能一覧.md v1.0 の1章・4章（F-05〜F-07・F-09）（C-02 は v1.3 の13章）、API設計.md v1.2 の2.3〜2.5・3.3・4.8（C-02 は v1.6）、画面設計.md v1.3 の10〜12章（S-07 は v1.11 の10章）、画面一覧.md v1.0 の2章・7章（S-07・S-08 は v1.4）、データ設計.md v1.0 の2章・5.1・5.3・5.5〜5.7・6章（C-05 は、API設計.md v1.7 の2.4.1・3.3、画面設計.md v1.12 の11章、メッセージ一覧.md v2.0 の3章、データ設計.md v1.1） |
@@ -94,8 +94,9 @@ C-01 で使うのは R-1〜R-5。C-02 で使うのは R-1〜R-3・R-11・R-12。
 | api.equipment.management.delete.item.service | EquipmentManagementDeleteItemService（インターフェース）・…ServiceImpl・…ServiceInDto | C-05 の業務の処理（`@Transactional`）。ServiceInDto は `BaseServiceInDto`（common.validation）を継承し、あるか（@EquipmentExists(forUpdate = true)）・貸出中でないか（@EquipmentNotLent）を確かめる。返す値がないので RestOutDto は作らない | C-05 |
 | api.equipment.management.delete.item.validator | EquipmentManagementDeleteItemValidator・…ValidatorDto | 警告の判断（管理状態が「廃棄」「不明」で、warningConfirmed が false のとき、WarningException）。`validateWarning` だけを作る | C-05 |
 | common.equipment | EquipmentSummaryAssembler・EquipmentSummary | 備品の行から一覧の1件の形を作る（種別の名前・借用者の氏名を IN でまとめて読んで突き合わせる）。C-01・C-06 で使うので common（2026-11-15 に決めた）。C-02 も、先頭の10項目に使う | C-01・C-02・C-06 |
-| common.validation | EquipmentManagementNoNotDuplicated・EquipmentExists・EquipmentManaged（中身は …Check）、CategoryExists（forShare を足した）、EquipmentNotLent（中身は EquipmentNotLentCheck。C-05 で足す。備品の貸出中の貸出履歴を、LoanMapper#countByExample で数える）、BaseServiceInDto（すべての ServiceInDto の親。common.md 3章） | C-03・C-05・C-06 の DB との整合性のチェック。C-02 は、すでにある EquipmentExists（forUpdate なし）を使う | C-02・C-03・C-05・C-06 |
+| common.validation | EquipmentManagementNoNotDuplicated・EquipmentExists・EquipmentManaged（中身は …Check）、CategoryExists（forShare を足した）、EquipmentNotLent（中身は EquipmentNotLentCheck。C-05 で足す。備品の貸出中の貸出履歴を、LoanCriteria#countLentByEquipmentId で数える）、BaseServiceInDto（すべての ServiceInDto の親。common.md 3章） | C-03・C-05・C-06 の DB との整合性のチェック。C-02 は、すでにある EquipmentExists（forUpdate なし）を使う | C-02・C-03・C-05・C-06 |
 | common.text | TextInputs#stripToNull | 文字の項目の直し方（前後の空白を取り除き、空なら null） | C-03 |
+| dao.criteria | EquipmentCriteria・LoanCriteria（C-05 で足す。common.md 3.22） | C-05 の DB の読み書き（ServiceImpl・チェック用アノテーションは、Mapper を直接使わず、これを呼ぶ）。EquipmentCriteria（findById・findByIdForUpdate・existsById・markDeleted）、LoanCriteria（countLentByEquipmentId）。C-01・C-02・C-03・C-06 は、別の作業で、同じ形に直す | C-05（ほかは、直す作業のとき） |
 | dao.mapper・dao.entity | EquipmentMapper・LoanMapper・CategoryMapper・UserMapper と、テーブルの形・Example | MyBatis Generator が作ったもの。足す（insertSelective）、最終確認日を変える（updateByExampleSelective）、IN でまとめて読む（selectByExample）、論理削除する（C-05。updateByExampleSelective）、貸出中の数を数える（C-05。LoanMapper#countByExample） | C-01・C-02・C-03・C-05・C-06 |
 | dao.mapper.custom | EquipmentCustomMapper（countBySearch・selectBySearch・selectByIdForUpdate）、UserCustomMapper（selectIdsByNameContaining）、CategoryCustomMapper（selectByIdForShare）、LoanCustomMapper（selectLatestByEquipmentId を足す。C-02 の貸出履歴の最新5件。LIMIT が Example で書けないため） | Example では書けない SQL（LOWER と LIKE の OR、管理中だけに効かせる条件、FOR UPDATE・FOR SHARE） | C-01・C-02・C-03・C-05（selectByIdForUpdate をそのまま使う）・C-06 |
 | dao.entity.custom | EquipmentSearchCondition | 備品を探す条件（EquipmentCustomMapper に渡す。テーブルの行ではない） | C-01 |
@@ -176,3 +177,4 @@ S-07 の分を書く（S-08・S-09 は、そのときに書く）。フォルダ
 | v2.3 | 2026-11-29 | S-07 の実装（Client #21）に合わせた：2.2 に equipmentDisplay.ts、TopPlaceholderPage の /equipment に移す分が入ったこと |
 | v2.4 | 2026-12-02 | C-02（ZPOP-69。ZPOP-185）の分を足した（版・Jira、1.1 のリンク、1.3 の R-11・R-12、2.1 のクラスと dao、2.4、3章の No.6・7）。詳細は [C-02_備品1件を返す.md](C-02_備品1件を返す.md) |
 | v2.5 | 2026-12-06 | C-05（ZPOP-72。ZPOP-197）の分を足した（版・Jira、1.1 のリンク、1.3 の R-13・R-14、2.1 のクラス、2.4、3章の No.4・8〜10）。詳細は [C-05_備品を削除する.md](C-05_備品を削除する.md)。警告の仕組みと、親の ServiceInDto（common.md）を使う最初の API。あわせて、コード側の「ユーザID」（users.id）を「内部ID」に書き直した（意味は変えていない。common.md 1章） |
+| v2.6 | 2026-12-07 | C-05 の DB の読み書きを Criteria クラス（dao.criteria。common.md 3.22）に直したことを、2.1 に反映した。C-01・C-02・C-03・C-06 は、まだ Mapper を直接使う（別の作業で直す） |

@@ -2,8 +2,8 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.36 2026-12-06 |
-| Jira | ZPOP-21（雛形：サーバー）、ZPOP-22（雛形：画面）、ZPOP-122（テーブルと最初のデータ）、ZPOP-55・56・57・103（ログインの最小限）、ZPOP-121（S-19 エラー）、ZPOP-123（Slack送信の部品）、ZPOP-124（アカウントロック。common.passwordlink）、ZPOP-72・ZPOP-197（C-05。警告・親の ServiceInDto・メッセージのコード。3.21）、ZPOP-447・ZPOP-448（ユーザID） |
+| 版 | v1.37 2026-12-07 |
+| Jira | ZPOP-21（雛形：サーバー）、ZPOP-22（雛形：画面）、ZPOP-122（テーブルと最初のデータ）、ZPOP-55・56・57・103（ログインの最小限）、ZPOP-121（S-19 エラー）、ZPOP-123（Slack送信の部品）、ZPOP-124（アカウントロック。common.passwordlink）、ZPOP-72・ZPOP-197（C-05。警告・親の ServiceInDto・メッセージのコード。3.21）、ZPOP-447・ZPOP-448（ユーザID）、ZPOP-198（Criteria クラス。3.22） |
 | もとにした設計書 | internaldesign/API設計.md v1.1 の2章・6章・7章、externaldesign/基本設計書.md v1.5 の4・5・6・9章、externaldesign/画面設計.md 1章・9章、externaldesign/画面一覧.md 7章、CLAUDE.md 3〜5章 |
 
 ## 1. 概要
@@ -117,6 +117,7 @@ CLAUDE.md 4.1 のとおり（2026-11-15 に変えた）。Mapper とテーブル
 |---|---|---|
 | Mapper（MyBatis Generator が作る） | dao.mapper | dao.mapper.UserMapper |
 | テーブルの形と Example（MyBatis Generator が作る） | dao.entity | dao.entity.User、dao.entity.UserExample |
+| DB の読み書き（条件を絞って読む・書き換える） | dao.criteria | dao.criteria.EquipmentCriteria（3.22。2026-12-07） |
 | 手で書く Mapper と、その結果の形 | dao.mapper.custom、dao.entity.custom | dao.mapper.custom.HealthCustomMapper、dao.entity.custom.EquipmentSearchCondition |
 | Mapper の XML | src/main/resources/jp/co/highjunk/equipment/dao/mapper/（手で書くものは custom/） | …/dao/mapper/custom/HealthCustomMapper.xml |
 | 受け取る値・返す値 | API のパッケージの controller・service・model | api.health.model.HealthRestOutDto |
@@ -549,7 +550,7 @@ B-01（一覧）と B-04（確認したあとの最新の一覧。「B-01 と同
 | WarningException | common.error | 警告の例外（RuntimeException。ApiException の仲間ではない。エラーではないため）。`List<String> codes`（警告のコードの配列。1つ以上）を持つ |
 | WarningData | common.error | 警告のときの data の形（`warning`＝いつも true、`messages`＝文の配列。API設計 2.4.1） |
 | GlobalExceptionHandler（足す） | common.error | WarningException を受けて、`ApiResponse.ok(new WarningData(true, 文の配列))`（200）で返す。ログは出さない（正常な動きのため）。ApiException の文も、コードなら ErrorMessages で文に直してから返す |
-| EquipmentNotLent（中身は EquipmentNotLentCheck） | common.validation | 備品のIDが、貸出中でないか。貸出中の貸出履歴（返却日が空・取り消されていない）を `LoanMapper#countByExample` で数え、1つでもあれば守れない。`@EquipmentExists(forUpdate = true)` のあとに動かす（Second・BusinessRule）。message はコード（E00022） |
+| EquipmentNotLent（中身は EquipmentNotLentCheck） | common.validation | 備品のIDが、貸出中でないか。貸出中の貸出履歴（返却日が空・取り消されていない）を `LoanCriteria#countLentByEquipmentId`（3.22）で数え、1つでもあれば守れない。`@EquipmentExists(forUpdate = true)` のあとに動かす（Second・BusinessRule）。message はコード（E00022） |
 
 **親の ServiceInDto の使い方**
 - 機能の ServiceInDto は `BaseServiceInDto` を継承する。コンストラクタは手で書き、親の `super(loginUserId, warningConfirmed)` を呼ぶ（Lombok の `@SuperBuilder` は使わない）。Controller が、RestInDto（やパスの値・クエリ）から、ServiceInDto に写す。
@@ -577,6 +578,42 @@ B-01（一覧）と B-04（確認したあとの最新の一覧。「B-01 と同
 - コードを定数にすること・properties とメッセージ一覧の食い違いをテストで防ぐことは、今回はしない（2026-12-06 に人が決めた）。
 
 **Server の決まりに足すこと**（`.claude/rules/java.md`。2人で相談する決まり。common の MR と同じ小さな MR で）：ServiceInDto は BaseServiceInDto を継承する・コンストラクタは手で書く、Validator のメソッド名（validateError・validateWarning）と呼ぶ順番、エラー・警告の文は errormessage.properties にコードで持つ。
+
+### 3.22 DB の読み書きは Criteria クラスに書く（dao.criteria。ZPOP-198。2026-12-07）
+
+**人が決めたのは、次の3つ**（2026-12-07。C-05 の実装（Server #58）のあとの指示）：①ServiceImpl では、DB から読む処理をしない。条件を絞って読む処理は、EquipmentCriteria のようなクラスに書く。②取得だけでなく、書き換えも、Criteria クラスに入れる。③置き場所は dao.criteria。今ある API も、まとめて直す（別の作業）。
+
+下の「決まり」のうち、Validator・Controller・チェック用アノテーション・common の部品にも広げること、メソッドの名前の付け方、`@Transactional` の置き場所、`ArchitectureTest` で禁止することは、**AI が足した案で、人の確認がまだ**（10章 No.31）。
+
+**決まり**
+- ServiceImpl・Validator・Controller・チェック用アノテーション（common.validation）・common の部品は、Mapper と Example を、直接使わない。DB の読み書き（取得も、書き換えも）は、`dao.criteria` の Criteria クラスのメソッドを呼んで行う。
+- Criteria クラスは、テーブルごとに1つ（`<テーブルの形>Criteria`。例：`EquipmentCriteria`、`LoanCriteria`）。`@Component`。中で、Mapper（dao.mapper）・手で書く Mapper（dao.mapper.custom）・Example の Criteria（条件の組み立て）を使い、条件を絞って読む・書き換える。**Example・Criteria の組み立ては、このクラスの中だけに書く**。
+- メソッドは、動きと条件が分かる名前にする：`find…`（0〜1件。なければ null）、`list…`（複数）、`exists…`、`count…`、`insert…`、`update…`・`markDeleted…`（書き換え。書き換えた件数を返す）。行を押さえるものは名前の最後に `ForUpdate`・`ForShare`。`deleted_at` がある表は、削除されていない行（`deleted_at IS NULL`）だけを対象にする条件を、いつも付ける。削除済みも対象にするメソッドは、名前に `IncludingDeleted` を付ける。`deleted_at` がない表（holidays・persistent_logins など）は、この条件を付けない。
+- 返すのは、テーブルの行（dao.entity。例：Equipment）、手で書く Mapper の結果の形（dao.entity.custom。例：CategoryEquipmentCount）、数・真偽。RestOutDto のような、画面へ返す形にはしない（それは ServiceImpl が作る）。条件が多いときの渡す値は、dao.entity.custom の形（例：EquipmentSearchCondition）を使う。
+- `@Transactional` は、これまでどおり ServiceImpl に付ける（Criteria クラスには付けない）。呼び出しは、呼ぶ側のまとまりの中で動く。
+- メソッドは、必要になったときに足す。同じ条件を書き写さず、すでにあるメソッドを使う（足す前に、そのテーブルの Criteria クラスを見る）。
+
+**C-05 で足すもの**
+
+| メソッド | 中で呼ぶ Mapper と条件 | 使う所 |
+|---|---|---|
+| EquipmentCriteria#findById(long id) | EquipmentMapper#selectByExample（`andIdEqualTo(id).andDeletedAtIsNull()`）。なければ null | ServiceImpl#delete |
+| EquipmentCriteria#findByIdForUpdate(long id) | EquipmentCustomMapper#selectByIdForUpdate。行を押さえて読む。なければ null | `@EquipmentExists(forUpdate = true)` |
+| EquipmentCriteria#existsById(long id) | EquipmentMapper#countByExample（`andIdEqualTo(id).andDeletedAtIsNull()`）が 1 以上 | `@EquipmentExists`（forUpdate なし。C-05 は使わないが、同じチェックの中で、Mapper を直接使わなくするために足す） |
+| EquipmentCriteria#markDeleted(long id, Long updatedBy, int version, LocalDateTime now) | EquipmentMapper#updateByExampleSelective（`andIdEqualTo(id).andDeletedAtIsNull()`。deleted_at・updated_at に now、updated_by、version を入れる）。件数を返す。`version` は**新しい値**（ServiceImpl が、読んだ今の version に 1 を足して渡す。Criteria クラスは足さない）。0件のときに NotFoundException を投げるのは ServiceImpl | ServiceImpl#delete |
+| LoanCriteria#countLentByEquipmentId(long equipmentId) | LoanMapper#countByExample（`andEquipmentIdEqualTo(equipmentId).andReturnedOnIsNull().andDeletedAtIsNull()`）。貸出中の数 | `@EquipmentNotLent` |
+
+**すでにある API・部品**
+- 今、Mapper を直接使っているのは、ServiceImpl 19、チェック用アノテーションの中身（…Check）14、common の部品 13クラス（common.calendar・common.equipment・common.passwordlink・common.security のクラスなど）、Validator 1。別の作業で、Criteria クラスを使う形に直す（C-05 の実装 MR には入れない）。直す作業の Jira は、人が決める（まだ）。
+- そのあいだ、すでにある詳細設計の7章の「Mapper のメソッド」は、「Criteria クラスの中で呼ぶ Mapper のメソッド」と読み替える（条件の中身は変わらない）。直す作業のときに、7章を Criteria クラスのメソッドの表に直す。
+- `ArchitectureTest` に、「dao.criteria のほかから、dao.mapper と dao.entity の Example への依存を禁止」を足す。直し終わっていないクラスは例外の一覧に入れ、直すたびに一覧から外す。`common.config.MyBatisConfig`（`@MapperScan`）は、Mapper の置き場所を指定する設定なので、恒久の例外にする。
+
+**Server の決まりに足すこと**（2人で相談する。CLAUDE.md 9章。実装の MR と同じ小さな MR で）：
+- `.claude/rules/java.md`：4.1 の dao の表と木に `dao.criteria` を足す。5章の「DB の読み書きは Mapper で行う」「チェック用アノテーションは Mapper を読める」を、「Criteria クラスを呼ぶ」に直す。名前の付け方（5章）に `<テーブルの形>Criteria` を足す。
+- `ArchitectureTest`：上の依存の禁止（例外の一覧つき）。
+- Document：`パッケージ構成変更/API_パッケージとクラス名_決定版.md` と、`internaldesign/CLAUDE.md` 9章の dao の行（dao.criteria を足す）。
+
+**テスト**：Criteria クラスは、API のテストで確かめる（条件どおりに読める・書き換わる）。条件が複雑なもの（期間の重なりなど）は、DB を使う単体テストを足してよい。
 
 ## 4. データベース
 
@@ -618,7 +655,7 @@ common には mapper（データベースを読み書きする部品）はない
 
 **2段目：DB との整合性と Enum のチェック（ServiceInDto）**
 - Controller が、RestInDto・パスの値・ログインしている人の ID から `<頭>ServiceInDto` を作る。
-- ServiceInDto に、common.validation の自作のチェック用アノテーションを付ける（中身は ConstraintValidator を実装した `<アノテーションの名前>Check`。Mapper を読む。読むだけ）。
+- ServiceInDto に、common.validation の自作のチェック用アノテーションを付ける（中身は ConstraintValidator を実装した `<アノテーションの名前>Check`。dao.criteria の Criteria クラス（3.22）を呼んで読む。読むだけ。2026-12-07 に、Mapper を直接読む形から変えた。まだ直していないものは、Mapper を直接読んでいる）。
 - ServiceInDto は、親の `BaseServiceInDto`（loginUserId・warningConfirmed。3.21）を継承する。
 - ServiceImpl が、`@Transactional` の中で、書き換えの前に ServiceInDtoChecker#check を呼ぶ。ServiceInDtoChecker は、Spring の Bean Validation（jakarta.validation.Validator）で、groups の順（ServiceCheckOrder.First → Second → groups なし）に確かめ、ある段で守れなければ、そこで止める。
 - 守れないときの返し方は、payload（ServiceErrorType）で決める。
@@ -790,6 +827,9 @@ API設計 6章の「データベースの接続先・ユーザ名・パスワー
 26. **警告を、Validator の `validateWarning` に書き、WarningException で返す（3.21）**：エラー用と警告用でメソッドを分ける。人が決めた（2026-12-06）。警告の文（W00088・W00089）の言い回しも、人が確認した（2026-12-06）。
 27. **開発用のユーザのユーザIDを S00001（総務）・E00001（一般社員）にした（4章）**：ユーザIDの追加（ZPOP-447）で、user_code が必須になったため、AI が決めた。外から見えない（開発とテストだけ）。まだ確認していない。
 28. **InitialAdminEmailCallback の名前を変えない（テーブル.md 7章の No.9）**：ユーザIDの確かめも足すが、変える範囲を小さくするため。名前と役割がずれるので、実装のときに変える案も人に確かめる。まだ確認していない。
+29. **DB の読み書きを Criteria クラス（dao.criteria）に書く（3.22）**：人が決めた（2026-12-07）。ServiceImpl では DB から読まない。対象は、取得も書き換えも。置き場所は dao.criteria。今ある API も、まとめて直す（別の作業）。
+30. **Criteria クラスやメソッドを足すのは、機能の作業の中で足してよい（3.22）**：MyBatis Generator が作るファイルと違い、手で書くものなので。足したら、相手に伝える。AI が決めた。まだ確認していない。
+31. **Criteria クラスの決まりを、Validator・Controller・チェック用アノテーション・common の部品にも広げた（3.22）**：C-05 の設計がチェック用アノテーションでも使うため、AI が決めた。あわせて、メソッドの名前の付け方（find…・list…・exists…・count…・ForUpdate・IncludingDeleted）、`@Transactional` は ServiceImpl のまま（Criteria クラスに付けない）、`ArchitectureTest` で依存を禁止すること（直し終わるまでは例外の一覧）も、AI の案。まだ確認していない。
 
 ## 11. 画面（Client）の共通部品
 
@@ -1004,3 +1044,4 @@ EquipmentManagementSystem_Client/
 | v1.34 | 2026-11-25 | ZPOP-107：3.19・3.20 の「写したもと」の画面設計の版を v1.8 に直した（内容は変えていない） |
 | v1.35 | 2026-11-28 | 障害 ZPOP-443：3.3 と 11.3 の2に、合言葉がまだないとき、画面は、最初の1回の取得（GET /api/health）が終わるまで、どの呼び出しも（GET も）待つことを足した（同時に出た別の呼び出しの応答が、クッキーの合言葉を上書きして、POST が 403 になる不具合を直すため） |
 | v1.36 | 2026-12-06 | ZPOP-72・ZPOP-197：3.21（親の ServiceInDto・警告・メッセージのコード）を足した。2.1 に、BaseServiceInDto・EquipmentNotLent・ErrorMessages・WarningException・WarningData・errormessage.properties を足した。3.6・5章・6章に、警告の返し方と Validator のメソッドの分け方を足した。ZPOP-447・ZPOP-448（ユーザID）：3.10 の LoginUserInfo に userCode、4章の開発用ユーザにユーザID、7.1 に app.initial-admin-id を足した。10章に No.24〜28 を足した。用語：コード側の「ユーザID」（users.id）を「内部ID」に書き直した（loginUserId・ログインの内部IDなど。意味は変えていない。1章に説明を足した）。入力欄ごとのエラー（errors の message）にも、コードを文に直す処理を使うと書いた（3.6・3.21）。ログに操作した人（userId）を付けることをやめた（3.4・2.1・2.2・3.1・8章・9章。2026-12-06 に人が決めた）。UserIdLogFilter・LogTestController・UserIdLogFilterTest は作らない（すでにあるものは別の作業で消す） |
+| v1.37 | 2026-12-07 | ZPOP-198：3.22（DB の読み書きは Criteria クラス（dao.criteria）に書く）を足した。2.3 に dao.criteria の行、10章に No.29・30 を足した。人が決めた（C-05 の実装 #58 のあと）。C-05 の設計は同じ日に直した。独立レビューの指摘を直した：3.21 の EquipmentNotLent・5章の2段目の書き方、3.22 の「返す形」「deleted_at の条件」「markDeleted の version」「Server の決まりに足すこと」、10章 No.29 の言い方と No.31（AI の案）を足した |
