@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.1 2026-12-06 |
+| 版 | v1.2 2026-12-06 |
 | Jira | ZPOP-93（サブタスク：[詳細設計] ZPOP-281。G-07 の分）、ZPOP-87（サブタスク：[詳細設計] ZPOP-257。G-01 の分） |
 | 状態 | 作成中（G-07・G-01 の分だけ。G-02〜G-06・I-01 と、画面（S-14・S-15）は、それぞれの詳細設計の工程で足す） |
 | もとにした設計書 | 機能一覧.md v1.3 の4章（F-12・F-13・F-18〜F-20）、API設計.md v1.6 の3.7、画面設計.md v1.11 の11・13・17章、データ設計.md v1.0 の2章・5.1・5.2・5.7 |
@@ -84,7 +84,7 @@ API ごとのパッケージ（api.user の下。その中を controller・servi
 | dao.entity.custom | UserSearchCondition（新しく作る。roleId・lockedOnly・keywordPattern・limit・offset） | 上の2つの SQL に渡す探す条件の入れ物（テーブルの1行ではないため） | G-01 |
 | dao.mapper | RoleMapper・LoanMapper（MyBatis Generator が作ったもの。Example の条件で読むだけ） | 権限の名前（`andIdIn`）と、借りている備品の貸出履歴（`andUserIdIn`・`andReturnedOnIsNull`・`andDeletedAtIsNull`）を、ページの分だけ1回で読む | G-01 |
 
-足す共通部品（common）・チェック用アノテーション：G-01 は、keyword の LIKE の特別な文字を打ち消す部品を、common.text から使う（G-01 の12章の No.5。部品そのものは、先に出す別の作業で足す。G-07 の12章 No.5 と C-01 の `escapeLike` を、同じ部品を使う形に直す範囲も、その作業で2人が決める）。それ以外はなし
+足す共通部品（common）・チェック用アノテーション：G-01・G-07 は、keyword の LIKE の特別な文字を打ち消す部品を、common.text から使う（G-01 の12章の No.5。部品は `common.text.LikeEscaper` としてマージ済み。G-07 も同じ部品を使う（G-07 の12章 No.5）。C-01 の `escapeLike` を直す範囲は、C-01 側の作業で2人が決める）。それ以外はなし
 
 ### 2.2 Client
 
@@ -102,14 +102,14 @@ API ごとのパッケージ（api.user の下。その中を controller・servi
 | common.error.BusinessRuleException・ApiMessages | keyword が100文字を超えたとき、page が 1 より小さいときの 400（errors なし） |
 | common.security（SecurityConfig・LoginRefreshFilter） | ログインしていなければ 401。Controller の `@PreAuthorize`（G-07 は `hasAuthority('LOAN_MANAGE')`、G-01 は `hasAuthority('USER_VIEW')`）が、権限がなければ 403 を返す |
 | common.constant.PermissionCode | USER_VIEW（G-01 の権限項目。すでにある） |
-| common.text（LIKE の特別な文字を打ち消す部品。足す予定） | G-01 が、keyword の `%`・`_`・`!` をふつうの文字にするために使う（G-01 の12章 No.5。先に出す別の作業で足す） |
+| common.text.LikeEscaper（LIKE の特別な文字を打ち消す部品。マージ済み） | G-01・G-07 が、keyword の `%`・`_`・`!` をふつうの文字にするために使う（G-07 の12章 No.5、G-01 の12章 No.5） |
 
 ## 3. ほかのまとまりへの影響
 
 | No. | 種類 | 内容 | 相手（まとまり・部品） | 対応 |
 |---|---|---|---|---|
 | 1 | dao（共有）に足す | `UserCustomMapper` に `selectOptionsByKeyword` を足し、`dao.entity.custom.UserOption` を作る | dao（もう1人と共有。UserCustomMapper は A-01・A-04・A-06・A-07・C-01 が使っている） | 実装の MR で足す。足すだけで、すでにあるメソッドは変えない。実装の前に、もう1人に伝える（CLAUDE.md 9章。G-07 の12章の No.6） |
-| 2 | 同じ形にそろえる | keyword の扱い（前後の空白を取り除く・小文字・LIKE の特別な文字を打ち消す）を、C-01 と同じにする | equipment.management（C-01） | G-07 の分は、C-01 は変えず、同じ処理を G-07 に書く（G-07 の12章の No.5）。G-01 は書き写さず、common.text の部品を使う（下の No.7） |
+| 2 | 同じ形にそろえる | keyword の扱い（前後の空白を取り除く・小文字・LIKE の特別な文字を打ち消す）を、C-01 と同じにする | equipment.management（C-01） | C-01 は、この作業では変えない（`escapeLike` を直す範囲は、C-01 側の作業で決める）。G-07・G-01 は書き写さず、common.text の `LikeEscaper` を使う（G-07 の12章の No.5。下の No.7） |
 | 3 | 同じテーブルを読む | users を読む | api.auth・equipment.management など | 読むだけなので、対応なし。users の列を変えるときは、ここも見直す |
 | 4 | この API を使う画面 | S-08 の貸出の登録ダイアログ、S-10 の貸出の修正ダイアログが、G-07 の返す値（G-07 の3章の形）で借用者を選ぶ。20件を超えるときは、画面は keyword で絞る作りにする | equipment.management の画面（S-08・S-10。これから作る） | 返す値の形・件数を変えるときは、使っている画面も直す |
 | 5 | 同じファイルを2人が作るかもしれない | G-02〜G-06・I-01 の詳細設計も、この `user/user.md` に足す。ほかの人が先に `user.md` を作ってマージする場合もある | api.user の担当者 | 先にマージされたほうが `user.md` を作り、あとの人は取り込んで、自分の API の行と、もとにした設計書・1.1 の表・変更履歴を足す。ぶつかったら人が手で直す |
@@ -128,3 +128,4 @@ API ごとのパッケージ（api.user の下。その中を controller・servi
 |---|---|---|
 | v1.0 | 2026-12-06 | 初版（ZPOP-281。G-07 の分） |
 | v1.1 | 2026-12-06 | G-01 の分を足した（ZPOP-87）。1.1・1.2・1.3（R-5〜R-7）・2.1・2.2・2.4・3章（No.2・6〜9）・4章 |
+| v1.2 | 2026-12-06 | G-07 が `LikeEscaper` を使う形に直した（ZPOP-281 の設計の修正。2.1の足す共通部品、2.4、3章 No.2） |
