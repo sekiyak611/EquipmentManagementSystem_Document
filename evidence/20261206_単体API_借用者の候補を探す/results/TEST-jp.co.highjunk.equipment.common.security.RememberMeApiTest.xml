@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ログインしたままにする" tests="24" skipped="0" failures="0" errors="0" timestamp="2026-12-06T08:43:55.873Z" hostname="DESKTOP-32H5PQ0" time="2.764">
+  <properties/>
+  <testcase name="合言葉を替えた直後（10秒以内）に、替える前のクッキーでもう一度来ても（画面を開いたときの、ほぼ同時の呼び出し）、盗まれたとは見ない：200。合言葉は替えず、新しいクッキーも渡さない" classname="jp.co.highjunk.equipment.common.security.RememberMeApiTest" time="0.076"/>
+  <testcase name="チェックを付けずにログインし直す：この端末の前のクッキーと行が消える。ほかの端末の分は残る" classname="jp.co.highjunk.equipment.common.security.RememberMeApiTest" time="0.171"/>
+  <testcase name="チェックを付けない・rememberMe がないログイン：クッキーも行もできない" classname="jp.co.highjunk.equipment.common.security.RememberMeApiTest" time="0.108"/>
+  <testcase name="ロックされている人でも、ログインしたままの端末は、自動ログインできる（画面設計 2.1 の6）" classname="jp.co.highjunk.equipment.common.security.RememberMeApiTest" time="0.069"/>
+  <testcase name="60日をすぎたクッキー（last_used が60日より前）：401。クッキーは消される" classname="jp.co.highjunk.equipment.common.security.RememberMeApiTest" time="0.064"/>
+  <testcase name="セッションがなくても、クッキーだけで自動ログインできる。合言葉は新しいものに替わり（番号は同じ）、新しいクッキーが渡される" classname="jp.co.highjunk.equipment.common.security.RememberMeApiTest" time="0.067"/>
+  <testcase name="チェックを付けてログイン：クッキー remember-me（HttpOnly・60日間）を渡し、persistent_logins に、その人のメールアドレスの行ができる" classname="jp.co.highjunk.equipment.common.security.RememberMeApiTest" time="0.062"/>
+  <testcase name="削除されたユーザ：401。クッキーは消される" classname="jp.co.highjunk.equipment.common.security.RememberMeApiTest" time="0.064"/>
+  <testcase name="ログアウト（A-02）：この端末の行とクッキーだけが消える。ほかの端末の「ログインしたまま」は残る" classname="jp.co.highjunk.equipment.common.security.RememberMeApiTest" time="0.121"/>
+  <testcase name="ログアウトで、クッキーがない端末：何も消えない（ほかの端末の行は残る）" classname="jp.co.highjunk.equipment.common.security.RememberMeApiTest" time="0.114"/>
+  <testcase name="パスワードを変更（A-07）：この端末が「ログインしたまま」でなければ、新しく作らない。ほかの端末の分は消える" classname="jp.co.highjunk.equipment.common.security.RememberMeApiTest" time="0.22"/>
+  <testcase name="59日前のクッキーは、まだ使える（境界値）" classname="jp.co.highjunk.equipment.common.security.RememberMeApiTest" time="0.063"/>
+  <testcase name="別の人のクッキーがある端末で、別の人としてログインすると、ログインした人として入る" classname="jp.co.highjunk.equipment.common.security.RememberMeApiTest" time="0.12"/>
+  <testcase name="猶予（10秒）をすぎたあとに、替える前のクッキーをもう一度使うと（盗まれたと見る）：401。その人の行がすべて消える（ほかの端末の分も）" classname="jp.co.highjunk.equipment.common.security.RememberMeApiTest" time="0.131"/>
+  <testcase name="読めないクッキー・でたらめなクッキー：500 にならず 401。クッキーは消される" classname="jp.co.highjunk.equipment.common.security.RememberMeApiTest" time="0.004"/>
+  <testcase name="パスワードを再設定（A-06）すると、その人の「ログインしたまま」がすべて消える。ほかの人の分は残る" classname="jp.co.highjunk.equipment.common.security.RememberMeApiTest" time="0.24"/>
+  <testcase name="自動ログインしたあとは、セッションで続く（クッキーなしでも、同じセッションなら使える。合言葉は、そのたびには替わらない）" classname="jp.co.highjunk.equipment.common.security.RememberMeApiTest" time="0.065"/>
+  <testcase name="画面のファイル（/api/ でないアドレス）では、自動ログインしない（クッキーの合言葉を替えない）" classname="jp.co.highjunk.equipment.common.security.RememberMeApiTest" time="0.064"/>
+  <testcase name="現在のパスワードを5回間違えて、この端末をログアウトさせたとき：この端末の行とクッキーだけが消える。ほかの端末の分は残る" classname="jp.co.highjunk.equipment.common.security.RememberMeApiTest" time="0.395"/>
+  <testcase name="行がない（消された）番号のクッキー：401。クッキーは消される" classname="jp.co.highjunk.equipment.common.security.RememberMeApiTest" time="0.063"/>
+  <testcase name="自動ログインできた人の権限項目は、ログインのときと同じ（読み直して返す）" classname="jp.co.highjunk.equipment.common.security.RememberMeApiTest" time="0.066"/>
+  <testcase name="パスワードの変更（A-07）に失敗（現在のパスワードが違う）：「ログインしたまま」は、どれも消えない" classname="jp.co.highjunk.equipment.common.security.RememberMeApiTest" time="0.175"/>
+  <testcase name="パスワードを変更（A-07）：ほかの端末の「ログインしたまま」は消える。この端末が「ログインしたまま」だったときは、この端末の分だけ新しい番号で作り直す" classname="jp.co.highjunk.equipment.common.security.RememberMeApiTest" time="0.225"/>
+  <testcase name="ログイン状態もクッキーもなければ、401（自動ログインを試みない）" classname="jp.co.highjunk.equipment.common.security.RememberMeApiTest" time="0.002"/>
+  <system-out><![CDATA[2026-12-06T17:43:55.874+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.common.security.RememberMeApiTest]: RememberMeApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-06T17:43:55.876+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.common.security.RememberMeApiTest
+2026-12-06T17:43:55.876+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.common.security.RememberMeApiTest]: RememberMeApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-06T17:43:55.877+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.testsupport.AuthApiTestBase]: AuthApiTestBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-06T17:43:55.877+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.common.security.RememberMeApiTest
+2026-12-06T17:43:55.933+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:55.937+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:56.007+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:56.007+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:56.062+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:56.064+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:56.119+09:00 INFO  userId=3 [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:56.178+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:56.233+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:56.289+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:56.292+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:56.359+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:56.360+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:56.423+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:56.427+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:56.493+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:56.494+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:56.552+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:56.556+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:56.616+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:56.618+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:56.671+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:56.674+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:56.675+09:00 INFO  userId=3 [Test worker] j.c.h.e.common.security.LoginSession - ログアウトしました
+2026-12-06T17:43:56.738+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:56.740+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:56.793+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:56.796+09:00 INFO  userId=3 [Test worker] j.c.h.e.common.security.LoginSession - ログアウトしました
+2026-12-06T17:43:56.854+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:56.856+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:56.907+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:57.015+09:00 INFO  userId=3 [Test worker] j.c.h.e.a.a.u.p.s.AuthUpdatePasswordServiceImpl - パスワードを変更しました（userId=3）
+2026-12-06T17:43:57.074+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:57.076+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:57.134+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:57.138+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:57.195+09:00 INFO  userId=3 [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=2）
+2026-12-06T17:43:57.259+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:57.263+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:57.319+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:57.322+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:57.330+09:00 WARN  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - 「ログインしたまま」のクッキーが、すでに使われたものでした。盗まれた可能性があるので、その人の「ログインしたまま」をすべて消しました
+2026-12-06T17:43:57.400+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:57.401+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:57.456+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:57.458+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:57.510+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=2）
+2026-12-06T17:43:57.510+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=2）
+2026-12-06T17:43:57.514+09:00 INFO  userId=- [Test worker] j.c.h.e.c.p.PasswordLinkIssuer - パスワード設定用のリンクを作りました（userId=3、用途=RESET）
+2026-12-06T17:43:57.572+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.p.u.s.AuthPasswordTokensUseServiceImpl - パスワードを設定しました（userId=3、用途=RESET）
+2026-12-06T17:43:57.636+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:57.637+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:57.701+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:57.701+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:57.763+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:57.764+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:57.818+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:57.820+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:57.874+09:00 WARN  userId=3 [Test worker] j.c.h.e.a.a.u.p.v.AuthUpdatePasswordValidator - パスワードを変更できませんでした（現在のパスワードが違う）
+2026-12-06T17:43:57.929+09:00 WARN  userId=3 [Test worker] j.c.h.e.a.a.u.p.v.AuthUpdatePasswordValidator - パスワードを変更できませんでした（現在のパスワードが違う）
+2026-12-06T17:43:57.989+09:00 WARN  userId=3 [Test worker] j.c.h.e.a.a.u.p.v.AuthUpdatePasswordValidator - パスワードを変更できませんでした（現在のパスワードが違う）
+2026-12-06T17:43:58.043+09:00 WARN  userId=3 [Test worker] j.c.h.e.a.a.u.p.v.AuthUpdatePasswordValidator - パスワードを変更できませんでした（現在のパスワードが違う）
+2026-12-06T17:43:58.095+09:00 WARN  userId=3 [Test worker] j.c.h.e.a.a.u.p.v.AuthUpdatePasswordValidator - パスワードを変更できませんでした（現在のパスワードが違う）
+2026-12-06T17:43:58.098+09:00 WARN  userId=3 [Test worker] j.c.h.e.c.s.LoginFailureRecorder - アカウントをロックしました（userId=3、失敗の回数=5）
+2026-12-06T17:43:58.098+09:00 INFO  userId=3 [Test worker] j.c.h.e.c.p.PasswordLinkIssuer - パスワード設定用のリンクを作りました（userId=3、用途=LOCK）
+2026-12-06T17:43:58.098+09:00 INFO  userId=3 [Test worker] j.c.h.e.common.security.LoginSession - ログアウトしました
+2026-12-06T17:43:58.161+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:58.164+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:58.225+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=2）
+2026-12-06T17:43:58.227+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=2）
+2026-12-06T17:43:58.288+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:58.291+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:58.344+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:58.349+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:58.404+09:00 WARN  userId=3 [Test worker] j.c.h.e.a.a.u.p.v.AuthUpdatePasswordValidator - パスワードを変更できませんでした（現在のパスワードが違う）
+2026-12-06T17:43:58.464+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:58.466+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:58.517+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-06T17:43:58.519+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+2026-12-06T17:43:58.626+09:00 INFO  userId=3 [Test worker] j.c.h.e.a.a.u.p.s.AuthUpdatePasswordServiceImpl - パスワードを変更しました（userId=3）
+2026-12-06T17:43:58.627+09:00 INFO  userId=3 [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=3）
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
