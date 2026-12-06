@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.13 2026-11-29 |
+| 版 | v1.14 2026-12-06 |
 | Jira | ZPOP-63（B-01）、ZPOP-65（B-03）、ZPOP-66（B-04）、ZPOP-107（S-05）、ZPOP-67（B-05）、ZPOP-64（B-02）。S-06 は、作るときに書き足す |
 | 状態 | 作成中 |
 | もとにした設計書 | 機能一覧.md v1.1 の1章・5章・7章（F-07・F-10・F-18・F-19）、API設計.md v1.4 の2.3〜2.5・3.2・4.5〜4.7、画面設計.md v1.8 の3章・4章・10章、画面一覧.md v1.1 の2章、データ設計.md v1.0 の2章・5.6・5.7。B-02・B-05 の分は、API設計.md v1.5 の2.5・3.2・4.6、画面設計.md v1.10 の4章、機能一覧.md v1.2 の5章（それぞれの詳細設計のもとにした設計書を見る） |
@@ -67,7 +67,7 @@ API ごとのパッケージ（api.equipment.mine の下。その中を controll
 |---|---|---|---|
 | api.equipment.mine.search.item.controller | EquipmentMineSearchItemController | B-01 の入口。ServiceInDto を作る | B-01 |
 | api.equipment.mine.search.item.service | EquipmentMineSearchItemService（interface）・EquipmentMineSearchItemServiceImpl | B-01 の業務の処理（`@Service`。読むだけなので `@Transactional` は付けない） | B-01 |
-| api.equipment.mine.search.item.service | EquipmentMineSearchItemServiceInDto | B-01 で Service に渡す値（ログインしている人のユーザIDだけ） | B-01 |
+| api.equipment.mine.search.item.service | EquipmentMineSearchItemServiceInDto | B-01 で Service に渡す値（ログインしている人の内部IDだけ） | B-01 |
 | api.equipment.mine.search.item.model | EquipmentMineSearchItemRestOutDto（中に Item） | B-01 で返す値。common.equipment の MyLoanList・MyLoanItem を写す | B-01 |
 | （テスト）api.equipment.mine.search.item | EquipmentMineSearchItemApiTest | B-01 のテスト | B-01 |
 | api.equipment.mine.update.returnitem.controller | EquipmentMineUpdateReturnItemController・EquipmentMineUpdateReturnItemRestInDto | B-03 の入口。RestInDto（memo）と形式のチェック（200文字）。ServiceInDto を作る | B-03 |
@@ -138,7 +138,7 @@ S-05（ZPOP-107）の分。フォルダは features/equipment/mine/（CLAUDE.md 
 
 | 部品 | 使い方 |
 |---|---|
-| common.security.LoginUserId | controller で `@AuthenticationPrincipal` から、ログインしている人のユーザIDを受け取る |
+| common.security.LoginUserId | controller で `@AuthenticationPrincipal` から、ログインしている人の内部IDを受け取る |
 | common.equipment.EquipmentSummaryAssembler（3.12） | 種別の名前と今月確認済みかを求める（C-01 と同じ部品） |
 | common.calendar.ReminderCalendar（3.18） | 今月の催促の日時・過ぎたか |
 | common.calendar.MonthlyConfirmationRule（3.11） | EquipmentSummaryAssembler の中で使う |
@@ -189,3 +189,4 @@ S-05（ZPOP-107）の分。フォルダは features/equipment/mine/（CLAUDE.md 
 | v1.11 | 2026-11-26 | ZPOP-165：B-02 の独立レビューの指摘を直した（備品 → 貸出履歴（普通の SELECT）の順にした。3章の No.5 の古い文を整理し、No.12 を足した。2章・冒頭の書き方を B-02 まで含めた） |
 | v1.12 | 2026-11-26 | 人の確認：B-02 の押さえる順（3章 No.5・12）を、人が決めた。common.md への足しは、あとで相談する |
 | v1.13 | 2026-11-29 | 3章 No.9（TopPlaceholderPage の変更）に、総務の分（EQUIPMENT_LIST なら /equipment に移す）が S-07 の実装（Client #21）で入ったことを書いた。mine の動きは変えていない |
+| v1.14 | 2026-12-06 | 用語の直し：コード側の「ユーザID」（users.id）を「内部ID」に書き直した（ユーザIDの追加（ZPOP-447）で、画面に出す「ユーザID」と区別するため。意味は変えていない。common.md 1章） |
