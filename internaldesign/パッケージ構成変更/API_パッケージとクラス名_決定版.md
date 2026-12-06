@@ -13,6 +13,7 @@
 | 役割 | `Controller`、`Service`（interface）、`ServiceImpl`、`RestInDto`（受け取る値の形式チェック）、`ServiceInDto`（DB との整合性と Enum のチェック） |
 | A-01〜A-08 | パッケージは下の表のとおりにし、新しい書き方（RestInDto・ServiceInDto・Lombok）で作り直す |
 | Mapper | `jp.co.highjunk.equipment.dao.mapper`（全 API で共通）。テーブルの形と Example（Criteria）は `dao.entity`。MyBatis Generator が作る |
+| DB の読み書き | `jp.co.highjunk.equipment.dao.criteria`（全 API で共通）。テーブルごとに `<テーブルの形>Criteria`（例：`EquipmentCriteria`）。ServiceImpl・チェック用アノテーションなどは、Mapper を直接使わず、これを呼ぶ（詳細設計 common.md 3.22。2026-12-07） |
 | API ではない処理 | Slack 催促の定期実行は `jp.co.highjunk.equipment.batch.reminder` |
 
 ```
@@ -30,6 +31,7 @@ jp.co.highjunk.equipment
 ├─ batch
 │  └─ reminder    Slack 催促の定期実行
 ├─ dao
+│  ├─ criteria    DB の読み書き（<テーブルの形>Criteria。手で書く）
 │  ├─ mapper      MyBatis Generator が作る Mapper（テーブルごと）
 │  └─ entity      テーブルの1行の形と Example（Criteria）
 └─ common         今のまま

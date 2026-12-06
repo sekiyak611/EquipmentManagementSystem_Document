@@ -114,6 +114,7 @@ Claude Code が毎回読む決まり。人が読んでも分かるように書�
 | common（Server・Client の共通部品）と 詳細設計/common.md | 変えるときは2人で相談し、その変更だけの小さな作業にして、先に main に入れる |
 | common.constant（Enum） | 新しい Enum を足すだけなら機能の作業の中で足してよい（相手に伝える）。既存を変えるときは相談 |
 | Server の dao（MyBatis Generator の設定と作ったファイル。dao.mapper.custom を含む） | 作り直すときは2人で相談し、その作業だけを先に main に入れる |
+| Server の dao.criteria（DB の読み書きの Criteria クラス。詳細設計 common.md 3.22） | 新しい Criteria クラスやメソッドを足すのは、機能の作業の中で足してよい（相手に伝える。同じ条件を書き写さず、すでにあるメソッドを使う）。すでにあるメソッドの条件を変えるときは相談 |
 | routes.tsx、共通ヘッダーのメニュー | 1行足すだけにする。ぶつかったら人が手で直す |
 | Flyway のファイル（Server の db/migration） | 足すときは、先に相手に伝える（同じ版の番号を使うと Flyway が止まる） |
 | Server の build.gradle・settings.gradle、Client の package.json | ライブラリを足すときは、2人で合意してから |

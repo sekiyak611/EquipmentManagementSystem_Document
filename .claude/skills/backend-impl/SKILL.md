@@ -41,7 +41,7 @@ argument-hint: "[タスク名かJiraの課題キー（例：種別管理、ZPOP-
 | internaldesign/詳細設計/ | common.md（使える共通部品）、お手本（作り直した equipment/category/）、このまとまりのフォルダ（あれば） |
 | internaldesign/パッケージ構成変更/API_パッケージとクラス名_決定版.md | 作る API のパッケージ名とクラス名の頭（`<頭>`） |
 
-次に、今のコードを調べる：お手本のコード（`api.equipment.category`。業務チェック（Validator）は `api.equipment.management.entry.item`・`api.auth.login`）、使う common の部品（common.validation のチェック用アノテーションを含む）、使う dao の Mapper と Example、同じルールを書いているほかのまとまり（貸出：equipment.mine・equipment.management（取込を含む）、確認：equipment.mine・equipment.management）。
+次に、今のコードを調べる：お手本のコード（`api.equipment.category`。業務チェック（Validator）は `api.equipment.management.entry.item`・`api.auth.login`）、使う common の部品（common.validation のチェック用アノテーションを含む）、使う dao.criteria の Criteria クラス（なければ足す）と、その中で使う dao の Mapper と Example、同じルールを書いているほかのまとまり（貸出：equipment.mine・equipment.management（取込を含む）、確認：equipment.mine・equipment.management）。
 
 設計書があいまい、または設計書どうしが食い違うときは、**実装を止めて人に質問する**（CLAUDE.md 2章）。推測で進めない。質問には「どの設計書の何章と何章が、どう食い違うか」と「考えられる案」を書く。
 
@@ -58,6 +58,7 @@ argument-hint: "[タスク名かJiraの課題キー（例：種別管理、ZPOP-
 | 作るもの | 置き場所 |
 |---|---|
 | API のクラス | その API のパッケージ（例：`api/equipment/category/update/item/`）の中を controller・service・validator・model に分けて置く（CLAUDE.md 4.1）。controller に `<頭>Controller`・`<頭>RestInDto`、service に interface の `<頭>Service`・中身の `<頭>ServiceImpl`（`@Service`）・`<頭>ServiceInDto`、model に `<頭>RestOutDto`、validator に `<頭>Validator`（`@Component`）・`<頭>ValidatorDto`。受け取る値・業務チェック・返す値がなければ、そのクラス（とパッケージ）は作らない |
+| DB の読み書き（Criteria クラス） | `dao/criteria/` に、テーブルごとに `<テーブルの形>Criteria`（`@Component`）。ServiceImpl・Validator・Controller・チェック用アノテーションは、Mapper・Example を直接使わず、これを呼ぶ（詳細設計 common.md 3.22）。メソッドは必要になったときに足し、足したら相手に伝える |
 | Mapper・テーブルの形・Example | 作らない。`dao.mapper`・`dao.entity` にある、MyBatis Generator が作ったものを使う。手で直さない。テーブルが変わったら作り直す（`.\gradlew.bat mybatisGenerator`。2人で相談してから。CLAUDE.md 9章） |
 | 自動で作れない SQL（件数をまとめる SQL など） | `dao/mapper/custom/` に手で書く Mapper、XML は `src/main/resources/jp/co/highjunk/equipment/dao/mapper/custom/`。作る前に、Example では書けない理由を作業メモに書く |
 | 自作のチェック用アノテーション | `common/validation/`（common の部品なので、新しく足すときは止めて人に相談する。CLAUDE.md 4.1・9章）。すでにあるものは使ってよい |
