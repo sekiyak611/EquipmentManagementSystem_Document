@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v2.9 2026-11-16 |
+| 版 | v2.10 2026-12-06 |
 | Jira | ZPOP-55（A-01）、ZPOP-56（A-02）、ZPOP-57（A-03）、ZPOP-103（S-01）、ZPOP-124（アカウントロック）、ZPOP-58（A-04）、ZPOP-59（A-05）、ZPOP-60（A-06）、ZPOP-61（A-07）、ZPOP-104（S-02）、ZPOP-105（S-03）、ZPOP-106（S-04）、ZPOP-125（ログインしたままにする） |
 | 状態 | 作成中 |
 | もとにした設計書 | 機能一覧.md v1.0 の4章（F-01・F-02）・8章、API設計.md v1.1 の2.2・3.1・4.1〜4.3・6章・7章、画面設計.md v1.1 の1・2章、データ設計.md v1.0 の5.1〜5.4、基本設計書.md v1.1 の5章 |
@@ -164,7 +164,7 @@ F-02：ログアウト。
 | 部品 | 使い方 |
 |---|---|
 | common.security.LoginSession（今回足す。common.md 3.10） | ログインを始める（セッションを作り直し、ログイン状態を入れる）・終える |
-| common.security.LoginUser（今回足す） | セッションに入れる「ログインしている人」（ユーザID・ログインした日時） |
+| common.security.LoginUser（今回足す） | セッションに入れる「ログインしている人」（内部ID・ログインした日時） |
 | common.security.LoginUserRefresher（今回足す） | APIを呼ぶたびに権限項目を読み直すための約束（インターフェース）。中身は同じ common.security の LoginUserRefresherImpl |
 | common.error.UnauthorizedException（今回足す） | 401 と文を返す |
 | common.error.ApiResponse | 成功の返す値を ok で包む |
@@ -177,7 +177,7 @@ F-02：ログアウト。
 | No. | 種類 | 内容 | 相手（機能・部品） | 対応 |
 |---|---|---|---|---|
 | 1 | common に足す | LoginUser・LoginUserRefresher・LoginRefreshFilter・LoginSession・UnauthorizedException、PasswordEncoder（bcrypt）の部品 | common（2人で共有） | common.md 3.10・6章に書く。今回の作業の中で入れる |
-| 2 | ログインしている人の取り方 | ほかの機能の controller は `@AuthenticationPrincipal LoginUserId user` で、ログインしている人のユーザID（user.getUserId()）を取る | すべての機能 | common.md 3.10 |
+| 2 | ログインしている人の取り方 | ほかの機能の controller は `@AuthenticationPrincipal LoginUserId user` で、ログインしている人の内部ID（user.getUserId()）を取る | すべての機能 | common.md 3.10 |
 | 3 | 権限項目の読み直し | APIを呼ぶたびに、users と role_permissions を読む SQL が2本出る | すべての API | 件数が少ない（社員数）ので、このままでよい |
 | 4 | テスト用・開発用のユーザ | テストと開発のデータベースに、ユーザが2人増える（common.md 4章） | テスト全部 | DatabaseMigrationTest の「ユーザは1人」の確かめを直す |
 | 5 | 画面のテスト | トップ（/）がログインの要る画面になる | tests/common の画面のテスト | ログインしてから確かめるように直す |
@@ -211,3 +211,4 @@ F-02：ログアウト。
 | v2.7 | 2026-11-16 | ZPOP-105：画面 S-03（パスワード設定）を足した（1章・1.2・2.2）。詳細は S-03_パスワード設定.md |
 | v2.8 | 2026-11-16 | ZPOP-106：画面 S-04（パスワード変更）を足した（1章・1.2・2.2）。詳細は S-04_パスワード変更.md |
 | v2.9 | 2026-11-16 | ZPOP-125：「ログインしたままにする」を足した（1章。common.md 3.17）。A-01・A-02・A-06・A-07・S-01 の詳細設計の該当の所を直した。 |
+| v2.10 | 2026-12-06 | ユーザIDの追加（ZPOP-447・448）：A-01・A-03 が返す data に userCode が増える（API設計 v1.7 の4.2）。ログインはメールアドレスのまま。あわせて、コード側の「ユーザID」（users.id）を「内部ID」に書き直した（意味は変えていない。common.md 1章） |

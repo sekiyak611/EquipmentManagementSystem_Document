@@ -2,10 +2,10 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.2 2026-12-06 |
+| 版 | v1.3 2026-12-06 |
 | Jira | ZPOP-93（サブタスク：[詳細設計] ZPOP-281。G-07 の分）、ZPOP-87（サブタスク：[詳細設計] ZPOP-257。G-01 の分） |
 | 状態 | 作成中（G-07・G-01 の分だけ。G-02〜G-06・I-01 と、画面（S-14・S-15）は、それぞれの詳細設計の工程で足す） |
-| もとにした設計書 | 機能一覧.md v1.3 の4章（F-12・F-13・F-18〜F-20）、API設計.md v1.6 の3.7、画面設計.md v1.11 の11・13・17章、データ設計.md v1.0 の2章・5.1・5.2・5.7 |
+| もとにした設計書 | 機能一覧.md v1.3 の4章（F-12・F-13・F-18〜F-20）、API設計.md v1.7 の3.7、画面設計.md v1.12 の11・13・17章、データ設計.md v1.1 の2章・5.1・5.2・5.7 |
 
 ## 1. 概要
 
@@ -20,7 +20,7 @@ G-01 は、F-12（ユーザ一覧）で、ユーザを探して一覧にする A
 
 ### 1.1 API一覧
 
-写したもと：API設計.md v1.6 の3.7。このファイルには、詳細設計を書いた API だけを載せる（G-02〜G-06・I-01 は、それぞれの詳細設計の工程で足す）。
+写したもと：API設計.md v1.7 の3.7。このファイルには、詳細設計を書いた API だけを載せる（G-02〜G-06・I-01 は、それぞれの詳細設計の工程で足す）。
 
 | ID | 操作 | URL | 内容 | 権限項目 | 画面 | パッケージ（クラス名の頭） | 詳細設計 |
 |---|---|---|---|---|---|---|---|
@@ -33,7 +33,7 @@ G-01 は、F-12（ユーザ一覧）で、ユーザを探して一覧にする A
 
 ### 1.3 業務のルール
 
-写したもと：データ設計.md v1.0 の2章・5.1・5.7、画面設計.md v1.11 の2.1・11・17章、API設計.md v1.6 の3.7
+写したもと：データ設計.md v1.1 の2章・5.1・5.7、画面設計.md v1.12 の2.1・11・17章、API設計.md v1.7 の3.7
 
 | No. | ルール | 写したもと |
 |---|---|---|
@@ -65,7 +65,7 @@ API ごとのパッケージ（api.user の下。その中を controller・servi
 | 〃 | UserSearchItemRestInDto | 画面から受け取る keyword・roleId・locked・page と、形式のチェック（`of`） | G-01 |
 | api.user.search.item.service | UserSearchItemService（interface）・UserSearchItemServiceImpl | G-01 の業務の処理（`@Service`。`@Transactional` は付けない。読むだけ。SQL は、ユーザの数・ユーザ・権限・貸出履歴の4回） | G-01 |
 | 〃 | UserSearchItemServiceInDto | G-01 で Service に渡す値（keyword・roleId・lockedOnly・page） | G-01 |
-| api.user.search.item.model | UserSearchItemRestOutDto | G-01 で返す、ページ分けの形（items・page・size・totalCount・totalPages）と、ユーザ1件（Item：id・name・email・roleName・loanCount・locked） | G-01 |
+| api.user.search.item.model | UserSearchItemRestOutDto | G-01 で返す、ページ分けの形（items・page・size・totalCount・totalPages）と、ユーザ1件（Item：id・userCode・name・email・roleName・loanCount・locked） | G-01 |
 | （テスト）api.user.search.item | UserSearchItemApiTest | G-01 のテスト | G-01 |
 | api.user.search.itemlist.controller | UserSearchItemListController | G-07 の入口。keyword を RestInDto で確かめ、ServiceInDto を作る | G-07 |
 | 〃 | UserSearchItemListRestInDto | 画面から受け取る keyword と、形式のチェック（`of`） | G-07 |
@@ -117,6 +117,7 @@ API ごとのパッケージ（api.user の下。その中を controller・servi
 | 7 | common に足す（先に出す別の作業） | LIKE の特別な文字（`%`・`_`・`!`）を打ち消す部品を、common.text に足す。C-01・G-07・G-01 の3つの API が使うため（java.md 5章「2つ以上の API で使う処理は common に1つだけ」）。詳細設計 common.md にも、その部品の章を足す | common（Server・Client の共通部品）と 詳細設計/common.md。C-01（`escapeLike`）、G-07（12章 No.5） | 2人で相談し、その変更だけの小さな作業にして、**先に main に入れる**（CLAUDE.md 9章）。G-01 の実装は、その作業がマージされてから始める。部品の名前・形、C-01・G-07 を直す範囲は、その作業で決める（G-01 の12章 No.5） |
 | 8 | dao（共有）に足す | `UserCustomMapper` に `countBySearch`・`selectBySearch` を足し、`dao.entity.custom.UserSearchCondition` を作る | dao（もう1人と共有。UserCustomMapper は A-01・A-04・A-06・A-07・C-01 が使っている。G-07 も同じファイルに `selectOptionsByKeyword` を足す） | 実装の MR で足す。足すだけで、すでにあるメソッドは変えない。実装の前に、もう1人に伝える（CLAUDE.md 9章。G-01 の12章の No.6） |
 | 9 | この API を使う画面 | S-14 が、G-01 の返す値（G-01 の3章の形）でユーザ一覧を出す。権限の絞り込みの選択肢は、H-01（権限の一覧）から読む | S-14（これから作る）、H-01 | 返す値の形・件数を変えるときは、使っている画面も直す |
+| 10 | users に列を足した | users に `user_code`（表示用のユーザID）と `user_code_active`（UNIQUE 用の生成列）を足した（データ設計 v1.1。ZPOP-447・448）。G-01 は userCode を返す。G-07 は返さない（借用者の選択欄は、氏名・メールアドレスで選ぶ） | テーブル.md・Flyway（共有。ZPOP-448）、G-03・G-02・G-04 | G-01 は、この版で直した。G-03（登録で userCode を受け取り、重複を確かめる）・G-02（userCode は変えられない）・CSV 取込 I-01 の詳細設計の工程で書く |
 
 ## 4. 設計書にない判断
 
@@ -129,3 +130,4 @@ API ごとのパッケージ（api.user の下。その中を controller・servi
 | v1.0 | 2026-12-06 | 初版（ZPOP-281。G-07 の分） |
 | v1.1 | 2026-12-06 | G-01 の分を足した（ZPOP-87）。1.1・1.2・1.3（R-5〜R-7）・2.1・2.2・2.4・3章（No.2・6〜9）・4章 |
 | v1.2 | 2026-12-06 | G-07 が `LikeEscaper` を使う形に直した（ZPOP-281 の設計の修正。2.1の足す共通部品、2.4、3章 No.2） |
+| v1.3 | 2026-12-06 | ユーザIDの追加（ZPOP-447・448）に合わせた。G-01 の items に userCode を足した（2.1）。写したもとの版を最新に直した。3章に No.10（users に列を足した影響）を足した。G-03・G-02 の詳細設計で、userCode の扱い（登録のときだけ入力、変更不可、重複チェック）を書く |

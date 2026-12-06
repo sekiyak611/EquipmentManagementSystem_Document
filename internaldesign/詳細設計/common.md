@@ -2,8 +2,8 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.35 2026-11-28 |
-| Jira | ZPOP-21（雛形：サーバー）、ZPOP-22（雛形：画面）、ZPOP-122（テーブルと最初のデータ）、ZPOP-55・56・57・103（ログインの最小限）、ZPOP-121（S-19 エラー）、ZPOP-123（Slack送信の部品）、ZPOP-124（アカウントロック。common.passwordlink） |
+| 版 | v1.36 2026-12-06 |
+| Jira | ZPOP-21（雛形：サーバー）、ZPOP-22（雛形：画面）、ZPOP-122（テーブルと最初のデータ）、ZPOP-55・56・57・103（ログインの最小限）、ZPOP-121（S-19 エラー）、ZPOP-123（Slack送信の部品）、ZPOP-124（アカウントロック。common.passwordlink）、ZPOP-72・ZPOP-197（C-05。警告・親の ServiceInDto・メッセージのコード。3.21）、ZPOP-447・ZPOP-448（ユーザID） |
 | もとにした設計書 | internaldesign/API設計.md v1.1 の2章・6章・7章、externaldesign/基本設計書.md v1.5 の4・5・6・9章、externaldesign/画面設計.md 1章・9章、externaldesign/画面一覧.md 7章、CLAUDE.md 3〜5章 |
 
 ## 1. 概要
@@ -14,7 +14,7 @@
 |---|---|---|
 | 起動の入口・組み立ての設定 | EquipmentApplication、build.gradle、settings.gradle | 作成済み（ZPOP-21） |
 | common.config | 設定値の読み込み、時計 | 作成済み（ZPOP-21） |
-| common.security | Spring Security の設定、CSRF対策、ログへのユーザIDの付与、ログイン状態の持ち方 | 作成済み（ZPOP-21。ログイン状態の持ち方は ZPOP-55〜57。3.10）。ログインそのものは auth |
+| common.security | Spring Security の設定、CSRF対策、ログイン状態の持ち方 | 作成済み（ZPOP-21。ログイン状態の持ち方は ZPOP-55〜57。3.10）。ログインそのものは auth |
 | common.error | 返す値の形、エラーの返し方 | 作成済み（ZPOP-21） |
 | 設定ファイル | application.yml ほか、secret.example.yml | 作成済み（ZPOP-21） |
 | ログの設定 | logback-spring.xml | 作成済み（ZPOP-21） |
@@ -35,6 +35,7 @@
 - **Bean**（ビーン）：Spring が作って管理する部品のこと。`@Component`・`@Service` などを付けたクラスや、`@Bean` を付けたメソッドが返すものが Bean になる。
 - **フィルター**：すべてのリクエスト（画面からの呼び出し）が controller に届く前に通る、関所のような部品。
 - **プロファイル**：開発（dev）・テスト（test）・本番（prod）で設定を切り替える、Spring Boot の仕組み。
+- **内部ID と ユーザID**：users の主キー（users.id。画面に出さない）を「内部ID」と呼ぶ（loginUserId・userId・created_by・updated_by・貸出履歴の借用者）。人が見分けるために画面に出す、総務が入力するIDを「ユーザID」と呼ぶ（users.user_code。API では userCode。データ設計 5.1。2026-12-06）。
 
 ## 2. クラス構成
 
@@ -47,11 +48,10 @@
 | （いちばん上） | EquipmentApplication | アプリを起動する入口。設定値のクラス（@ConfigurationProperties）を自動で探す。UserDetailsServiceAutoConfiguration は使わない（10章の5） |
 | common.config | AppProperties | 設定値（application.yml の `app:` の下）を読み込む入れ物。起動時に値の入力チェックをする |
 | common.config | ClockConfig | 日本時間の時計（java.time.Clock）を Bean として1つ用意する |
-| common.config | InitialAdminEmailCallback | Flyway が当て始める前に、最初の総務の担当者のメールアドレスの設定があるかを確かめる（ZPOP-122。詳細設計 [テーブル.md](テーブル.md) 5章） |
+| common.config | InitialAdminEmailCallback | Flyway が当て始める前に、最初の総務の担当者のメールアドレス・ユーザIDの設定があるかを確かめる（ZPOP-122・ZPOP-448。詳細設計 [テーブル.md](テーブル.md) 5章） |
 | common.security | SecurityConfig | Spring Security の設定。ログインなしで呼べるAPI、CSRF対策、401・403の返し方 |
 | common.security | CsrfCookieFilter | どのリクエストでも、CSRFの合言葉をクッキー（XSRF-TOKEN）で渡すフィルター |
-| common.security | UserIdLogFilter | ログの1行ごとに、操作した人のユーザIDを付けるフィルター |
-| common.security | LoginUserId | 「ログインしている人のユーザIDを持つもの」を表す決まり（インターフェース）。LoginUser がこれを持つ |
+| common.security | LoginUserId | 「ログインしている人の内部IDを持つもの」を表す決まり（インターフェース）。LoginUser がこれを持つ |
 | common.security | LoginUser・LoginUserRefresher・LoginRefreshFilter・LoginSession | ログイン状態の持ち方（3.10。ZPOP-55・56・57） |
 | common.error | UnauthorizedException | 401 と文を返す（6章。ZPOP-55） |
 | common.calendar | MonthlyConfirmationRule | 「今月確認済み」の判定（3.11） |
@@ -61,6 +61,7 @@
 | common.error | ApiResponse | 返す値の形（status・message・data・errors）。ok・created・accepted・error で作る |
 | common.error | ErrorItem | errors の1件（field・row・managementNo・message） |
 | common.error | ApiMessages | message に入れる決まった文 |
+| common.error | ErrorMessages | エラー・警告の文を、コード（E00022 など）から取り出す。コードが errormessage.properties になければ、渡された文字をそのまま文として返す（3.21） |
 | common.error | ApiException | 各機能が投げるエラーのもと（番号・文・errors を持つ） |
 | common.error | BusinessRuleException | 決まりに合わない操作（400） |
 | common.error | NotFoundException | 見つからない（404） |
@@ -68,6 +69,7 @@
 | common.error | ForbiddenException | ほかの人の貸出・備品は操作できない（403。ZPOP-65 で足す。3.20） |
 | common.error | CsvErrorException | CSVの行のエラー（400） |
 | common.error | ServiceUnavailableException | 動いていない（503。A-08） |
+| common.error | WarningException・WarningData | 警告（実行する前に、画面に確かめるもの）。Validator が WarningException（警告のコードの配列を持つ）を投げ、GlobalExceptionHandler が 200 と WarningData（warning・messages）で返す（3.21。API設計 2.4.1） |
 | common.error | GlobalExceptionHandler | controller・service で起きたエラーを、返す値の形に変える |
 | common.error | ApiResponseWriter | controller の外（Spring Security の中）で、返す値の形を書き出す |
 | common.web | SpaWebConfig | 組み立てた画面のファイルを配る。画面のアドレス（/loans など）で開かれたときは index.html を返す（3.9） |
@@ -78,6 +80,8 @@
 | common.security | LoginFailureRecorder・AccountLockNotifier | パスワードを間違えた回数を数える・ロックする・0に戻す／ロックのDM（③）を送る（A-01・A-07 が使う。ZPOP-61。3.16） |
 | common.security | RememberMeTokenRepository・RememberMeUserDetailsService・LoginRememberMe・RememberMeLoginFilter | 「ログインしたままにする」（60日間。persistent_logins。3.17。ZPOP-125） |
 | common.validation | NewPasswordFormat・NewPasswordFormatCheck、PasswordConfirmed・PasswordConfirmedCheck・PasswordConfirmable | 新しいパスワードの形式のチェック（画面設計 8章）と、確認欄との一致のチェック。RestInDto に付ける（3.15） |
+| common.validation | BaseServiceInDto | すべての ServiceInDto の親（abstract）。loginUserId と warningConfirmed を持つ（3.21） |
+| common.validation | EquipmentNotLent・EquipmentNotLentCheck | 備品が貸出中でないか（C-05 で足す。Second・BusinessRule。3.21） |
 | common.constant | PasswordLinkPurpose | リンクの用途（RESET・REGISTER・LOCK。データ設計 5.8 の purpose の値） |
 | common.slack | SlackSender・SlackDirectMessage・SlackSendResult | SlackのDMを送る約束（インターフェース）と、1通のDM、送った結果（3.13） |
 | common.slack | SlackApiSender・SlackClientConfig | 本物のSlackに送る中身と、Slackにつなぐ部品（3.13）。`app.test-support.enabled` が false のときだけ動く |
@@ -88,7 +92,8 @@
 |---|---|
 | build.gradle | 使う部品と版（Slack Java SDK 1.49.0 を ZPOP-123 で足した。10章の14）。ソースの文字コードは UTF-8。テストは test プロファイルで、1つずつ順番に動かす。隣の Client で組み立てた画面（dist）があれば取り込む（3.9） |
 | settings.gradle | Gradle のプロジェクト名。フォルダ名と同じ EquipmentManagementSystem_Server にする（10章の11） |
-| src/main/resources/application.yml | どの環境でも同じ設定 |
+| src/main/resources/application.yml | どの環境でも同じ設定。`spring.messages.basename: errormessage`・`spring.messages.encoding: UTF-8`（3.21） |
+| src/main/resources/errormessage.properties | エラー・警告の文を、「コード = 文」の形で持つ（3.21。文の正本はメッセージ一覧） |
 | src/main/resources/application-dev.yml | 開発（各自のPC）の設定 |
 | src/main/resources/application-test.yml | 自動テストの設定 |
 | src/main/resources/application-prod.yml | 本番（AWS）の設定 |
@@ -102,7 +107,6 @@
 | （いちばん上） | TestFlywayConfig | テストを始める前に、テスト用のデータベースのテーブルを消して作り直す |
 | testsupport | CsrfTestHelper | テストで POST・PUT・DELETE を送るときに、画面と同じやり方で CSRF の合言葉を付ける |
 | common.error | ErrorTestController | エラーの返し方を確かめるために、わざとエラーを起こすAPI（/api/test-errors/…） |
-| common.security | LogTestController | ログに付くユーザIDを確かめるためのAPI（/api/test-security/log-user-id） |
 | common.web | （src/test/resources/static/index.html） | 画面を配る仕組みを確かめるための、テスト用の index.html |
 
 ### 2.3 Mapper・返す値・Enum の置き場所
@@ -137,8 +141,7 @@ flowchart TD
     B2 --> C[CsrfFilter<br>POST・PUT・DELETE の合言葉を確かめる]
     C --> D[CsrfCookieFilter<br>合言葉のクッキーを渡す]
     D --> E[AnonymousAuthenticationFilter<br>ログインしていなければ「名無し」にする]
-    E --> F[UserIdLogFilter<br>ログにユーザIDを付ける]
-    F --> G[ExceptionTranslationFilter<br>401・403 を返す係]
+    E --> G[ExceptionTranslationFilter<br>401・403 を返す係]
     G --> H[AuthorizationFilter<br>ログインが必要なAPIかを確かめる]
     H --> I[controller → service → mapper]
     I -- エラー --> J[GlobalExceptionHandler<br>返す値の形に変える]
@@ -184,16 +187,13 @@ sequenceDiagram
 - GET は合言葉を確かめない（読むだけの操作なので）。
 - **画面は、合言葉がまだないとき、最初の1回だけ合言葉を受け取り、それが終わるまで、どの API の呼び出しも（GET も）出さずに待つ**（障害 ZPOP-443）。クッキーがないリクエストが同時に2つ以上出ると、サーバーはそれぞれに別の合言葉をクッキーで渡し、後から来た応答がクッキーを上書きする。すると、先に読んだ合言葉を見出しに付けた POST と、クッキーの合言葉が食い違い、403 になる（新しいブラウザで、パスワード設定のリンクを開いたときなど）。画面の側の決まりは 11.3 の2。
 
-### 3.4 ログにユーザIDを付ける流れ
+### 3.4 ログに操作した人を付ける流れ（廃止。2026-12-06）
 
-1. UserIdLogFilter が、ログイン状態（Authentication）の中の「ログインしている人」を見る。
-2. それが LoginUserId を持っていれば、ログの付け足し情報（MDC：そのリクエストの間だけ、ログに自動で付ける値の入れ物）に `userId` を入れる。
-3. controller に処理を渡す。処理の間に出たログには `userId=12` のように付く。
-4. 処理が終わったら（エラーでも）、`userId` を消す。
+ログの1行に、操作した人（userId）を付けることは、しない（2026-12-06 に人が決めた）。UserIdLogFilter・LogTestController（/api/test-security/log-user-id）・UserIdLogFilterTest は、作らない。すでに作ってあるものは、消す（別の作業。logback-spring.xml の `userId=` の部分も消す）。
 
-ログインしていないときは何も入れないので、ログには `userId=-` と出る。
+ログの内容（ログインの成功・失敗、ロック、データの変更など）は、API設計 7章のとおり、これまでどおり残す。
 
-CsrfCookieFilter と UserIdLogFilter は Bean として登録していない。そのため、「このリクエストではもう動いた」という印の名前を、クラスの名前から作るようにしている（10章の8）。
+CsrfCookieFilter は Bean として登録していない。そのため、「このリクエストではもう動いた」という印の名前を、クラスの名前から作るようにしている（10章の8）。
 
 ### 3.5 ログインしていない・権限がないとき
 
@@ -211,7 +211,8 @@ CsrfCookieFilter と UserIdLogFilter は Bean として登録していない。�
 
 | 起きたこと | 例 | status | message | errors |
 |---|---|---|---|---|
-| ApiException の仲間を投げた | 各機能の BusinessRuleException など | その例外の番号 | その例外の文 | その例外が持つもの（CSVの行のエラーのときだけ） |
+| ApiException の仲間を投げた | 各機能の BusinessRuleException など | その例外の番号 | その例外の文（コードなら、ErrorMessages で文に直す。3.21） | その例外が持つもの（CSVの行のエラーのときだけ） |
+| WarningException を投げた | C-05 の Validator（廃棄・不明の備品の削除で、警告を見ていない） | 200 | 処理が正常に完了しました。 | null（data に warning と messages。3.21） |
 | JSONの入力チェックの誤り（MethodArgumentNotValidException） | `@NotBlank` に引っかかった | 400 | 入力内容に誤りがあります。 | 入力欄ごと（field・message）。入力欄に結び付かない誤りは field が null |
 | アドレスの後ろの値の入力チェックの誤り（HandlerMethodValidationException） | `?page=0` が `@Min(1)` に引っかかった | 400 | 入力内容に誤りがあります。 | 入力欄ごと（field は値の名前） |
 | JSONが壊れている・必要な値がない・数字の欄に文字（HttpMessageNotReadableException など3つ） | `{壊れたJSON`、`?page=abc` | 400 | 入力内容に誤りがあります。 | null |
@@ -219,6 +220,8 @@ CsrfCookieFilter と UserIdLogFilter は Bean として登録していない。�
 | ログインが必要（AuthenticationException） | | 401 | ログインしてください。 | null |
 | Spring が用意したエラーで、番号が400番台（ErrorResponse の仲間） | 存在しないアドレス（404）、使えない操作の種類（405） | Spring が決めた番号 | 404 は「対象が見つかりません。」、400 は「入力内容に誤りがあります。」、ほかは「リクエストの形が正しくありません。」 | null |
 | 上のどれでもない | プログラムの不具合 | 500 | 問題が発生しました。時間をおいて、もう一度お試しください。続く場合は総務に連絡してください。 | null |
+
+errors の message も、コード（E00090 など）が渡されたときは、ErrorMessages で文に直してから返す（3.21）。
 
 500 のときだけ、エラーの詳しい中身（スタックトレース：どこで起きたかの記録）を ERROR でログに残す。画面には返さない。
 
@@ -264,17 +267,17 @@ API設計 2.1 のとおり、画面とAPIを同じアドレスで出す。
 
 | クラス | 役割 |
 |---|---|
-| LoginUser | セッションに入れる「ログインしている人」。ユーザID（userId）と、ログインした日時（loggedInAt）だけを持つ。LoginUserId を実装する |
+| LoginUser | セッションに入れる「ログインしている人」。内部ID（userId）と、ログインした日時（loggedInAt）だけを持つ。LoginUserId を実装する |
 | LoginUserRefresher | APIを呼ぶたびに、ログインしている人の今の権限項目を返す約束（インターフェース）。返せない（削除された、session_valid_after より前のログイン）ときは空を返す。中身は LoginUserRefresherImpl |
 | LoginUserRefresherImpl | LoginUserRefresher の中身。dao の UserMapper・RolePermissionMapper で読み直す。API でない処理なので common に置く（2026-11-15 に auth から移した） |
-| LoginUserInfoAssembler・LoginUserInfo | ユーザの行（dao.entity.User）から、ログインしている人の情報と権限項目（API設計 4.2 の形。権限項目は sort_order の順）を作る。A-01・A-03 が自分の RestOutDto に写す（2026-11-15 に、A-03 の MeService#toMeResponse から移した） |
+| LoginUserInfoAssembler・LoginUserInfo | ユーザの行（dao.entity.User）から、ログインしている人の情報（userCode を含む。2026-12-06）と権限項目（API設計 4.2 の形。権限項目は sort_order の順）を作る。A-01・A-03 が自分の RestOutDto に写す（2026-11-15 に、A-03 の MeService#toMeResponse から移した） |
 | LoginRefreshFilter | `/api/` で始まるリクエストのたびに LoginUserRefresher を呼ぶフィルター。空なら、セッションを捨ててログインしていない扱いにする（→ ログインが要る API は 401）。そうでなければ、今の権限項目でログイン状態を作り直す（そのリクエストの間だけ。権限の変更が次の操作から効く。API設計 2.2）。データベースを読めなかったときは、controller の外なので GlobalExceptionHandler を通らないため、ここで 500 を 2.4 の形で返す（ApiResponseWriter） |
 | LoginSession | ログインを始める（start）・終える（end）。start：セッションの番号を変え（すでにあれば）、LoginUser と権限項目のログイン状態をセッションに保存し、XSRF-TOKEN を作り直す。end：ログに「ログアウトしました」を残し、セッションを捨て、XSRF-TOKEN を作り直す |
 | SecurityConfig（変更） | PasswordEncoder（bcrypt）・SecurityContextRepository（セッションにログイン状態を入れる部品）・CsrfTokenRepository（XSRF-TOKEN のクッキーを扱う部品）を、ほかの部品から使えるように用意する。LoginRefreshFilter を、セッションからログイン状態を読んだすぐあと（SecurityContextHolderFilter の後ろ）に置く |
 
 **ほかの機能での使い方**
 
-- ログインしている人のユーザIDは、controller の引数に `@AuthenticationPrincipal LoginUserId user` と書いて、`user.getUserId()` で取る。
+- ログインしている人の内部IDは、controller の引数に `@AuthenticationPrincipal LoginUserId user` と書いて、`user.getUserId()` で取る。
 - パスワードの照らし合わせ・変換は、PasswordEncoder を受け取って使う（bcrypt。基本設計書 5章）。
 - テストでログインした状態を作るときは、A-01 を呼んでセッション（MockHttpSession）を受け取るか、`authentication(...)` で LoginUser を入れる（9章）。
 - ログインを始める・終える（LoginSession#start・end）は、Web のセッションを扱う仕事なので、A-01・A-02 の Controller から呼ぶ（Service に HttpServletRequest を渡さないため。auth.md 4章の No.6）。CLAUDE.md 5章の「controller は service を呼ぶだけ」の例外として、2026-11-10 に CLAUDE.md 5章に書いた。
@@ -304,7 +307,7 @@ API設計 2.1 のとおり、画面とAPIを同じアドレスで出す。
 | クラス | 役割 |
 |---|---|
 | EquipmentSummary | 備品の一覧の1件の形（C-01 の items の1件。id・managementNo・categoryName・maker・model・status・loanStatus・borrowerName・lastConfirmedOn・confirmedThisMonth） |
-| EquipmentSummaryAssembler | 備品の行（dao.entity.Equipment）と「備品のID → 借用者のユーザID」から EquipmentSummary を作る。種別の名前と借用者の氏名は、dao の CategoryMapper・UserMapper の selectByExample（andIdIn）でまとめて読む（削除済みも読む）。今月確認済みかは MonthlyConfirmationRule（3.11） |
+| EquipmentSummaryAssembler | 備品の行（dao.entity.Equipment）と「備品のID → 借用者の内部ID」から EquipmentSummary を作る。種別の名前と借用者の氏名は、dao の CategoryMapper・UserMapper の selectByExample（andIdIn）でまとめて読む（削除済みも読む）。今月確認済みかは MonthlyConfirmationRule（3.11） |
 
 - C-01・C-06 で使うので common に置く（API どうしは使い合わない。CLAUDE.md 4.1）。各 API は、EquipmentSummary を自分の RestOutDto に写して返す。
 
@@ -534,6 +537,47 @@ B-01（一覧）と B-04（確認したあとの最新の一覧。「B-01 と同
 - B-03 が使う。B-04（自分の備品を確認した。ほかの人の備品が含まれていたら 403）も、ForbiddenException を使う。
 - Server の `.claude/rules/java.md` 5章の「返し方（NotFound・Conflict・BusinessRule・なし）」の一覧と、確かめる順番にも、Forbidden を足す（`.claude/rules` は2人で相談する決まり。同じ小さな MR に入れる）。
 
+### 3.21 親の ServiceInDto・警告・メッセージのコード（ZPOP-72・ZPOP-197。2026-12-06）
+
+写したもと：API設計.md v1.7 の2.4.1・2.4.2、メッセージ一覧.md v2.0 の1.1。C-05（備品を削除する）で初めて使う。**2人で共有するファイル（common）の追加なので、実装の工程の前に相手に伝える（CLAUDE.md 9章）。** 実装のときは、これらを1つの共通部品の MR にまとめる。
+
+| 部品 | 場所 | 役割 |
+|---|---|---|
+| BaseServiceInDto | common.validation | すべての ServiceInDto の親（abstract）。`Long loginUserId`（ログインしている人の内部ID。ログインなしで呼べる API では null）と `boolean warningConfirmed`（警告を見たうえでの呼び出しか。省略は false）を持つ。チェック用アノテーションは付けない（子の項目だけを ServiceInDtoChecker が確かめる） |
+| ErrorMessages | common.error | `get(コードか文, 引数…)`：errormessage.properties にそのコードがあればその文、なければ、渡された文字をそのまま返す（今ある、文を直接書いたエラーは、そのまま動く）。`getAll(コードの配列)` で、警告の文の配列にする |
+| errormessage.properties | src/main/resources | 「コード = 文」の形（UTF-8）。エラーは `E` ＋ 5桁、警告は `W` ＋ 5桁。番号はエラーと警告で重ならない（メッセージ一覧 1.1）。C-05 は E00022・W00088・W00089 を入れる。ほかのエラーの文は、その機能を直すときに、少しずつ移す（今は文を直接書いたまま） |
+| WarningException | common.error | 警告の例外（RuntimeException。ApiException の仲間ではない。エラーではないため）。`List<String> codes`（警告のコードの配列。1つ以上）を持つ |
+| WarningData | common.error | 警告のときの data の形（`warning`＝いつも true、`messages`＝文の配列。API設計 2.4.1） |
+| GlobalExceptionHandler（足す） | common.error | WarningException を受けて、`ApiResponse.ok(new WarningData(true, 文の配列))`（200）で返す。ログは出さない（正常な動きのため）。ApiException の文も、コードなら ErrorMessages で文に直してから返す |
+| EquipmentNotLent（中身は EquipmentNotLentCheck） | common.validation | 備品のIDが、貸出中でないか。貸出中の貸出履歴（返却日が空・取り消されていない）を `LoanMapper#countByExample` で数え、1つでもあれば守れない。`@EquipmentExists(forUpdate = true)` のあとに動かす（Second・BusinessRule）。message はコード（E00022） |
+
+**親の ServiceInDto の使い方**
+- 機能の ServiceInDto は `BaseServiceInDto` を継承する。コンストラクタは手で書き、親の `super(loginUserId, warningConfirmed)` を呼ぶ（Lombok の `@SuperBuilder` は使わない）。Controller が、RestInDto（やパスの値・クエリ）から、ServiceInDto に写す。
+- RestInDto を、型の引数（`<T>`）で親に持たせる作りにはしない。Controller が、RestInDto から ServiceInDto に写す（形式のチェックと、DB との整合性のチェックの入れ物を分けるため）。
+- 権限の種類（総務・社員）の Enum は持たない（権限は権限項目で見る。データ設計 5.3）。
+- すでにある ServiceInDto は、親を継承する形に、別の作業でまとめて直す（C-05 の実装 MR には入れない）。
+
+**警告の流れ**（API設計 2.4.1）
+1. 画面が `DELETE /api/equipment/{id}`（`warningConfirmed` なし＝false）を呼ぶ。
+2. ServiceImpl が、ServiceInDto のチェックのあと、Validator の `validateWarning` を呼ぶ。警告があれば WarningException を投げる。`@Transactional` の中なので元に戻る（警告のときは、まだ書き換えていない）。
+3. GlobalExceptionHandler が、200 と `data: {"warning": true, "messages": [...]}` で返す。
+4. 画面は、warning が true なら、更新したとは扱わず、警告を出す。「それでも削除する」で、`warningConfirmed=true` を付けてもう一度呼ぶ。
+5. true のときは、Validator は警告を出さずに戻る。ServiceInDto のチェック（貸出中など）は、true でも毎回動く。サーバーは、警告を見たかを覚えない。
+
+**Validator のメソッド**（5章の3つ目の補足）
+- エラー用と警告用は、メソッドを分ける。`validateError`（守れなければ、6章の例外を投げる）と `validateWarning`（警告を集めて、1つ以上あれば、まとめて1つの WarningException を投げる。`warningConfirmed` が true なら、何もせずに戻る）。必要なメソッドだけを作る（警告がない API は `validateWarning` を作らない）。
+- ServiceImpl は、ServiceInDtoChecker#check → 値を読む → `validateError` → `validateWarning` → 書き換え、の順に呼ぶ。両方とも、読むだけで、書き換えない。
+- 警告を足すときは、メッセージ一覧に W コードを足し、errormessage.properties に文を足す。
+- すでにある Validator のメソッド名 `validate`（C-03・A-01・A-06・B-02 など）は、`validateError` に直す。ServiceInDto を親の継承に直す作業と同じ、別の作業でまとめて行う（C-05 の実装 MR には入れない）。そのあいだ、設計書の `validate` は、`validateError` と読み替える。
+
+**メッセージのコードの使い方**
+- チェック用アノテーションの `message()` と、例外（BusinessRuleException など）の message に、コード（E00022）を渡してよい。GlobalExceptionHandler が ErrorMessages で文にする。文を直接渡している今のコードは、そのまま動く（ErrorMessages が、コードにないものは、そのまま返すため）。
+- 入力欄ごとのエラー（errors の message。FieldErrorException の文も同じ）も、コードを渡してよい。GlobalExceptionHandler が、errors に入れる前に ErrorMessages で文にする。
+- **コードは、API のレスポンスには出さない**（message・errors には文だけを入れる。API設計 2.4.2）。
+- コードを定数にすること・properties とメッセージ一覧の食い違いをテストで防ぐことは、今回はしない（2026-12-06 に人が決めた）。
+
+**Server の決まりに足すこと**（`.claude/rules/java.md`。2人で相談する決まり。common の MR と同じ小さな MR で）：ServiceInDto は BaseServiceInDto を継承する・コンストラクタは手で書く、Validator のメソッド名（validateError・validateWarning）と呼ぶ順番、エラー・警告の文は errormessage.properties にコードで持つ。
+
 ## 4. データベース
 
 common には mapper（データベースを読み書きする部品）はない。データベースへのつなぎ方を、設定ファイルで次のように決めている。
@@ -553,13 +597,13 @@ common には mapper（データベースを読み書きする部品）はない
 
 **開発用のユーザ**（R__dev_users.sql。R__ で始まるファイルは、Flyway が版のファイルのあとに当て、中身が変わったら当て直す）
 
-| メールアドレス | 氏名 | 権限 | パスワード |
-|---|---|---|---|
-| soumu@example.com | 開発 総務 | 総務 | devpass-1234 |
-| ippan@example.com | 開発 一般 | 一般社員 | devpass-1234 |
+| メールアドレス | ユーザID | 氏名 | 権限 | パスワード |
+|---|---|---|---|---|
+| soumu@example.com | S00001 | 開発 総務 | 総務 | devpass-1234 |
+| ippan@example.com | E00001 | 開発 一般 | 一般社員 | devpass-1234 |
 
 - パスワードは開発とテストのためだけのもの。ファイルには bcrypt で変換した値だけを書く。本番（prod）のデータベースには入らない。
-- 同じメールアドレスの行があれば、パスワードと権限を上書きする（何回当てても同じになる）。
+- ユーザID（user_code）は、開発とテストのためだけの値（上の表。2026-12-06 に決めた）。同じメールアドレスの行があれば、パスワードと権限とユーザIDを上書きする（何回当てても同じになる）。
 - 念のための守り：本番では Flyway の置き場所に db/devdata が入らない（DevDataProfileTest で確かめる）。それに加えて、起動の設定（`SPRING_PROFILES_ACTIVE=prod`）を付け忘れたときのために、SQL の中で、データベースの名前が equipment_dev・equipment_test のときだけ入れる。**本番のデータベースには、この2つの名前を使わない**（ZPOP-48 の手順書にも書く）。
 
 ## 5. 入力チェック
@@ -575,6 +619,7 @@ common には mapper（データベースを読み書きする部品）はない
 **2段目：DB との整合性と Enum のチェック（ServiceInDto）**
 - Controller が、RestInDto・パスの値・ログインしている人の ID から `<頭>ServiceInDto` を作る。
 - ServiceInDto に、common.validation の自作のチェック用アノテーションを付ける（中身は ConstraintValidator を実装した `<アノテーションの名前>Check`。Mapper を読む。読むだけ）。
+- ServiceInDto は、親の `BaseServiceInDto`（loginUserId・warningConfirmed。3.21）を継承する。
 - ServiceImpl が、`@Transactional` の中で、書き換えの前に ServiceInDtoChecker#check を呼ぶ。ServiceInDtoChecker は、Spring の Bean Validation（jakarta.validation.Validator）で、groups の順（ServiceCheckOrder.First → Second → groups なし）に確かめ、ある段で守れなければ、そこで止める。
 - 守れないときの返し方は、payload（ServiceErrorType）で決める。
 
@@ -593,13 +638,14 @@ common には mapper（データベースを読み書きする部品）はない
 **3つ目：業務チェック（Validator）**
 - ServiceImpl が読んだ・計算した値が要る業務チェック（例：貸出の期間の重なり、その人が借りている備品か）は、その API の `validator.<頭>Validator`（`@Component`）に書く。common には置かない。
 - ServiceImpl が `validator.<頭>ValidatorDto` に値を入れて、`@Transactional` の中で、書き換えの前に呼ぶ。守れなければ、その場で 6章の例外を投げる。読むだけ。
+- メソッドは、エラー用の `validateError` と、警告用の `validateWarning` に分ける（必要なものだけを作る）。呼ぶ順番は、ServiceInDtoChecker#check → `validateError` → `validateWarning` → 書き換え。警告は、`warningConfirmed`（親の ServiceInDto が持つ）が true なら出さない。詳しくは 3.21。
 
 設定値（AppProperties）は、起動時に入力チェックをする。値がなければ起動しない（3.7）。
 
 
 ## 6. エラー
 
-返す message の文（common.error.ApiMessages）。API設計 v1.1 の2.4 と同じ。
+返す message の文（common.error.ApiMessages）。API設計 v1.1 の2.4 と同じ。エラーと警告の文は、コード（E00022・W00088 など）を付けて、errormessage.properties で管理する方向に移す（3.21。メッセージ一覧 1.1）。今ある文は、そのまま動く。
 
 | 定数 | status | 文 |
 |---|---|---|
@@ -625,6 +671,7 @@ common には mapper（データベースを読み書きする部品）はない
 | CsvErrorException(行のエラーの一覧) | 400 | CSVの行にエラーがある | 決まった文。行ごとの理由は ErrorItem.ofCsvRow(行番号, 管理番号, 理由) |
 | ServiceUnavailableException() | 503 | A-08 でデータベースにつながらない | 決まった文 |
 | UnauthorizedException(文) | 401 | ログインできなかった（A-01）、ログイン状態が読めなくなった（A-03） | A-01 は画面設計の文「メールアドレスまたはパスワードが違います」、ほかは ApiMessages.UNAUTHORIZED |
+| WarningException(コードの配列) | 200 | 警告（実行する前に、画面に確かめる。C-05 など。Validator の `validateWarning` が投げる） | data に warning と messages（文）。コードは返さない（3.21。API設計 2.4.1） |
 
 ## 7. 設定値
 
@@ -644,9 +691,10 @@ common には mapper（データベースを読み書きする部品）はない
 | app.csv-max-size | 1MB | 「CSVの大きさの上限」 |
 | app.slack.bot-token | （秘密。secret.yml か環境変数） | 「Slackのボットトークン」 |
 | app.initial-admin-email | （秘密。secret.yml か環境変数） | 「最初の総務の担当者のメールアドレス」 |
+| app.initial-admin-id | （秘密。secret.yml か環境変数） | 「最初の総務の担当者のユーザID」（半角の英数字30文字まで。ZPOP-448。テーブル.md 5章） |
 | app.test-support.enabled | false（test プロファイルだけ true） | 「テスト用の切り替え」 |
 
-秘密の値（ボットトークン・メールアドレス）は、AppProperties を文字にしたとき（ログに出たときなど）に「(秘密)」と表示する。
+秘密の値（ボットトークン・メールアドレス・ユーザID）は、AppProperties を文字にしたとき（ログに出たときなど）に「(秘密)」と表示する。
 
 API設計 6章の「データベースの接続先・ユーザ名・パスワード」は、Spring Boot の決まった名前（spring.datasource.*）で渡す。「見張り役の通知先・状態」は monitor の設定なので、ここには入れない。
 
@@ -667,8 +715,7 @@ API設計 6章の「データベースの接続先・ユーザ名・パスワー
 
 | 項目 | 作り |
 |---|---|
-| 1行の形 | `2026-11-03T19:11:41.456+09:00 INFO  userId=12 [スレッド名] クラス名 - 内容` |
-| ユーザID | UserIdLogFilter が入れる。ログインしていなければ `-` |
+| 1行の形 | `2026-11-03T19:11:41.456+09:00 INFO  [スレッド名] クラス名 - 内容`（操作した人は付けない。3.4） |
 | 出し先（dev） | 画面（標準出力）と、Server のフォルダの logs/equipment.log。ファイルは1日ごとに分け、30日分残す |
 | 出し先（test・prod） | 画面（標準出力）だけ。本番で CloudWatch Logs に送る方法は ZPOP-48 で決める |
 | 500 のとき | GlobalExceptionHandler が ERROR で、エラーの詳しい中身を残す |
@@ -690,7 +737,6 @@ API設計 6章の「データベースの接続先・ユーザ名・パスワー
 | common.error.GlobalExceptionHandlerApiTest | 単体（API） | 正常時：200／入力の誤り：400／JSONの形が壊れている：400／数字の欄に文字：400／決まりに合わない操作：400／見つからない：404／存在しないアドレス：404／ぶつかった：409／業務チェックの入力欄のエラー（FieldErrorException）：400／CSVの行のエラー：400／思いがけない不具合：500。詳しい中身は返さない／必要な権限項目がない：403／必要な権限項目がある：200 |
 | common.security.SecurityApiTest | 単体（API） | ログインせずに、ログインが必要なAPIを呼ぶと 401／CSRFの合言葉を付けずにPOSTすると 403／合言葉は XSRF-TOKEN クッキーで渡され、X-XSRF-TOKEN 見出しで送り返すと通る／合言葉が違うと 403／Spring Boot の仮のユーザを作らない／ユーザIDがログに付き、合言葉のクッキーも同じ処理で渡される（2つのフィルターが両方動く） |
 | common.web.SpaWebConfigTest | 単体（API） | 画面のアドレス（/loans、/equipment/12、/login）では、ログインしていなくても index.html を返す／トップ（/）では index.html に回す（Spring Boot の最初のページの仕組み）／ないファイル（/assets/なし.js）は 404／/api/ で始まる存在しないアドレスは、今までどおり 404 の JSON |
-| common.security.UserIdLogFilterTest | 単体 | ユーザIDが処理の間だけログに付き、終わったら消える／ログインしていないときは付けない |
 | common.slack.SlackApiSenderTest | 単体（Slack の部品を Mockito の偽物にする） | 送れた：SENT で、見つけたユーザーのIDを宛先に、見出し・本文の入った文を、リンクのプレビューなしで送る／ユーザーが見つからない（users_not_found）：USER_NOT_FOUND で、メッセージは送らない／Slack がほかの error で断った・メッセージの送信が ok でない・通信の失敗：FAILED／トークンが空：FAILED で、Slack を呼ばない／記録（ログ）に、本文・見出し・トークンが出ない |
 | common.slack.FakeSlackSenderTest | 単体（時計を止める） | 送ると SENT が返り、記録に宛先・見出し・本文・送った日時（日本時間）が、送った順で入る／clear で空になる／記録を読んだあとに送っても、読んだ一覧は変わらない |
 | common.slack.SlackTestSupportApiTest | 単体（API） | テストの設定：GET で送った内容が古い順に出る・1通もなければ空／DELETE で空になる／ログインなし・CSRFの合言葉なしで呼べる。本番の設定（`app.test-support.enabled` を false にして起動）：GET・DELETE とも 404 で、SlackSender は SlackApiSender、読み出しの controller はない |
@@ -718,7 +764,7 @@ API設計 6章の「データベースの接続先・ユーザ名・パスワー
 5. **UserDetailsServiceAutoConfiguration を外した**：外さないと、Spring Boot が仮のユーザを作り、そのパスワードをログに出すため。ログイン（ZPOP-55）は UserDetailsService を使わずに作ったので、外したままでよい。
 6. **本番で X-Forwarded-* を読む設定にした**：CloudFront・ALB を通ったときに、HTTPS で来たと正しく分かるようにするため。実際の通り道に合うかは ZPOP-48 で確かめる。
 7. **テストで csrf() を使わない決まりを足した**：作る途中で、csrf() がほかのテストと共有している CsrfFilter の中身を書き換え、あとで動くテストで合言葉のクッキーが出なくなる不具合が起きたため。
-8. **Bean にしないフィルターの印の名前**：Bean にしないフィルター（OncePerRequestFilter）は名前がなく、「もう動いた」という印の名前が、ほかのフィルターとぶつかるおそれがあった。ぶつかると片方が動かなくなるので、クラスの名前で印を作るようにした。
+8. **Bean にしないフィルターの印の名前**：Bean にしないフィルター（OncePerRequestFilter。今は CsrfCookieFilter）は名前がなく、「もう動いた」という印の名前が、ほかのフィルターとぶつかるおそれがあった。ぶつかると片方が動かなくなるので、クラスの名前で印を作るようにした。
 9. **開発のログファイルを30日分残す**：設計書には、AWSの保管期間（90日）しか書いていない。開発のPCの容量を考えて30日にした。
 10. **MyBatis を手で足した**：Spring Initializr（Spring Boot の雛形を作る公式のサービス）が、MyBatis を Spring Boot 4.1.2 と合わないものとして扱ったため。MyBatis 公式の mybatis-spring-boot-starter 4.1.0（Spring Boot 4.1.0 に合わせた版）を使い、テストがすべて通ることを確かめた。
 
@@ -738,6 +784,12 @@ API設計 6章の「データベースの接続先・ユーザ名・パスワー
 21. **パスワード設定用のリンクの合言葉は、SecureRandom の32バイトを Base64URL にした43文字にした**：機能一覧 6章の3「推測されにくいランダムな文字列」を満たす長さ。外から見えるか：はい（DMのリンクの長さ。長くない）。
 22. **リンクのアドレスを `<app.base-url>/password-set?token=<合言葉>` にした（3.14）**：画面設計に S-03 のアドレスがないため。S-02 の `/password-reset` に合わせた。S-03（ZPOP-105）で、同じアドレスの画面を作る。外から見えるか：**はい**（DMのリンク）。
 23. **前のリンクを無効にするとき、用途が違っても無効にする（3.14）**：画面設計 5章は「同じ人に新しいリンクを送ったとき、それより前のリンク」と書いていて、用途を分けていないため。たとえば、ユーザ登録のリンクを持つ人が、再設定を依頼すると、登録のリンクは使えなくなる。外から見えるか：はい。
+
+24. **ServiceInDto の親クラスを `BaseServiceInDto` にした（3.21。ZPOP-197）**：loginUserId と warningConfirmed を、すべての API で使えるようにするため。子のコンストラクタは手で書く（`@SuperBuilder` は使わない）。人が決めた（2026-12-06）。
+25. **エラー・警告の文を、コードで管理する（errormessage.properties。3.21）**：エラーは E ＋ 5桁、警告は W ＋ 5桁（番号は重ならない）。文は、メッセージ一覧が正本。ErrorMessages は、コードにない文字は、そのまま返す（今の文を、少しずつ移すため）。人が決めた（2026-12-06）。
+26. **警告を、Validator の `validateWarning` に書き、WarningException で返す（3.21）**：エラー用と警告用でメソッドを分ける。人が決めた（2026-12-06）。警告の文（W00088・W00089）の言い回しも、人が確認した（2026-12-06）。
+27. **開発用のユーザのユーザIDを S00001（総務）・E00001（一般社員）にした（4章）**：ユーザIDの追加（ZPOP-447）で、user_code が必須になったため、AI が決めた。外から見えない（開発とテストだけ）。まだ確認していない。
+28. **InitialAdminEmailCallback の名前を変えない（テーブル.md 7章の No.9）**：ユーザIDの確かめも足すが、変える範囲を小さくするため。名前と役割がずれるので、実装のときに変える案も人に確かめる。まだ確認していない。
 
 ## 11. 画面（Client）の共通部品
 
@@ -951,3 +1003,4 @@ EquipmentManagementSystem_Client/
 | v1.33 | 2026-11-23 | ZPOP-66：3.19・3.20 の「写したもと」の画面設計の版を v1.7 に直した（内容は変えていない） |
 | v1.34 | 2026-11-25 | ZPOP-107：3.19・3.20 の「写したもと」の画面設計の版を v1.8 に直した（内容は変えていない） |
 | v1.35 | 2026-11-28 | 障害 ZPOP-443：3.3 と 11.3 の2に、合言葉がまだないとき、画面は、最初の1回の取得（GET /api/health）が終わるまで、どの呼び出しも（GET も）待つことを足した（同時に出た別の呼び出しの応答が、クッキーの合言葉を上書きして、POST が 403 になる不具合を直すため） |
+| v1.36 | 2026-12-06 | ZPOP-72・ZPOP-197：3.21（親の ServiceInDto・警告・メッセージのコード）を足した。2.1 に、BaseServiceInDto・EquipmentNotLent・ErrorMessages・WarningException・WarningData・errormessage.properties を足した。3.6・5章・6章に、警告の返し方と Validator のメソッドの分け方を足した。ZPOP-447・ZPOP-448（ユーザID）：3.10 の LoginUserInfo に userCode、4章の開発用ユーザにユーザID、7.1 に app.initial-admin-id を足した。10章に No.24〜28 を足した。用語：コード側の「ユーザID」（users.id）を「内部ID」に書き直した（loginUserId・ログインの内部IDなど。意味は変えていない。1章に説明を足した）。入力欄ごとのエラー（errors の message）にも、コードを文に直す処理を使うと書いた（3.6・3.21）。ログに操作した人（userId）を付けることをやめた（3.4・2.1・2.2・3.1・8章・9章。2026-12-06 に人が決めた）。UserIdLogFilter・LogTestController・UserIdLogFilterTest は作らない（すでにあるものは別の作業で消す） |

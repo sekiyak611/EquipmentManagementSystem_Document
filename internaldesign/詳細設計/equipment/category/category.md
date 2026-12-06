@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v2.1 2026-11-15 |
+| 版 | v2.2 2026-12-06 |
 | Jira | ZPOP-83（K-01）、ZPOP-84（K-02）、ZPOP-85（K-03）、ZPOP-86（K-04）、ZPOP-115（S-13） |
 | 状態 | 作成中 |
 | もとにした設計書 | 機能一覧.md v1.0 の4章（F-21）、API設計.md v1.2 の2.4・2.5・2.7・3.6・7章、画面設計.md v1.3 の1.2・16章、画面一覧.md v1.0 の2章・4章・7章、データ設計.md v1.0 の2章・5.3・5.5・5.6 |
@@ -133,7 +133,7 @@ src/features/equipment/category/ の下。名前の付け方は CLAUDE.md 5章�
 |---|---|
 | common.error.ApiResponse | 成功の返す値を ok・created で包む（API設計 2.4 の形） |
 | common.security（SecurityConfig・LoginRefreshFilter） | ログインしていなければ 401 を返す。Controller に `@PreAuthorize`（K-01 は `isAuthenticated()`、K-02〜K-04 は `hasAuthority('CATEGORY_MANAGE')`）を付ける |
-| common.security.LoginUserId | K-02〜K-04 で、作った人・変えた人のユーザIDを Controller の引数（`@AuthenticationPrincipal`）で受け取り、ServiceInDto に入れる |
+| common.security.LoginUserId | K-02〜K-04 で、作った人・変えた人の内部IDを Controller の引数（`@AuthenticationPrincipal`）で受け取り、ServiceInDto に入れる |
 | common.validation（2.1 の表） | K-02〜K-04 の DB との整合性のチェックと、その返し方 |
 | common.text.TextInputs | K-02・K-03 の RestInDto で、name・initial を直す |
 | common.config（Clock） | K-02〜K-04 で、作った・変えた日時を時計から取る |
@@ -166,3 +166,4 @@ src/features/equipment/category/ の下。名前の付け方は CLAUDE.md 5章�
 | v1.5 | 2026-11-11 | 3章の No.2 の API の ID を直した（備品の登録は C-03、変更は C-04）。C-03 で作ったことを書いた |
 | v2.0 | 2026-11-15 | パッケージ構成の変更で、api.equipment.category に作り直した（以後のお手本）。置き場所を equipment/category/ にし、1.1・2.1・2.4・3・4章を新しいクラスに合わせた。画面（S-13）と 2.2 の Client のファイルは、features を移すときに直す |
 | v2.1 | 2026-11-15 | 2.2 の Client のファイルの場所を、features/equipment/category/・tests/equipment/category/ に直した |
+| v2.2 | 2026-12-06 | 用語の直し：コード側の「ユーザID」（users.id）を「内部ID」に書き直した（ユーザIDの追加（ZPOP-447）で、画面に出す「ユーザID」と区別するため。意味は変えていない。common.md 1章） |
