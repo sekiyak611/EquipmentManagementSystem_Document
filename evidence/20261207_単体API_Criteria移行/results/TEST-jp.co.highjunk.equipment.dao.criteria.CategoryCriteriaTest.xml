@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="CategoryCriteria" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-07T14:13:25.497Z" hostname="DESKTOP-32H5PQ0" time="0.154">
+  <properties/>
+  <testcase name="listAllOrdered：削除済みを出さない。頭文字のある種別を頭文字の順に先に、頭文字のないものを名前の順に後ろに並べる" classname="jp.co.highjunk.equipment.dao.criteria.CategoryCriteriaTest" time="0.007"/>
+  <testcase name="insert：1 を返し、作った id が row に入る。version はテーブルの初期値（0）になる" classname="jp.co.highjunk.equipment.dao.criteria.CategoryCriteriaTest" time="0.007"/>
+  <testcase name="insert：同じ名前・同じ頭文字は、DuplicateKeyException がそのまま通る（Criteria で包まない）" classname="jp.co.highjunk.equipment.dao.criteria.CategoryCriteriaTest" time="0.006"/>
+  <testcase name="listByIdsIncludingDeleted：削除済みの種別も返す。ないIDは出ない。空なら空" classname="jp.co.highjunk.equipment.dao.criteria.CategoryCriteriaTest" time="0.005"/>
+  <testcase name="existsByName：同じ名前の削除されていない種別があれば true。削除済みの名前は false。excludeId の種別（自分）は除く" classname="jp.co.highjunk.equipment.dao.criteria.CategoryCriteriaTest" time="0.026"/>
+  <testcase name="updateByIdAndVersion：version が同じなら 1 を返して書き換える。違えば 0（例外にしない）で変えない" classname="jp.co.highjunk.equipment.dao.criteria.CategoryCriteriaTest" time="0.008"/>
+  <testcase name="existsByInitial：同じ頭文字の削除されていない種別があれば true。削除済みの頭文字は false。excludeId の種別（自分）は除く" classname="jp.co.highjunk.equipment.dao.criteria.CategoryCriteriaTest" time="0.007"/>
+  <testcase name="findById・findByIdForUpdate・findByIdForShare・existsById：削除されていない種別だけを見つける。削除済み・ないIDは null・false" classname="jp.co.highjunk.equipment.dao.criteria.CategoryCriteriaTest" time="0.008"/>
+  <testcase name="updateByIdAndVersion：削除済みの種別は 0 を返し、変えない。ほかの種別と同じ名前にすると DuplicateKeyException が通る" classname="jp.co.highjunk.equipment.dao.criteria.CategoryCriteriaTest" time="0.008"/>
+  <testcase name="markDeleted：1 を返して論理削除する（deleted_at・version・更新者）。すでに削除済み・ないIDは 0（例外にしない）" classname="jp.co.highjunk.equipment.dao.criteria.CategoryCriteriaTest" time="0.007"/>
+  <system-out><![CDATA[2026-12-07T23:13:25.497+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.dao.criteria.CategoryCriteriaTest]: CategoryCriteriaTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-07T23:13:25.558+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.dao.criteria.CategoryCriteriaTest
+2026-12-07T23:13:25.558+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.dao.criteria.CategoryCriteriaTest]: CategoryCriteriaTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-07T23:13:25.559+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.testsupport.CriteriaTestBase]: CriteriaTestBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-07T23:13:25.559+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.dao.criteria.CategoryCriteriaTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

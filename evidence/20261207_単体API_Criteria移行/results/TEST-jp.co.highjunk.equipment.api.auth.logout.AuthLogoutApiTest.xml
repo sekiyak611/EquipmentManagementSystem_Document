@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="A-02 ログアウト" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-07T14:12:47.408Z" hostname="DESKTOP-32H5PQ0" time="0.341">
+  <properties/>
+  <testcase name="CSRF の合言葉がなければ 403。ログアウトしない" classname="jp.co.highjunk.equipment.api.auth.logout.AuthLogoutApiTest" time="0.08"/>
+  <testcase name="ログインしていなければ 401" classname="jp.co.highjunk.equipment.api.auth.logout.AuthLogoutApiTest" time="0.007"/>
+  <testcase name="ログアウトすると 200（data は null）。そのあとは 401" classname="jp.co.highjunk.equipment.api.auth.logout.AuthLogoutApiTest" time="0.082"/>
+  <system-out><![CDATA[2026-12-07T23:12:47.411+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.auth.logout.AuthLogoutApiTest]: AuthLogoutApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-07T23:12:47.571+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.auth.logout.AuthLogoutApiTest
+2026-12-07T23:12:47.572+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.auth.logout.AuthLogoutApiTest]: AuthLogoutApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-07T23:12:47.572+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.testsupport.AuthApiTestBase]: AuthApiTestBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-07T23:12:47.575+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.auth.logout.AuthLogoutApiTest
+2026-12-07T23:12:47.640+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=2）
+2026-12-07T23:12:47.729+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=2）
+2026-12-07T23:12:47.745+09:00 INFO  userId=2 [Test worker] j.c.h.e.common.security.LoginSession - ログアウトしました
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="HealthCriteria" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-07T14:13:25.754Z" hostname="DESKTOP-32H5PQ0" time="0.005">
+  <properties/>
+  <testcase name="ping：データベースにつながれば 1 を返す（SELECT 1）" classname="jp.co.highjunk.equipment.dao.criteria.HealthCriteriaTest" time="0.001"/>
+  <system-out><![CDATA[2026-12-07T23:13:25.755+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.dao.criteria.HealthCriteriaTest]: HealthCriteriaTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-07T23:13:25.756+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.dao.criteria.HealthCriteriaTest
+2026-12-07T23:13:25.756+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.dao.criteria.HealthCriteriaTest]: HealthCriteriaTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-07T23:13:25.756+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.testsupport.CriteriaTestBase]: CriteriaTestBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-07T23:13:25.756+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.dao.criteria.HealthCriteriaTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

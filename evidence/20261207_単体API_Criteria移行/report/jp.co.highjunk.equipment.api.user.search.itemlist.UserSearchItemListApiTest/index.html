@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta http-equiv="x-ua-compatible" content="IE=edge"/>
+<title>Test results - jp.co.highjunk.equipment.api.user.search.itemlist.UserSearchItemListApiTest</title>
+<link href="../css/base-style.css" rel="stylesheet" type="text/css"/>
+<link href="../css/style.css" rel="stylesheet" type="text/css"/>
+<script src="../js/report.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="content">
+<div class="breadcrumbs">
+<a class="breadcrumb" href="../index.html">all</a> &gt; 
+<span class="breadcrumb">jp.co.highjunk.equipment.api.user.search.itemlist.UserSearchItemListApiTest</span>
+</div>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="successGroup" href="#">Gradle Test Run :test</a>
+</li>
+</ul>
+<div class="tab">
+<h2>Gradle Test Run :test</h2>
+<h1>G-07 借用者の候補を探す</h1>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="" href="#">summary</a>
+</li>
+<li>
+<a class="" href="#">standard output</a>
+</li>
+</ul>
+<div class="tab">
+<h2>summary</h2>
+<div>
+<div class="summary">
+<table>
+<tr>
+<td>
+<div class="summaryGroup">
+<table>
+<tr>
+<td>
+<div class="infoBox">
+<div class="counter">27</div>
+<p>tests</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>failures</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>skipped</p>
+</div>
+</td>
+<td>
+<div class="infoBox duration">
+<div class="counter">0.358s</div>
+<p>duration</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</td>
+<td>
+<div class="infoBox success successRate">
+<div class="percent">100%</div>
+<p>successful</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<table class="test-results sortable">
+<thead>
+<tr>
+<th>Child</th>
+<th>Name</th>
+<th data-sort-default="desc">Tests</th>
+<th data-sort-default="desc">Failures</th>
+<th data-sort-default="desc">Skipped</th>
+<th data-sort-default="desc">Duration</th>
+<th>Success rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="success">エラーの順番：keyword が101文字でも、LOAN_MANAGE がない人には 403（権限の確認が先。9章）</td>
+<td class="path">authorizationBeforeRestInDto()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="4">0.004s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">削除されたユーザは出さない（氏名だけに当たる keyword でも、メールアドレスだけに当たる keyword でも）。生きている人は出る</td>
+<td class="path">deletedUser()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="11">0.011s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">権限の種類・ロック・パスワード未設定を問わず、削除されていない人は全員が候補。自分（ログインしている総務）も出る</td>
+<td class="path">everyoneIsTarget()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="9">0.009s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">1件は id・name・email の3項目だけ（権限・ロックの状態・version・パスワード関係は返さない）。値は users のとおり</td>
+<td class="path">itemFields()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="7">0.007s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="jp.co.highjunk.equipment.api.user.search.itemlist.UserSearchItemListApiTest$Keyword/index.html">keyword</a>
+</td>
+<td class="path">jp.co.highjunk.equipment.api.user.search.itemlist.UserSearchItemListApiTest$Keyword</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="84">0.084s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="jp.co.highjunk.equipment.api.user.search.itemlist.UserSearchItemListApiTest$SpecialCharacters/index.html">keyword の % _ ! は、ふつうの文字として探す</a>
+</td>
+<td class="path">jp.co.highjunk.equipment.api.user.search.itemlist.UserSearchItemListApiTest$SpecialCharacters</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="46">0.046s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">最大20件：21人に当たるときは、氏名の順の先頭20件（21人目は出ない）。ちょうど20人なら20件、19人なら19件</td>
+<td class="path">limit()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="18">0.018s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">0件：200。data は空の配列（[]）</td>
+<td class="path">noHit()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="3">0.003s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">ページ分けはしない：page を付けても使わない（200。先頭20件のまま）</td>
+<td class="path">noPaging()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="15">0.015s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">ログインしていない：401「ログインしてください。」。data・errors は null</td>
+<td class="path">notLoggedIn()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="2">0.002s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">エラーの順番：ログインしていなければ、keyword が101文字でも 401（ログインの確認が先）</td>
+<td class="path">notLoggedInBeforeRestInDto()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="2">0.002s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">氏名の昇順。同じ氏名のときは ID の昇順（メールアドレスの順ではない）</td>
+<td class="path">order()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="7">0.007s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">読むだけ：呼んでも、ユーザは変わらない</td>
+<td class="path">readOnly()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="8">0.008s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">/api/users/options は、G-02（/api/users/{id}）ではなく G-07 に届く（候補の配列が返る）</td>
+<td class="path">routedToG07()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="11">0.011s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">200「処理が正常に完了しました。」。data は配列（オブジェクトではない）。errors は null</td>
+<td class="path">shape()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="8">0.008s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">LOAN_MANAGE を持つ権限（総務）なら 200。LOAN_MANAGE だけを持つ権限でも 200</td>
+<td class="path">withLoanManage()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="16">0.016s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">LOAN_MANAGE がない（一般社員）：403「この操作を行う権限がありません。」。data・errors は null</td>
+<td class="path">withoutLoanManage()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="3">0.003s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">権限項目が1つもない権限の人も 403。LOAN_MANAGE 以外（ユーザを見る・自分の貸出・貸出履歴を見るなど）だけの人も 403</td>
+<td class="path">withoutLoanManageInOtherRoles()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="10">0.010s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="tab">
+<h2>standard output</h2>
+<span class="code">
+<div class="clipboard-copy-btn-container">
+<button class="clipboard-copy-btn" aria-label="Copy to clipboard" data-copy-element-id="root-0-test-stdout-jp.co.highjunk.equipment.api.user.search.itemlist.UserSearchItemListApiTest">Copy</button>
+</div>
+<pre id="root-0-test-stdout-jp.co.highjunk.equipment.api.user.search.itemlist.UserSearchItemListApiTest">2026-12-07T23:13:17.617+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.user.search.itemlist.UserSearchItemListApiTest]: UserSearchItemListApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-07T23:13:17.702+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.user.search.itemlist.UserSearchItemListApiTest
+2026-12-07T23:13:17.703+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.user.search.itemlist.UserSearchItemListApiTest]: UserSearchItemListApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-07T23:13:17.703+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.user.search.itemlist.UserSearchItemListApiTest
+</pre>
+</span>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<p>
+<div>
+<label class="hidden" id="label-for-line-wrapping-toggle" for="line-wrapping-toggle">Wrap lines
+<input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
+</label>
+</div>Generated by 
+<a href="https://www.gradle.org">Gradle 9.8.2</a> at 2026/12/07 23:13:28</p>
+</div>
+</div>
+</body>
+</html>

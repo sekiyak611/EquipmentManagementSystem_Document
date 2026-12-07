@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="UserCriteria" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-07T14:13:25.954Z" hostname="DESKTOP-32H5PQ0" time="0.118">
+  <properties/>
+  <testcase name="lockAccount：今の SQL は deleted_at を条件にしないので、削除済みの行もロックできる（criteria.md 3章の例外の表）" classname="jp.co.highjunk.equipment.dao.criteria.UserCriteriaTest" time="0.006"/>
+  <testcase name="listOptionsByKeyword：削除済みのユーザは候補に出さない。氏名の順で、同じ氏名なら ID の順。件数の上限を守る" classname="jp.co.highjunk.equipment.dao.criteria.UserCriteriaTest" time="0.007"/>
+  <testcase name="lockAccount：locked_at が空の行だけロックして 1 を返す。すでにロック済みなら 0（例外にしない）" classname="jp.co.highjunk.equipment.dao.criteria.UserCriteriaTest" time="0.006"/>
+  <testcase name="listIdsByNameContainingIncludingDeleted：氏名にキーワードを含むユーザを、削除済みも含めて返す" classname="jp.co.highjunk.equipment.dao.criteria.UserCriteriaTest" time="0.006"/>
+  <testcase name="resetFailedLoginCount：失敗の回数を 0 に戻す。削除済みの行も条件にしない（criteria.md 3章の例外の表）" classname="jp.co.highjunk.equipment.dao.criteria.UserCriteriaTest" time="0.01"/>
+  <testcase name="countBySearch・listBySearch：削除済みのユーザを数えず、出さない。氏名の順で、同じ氏名なら ID の順" classname="jp.co.highjunk.equipment.dao.criteria.UserCriteriaTest" time="0.007"/>
+  <testcase name="listByIdsIncludingDeleted：削除済みのユーザも返す。ないIDは出ない。空なら空" classname="jp.co.highjunk.equipment.dao.criteria.UserCriteriaTest" time="0.006"/>
+  <testcase name="findById：削除されていないユーザを返す。削除済み・ないユーザは null（criteria.md 9章 No.3・4）" classname="jp.co.highjunk.equipment.dao.criteria.UserCriteriaTest" time="0.007"/>
+  <testcase name="changePassword：ロックされていない行は、失敗の回数を 0 に戻す（A-07 の処理 6）" classname="jp.co.highjunk.equipment.dao.criteria.UserCriteriaTest" time="0.006"/>
+  <testcase name="findIdByIdForUpdateIncludingDeleted：削除済みの行も押さえてIDを返す。ない行は null" classname="jp.co.highjunk.equipment.dao.criteria.UserCriteriaTest" time="0.006"/>
+  <testcase name="incrementFailedLoginCount：1回数える。ロック済み・削除済み・ない行は 0 を返し、変えない" classname="jp.co.highjunk.equipment.dao.criteria.UserCriteriaTest" time="0.008"/>
+  <testcase name="countBySearch・listBySearch：ロックされている人だけ・権限で絞れる。limit と offset で区切れる" classname="jp.co.highjunk.equipment.dao.criteria.UserCriteriaTest" time="0.007"/>
+  <testcase name="changePassword：読んだハッシュと同じときだけ書き換えて 1 を返す。違えば 0 で変えない。削除済みも 0" classname="jp.co.highjunk.equipment.dao.criteria.UserCriteriaTest" time="0.006"/>
+  <testcase name="findByEmail：削除されていないユーザを返す。削除済み・ないメールアドレスは null" classname="jp.co.highjunk.equipment.dao.criteria.UserCriteriaTest" time="0.006"/>
+  <testcase name="changePassword：ロック済みの行は、パスワードを変えても、ロックと失敗の回数を変えない" classname="jp.co.highjunk.equipment.dao.criteria.UserCriteriaTest" time="0.007"/>
+  <testcase name="updatePassword：パスワード・失敗の回数・ロックを決め直して 1 を返す。削除済み・ない行は 0" classname="jp.co.highjunk.equipment.dao.criteria.UserCriteriaTest" time="0.008"/>
+  <system-out><![CDATA[2026-12-07T23:13:25.955+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.dao.criteria.UserCriteriaTest]: UserCriteriaTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-07T23:13:25.956+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.dao.criteria.UserCriteriaTest
+2026-12-07T23:13:25.957+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.dao.criteria.UserCriteriaTest]: UserCriteriaTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-07T23:13:25.957+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.testsupport.CriteriaTestBase]: CriteriaTestBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-07T23:13:25.957+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.dao.criteria.UserCriteriaTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
