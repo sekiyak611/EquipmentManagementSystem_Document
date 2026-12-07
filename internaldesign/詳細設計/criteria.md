@@ -1,0 +1,328 @@
+# 詳細設計：DB の読み書き（Criteria クラス。dao.criteria）
+
+| 項目 | 内容 |
+|---|---|
+| 版 | v1.1 2026-12-07 |
+| Jira | ZPOP-451（子：ZPOP-452 詳細設計、ZPOP-453 実装、ZPOP-454 単体テスト） |
+| 状態 | 作成中 |
+| もとにした設計書 | common.md v1.37 の3.22（決まり）と10章 No.29〜31、CLAUDE.md 4.1・5章（`.claude/rules/java.md`）。この資料は、設計書の「何を作るか」を変えない（API の返す値・メッセージ・状態コードは変えない） |
+| もとにしたコード | 4章のメソッドの条件・使う所は、Server の release/main 4ddc0fd と、ZPOP-198 の実装（Server #59 の f8ef9da。EquipmentCriteria・LoanCriteria）から写した（2026-12-07）。コードは設計書より下の優先順位（CLAUDE.md 2章）。食い違ったら、人に質問する |
+
+## 1. この資料について
+
+2026-12-07 に決めた「DB の読み書きは、`dao.criteria` の Criteria クラスに書く。ServiceImpl などは、Mapper と Example を直接使わない」（common.md 3.22）に、**今ある API とチェックを合わせる**ための設計。C-05（備品を削除する）は、ZPOP-198（Server #59）で直し済み（EquipmentCriteria・LoanCriteria）。
+
+この資料は、common.md や API ごとの詳細設計のような「1つの機能の設計」ではなく、**すべての Criteria クラスのメソッドの一覧**（3・4章）と、**直す44クラスの対応表**（5章）。Criteria クラスのメソッドの正本は、この資料。Criteria クラスを足す・直すときは、この資料も直す（common.md 3.22 の「足したら相手に伝える」に加えて）。
+
+直すのは、**1つの MR にまとめる**（2026-12-07 に人が決めた）。実装は ZPOP-453、テストは ZPOP-454。
+
+### 1.1 直す数
+
+3.22 には「ServiceImpl 19・チェック用アノテーションの中身 14・common の部品 13・Validator 1」と書いたが、実際のコードを数えると、次のとおり（`dao.mapper`・`dao.entity` の Example を使っている、`dao` の外のクラス）。3.22 の数字は、この資料のとおりに直す。
+
+| 分け方 | 数 | 中身 |
+|---|---|---|
+| api のクラス | 20 | ServiceImpl 18、ServiceImpl から呼ぶ部品 2（`AuthPasswordResetRequestsLinkIssuer`・`AuthPasswordTokensUsePasswordSetter`）。Validator は、Mapper を使っていない（0件） |
+| common.validation のチェック | 12 | …Check 12 |
+| common のほかの部品 | 12 | common.calendar 1、common.equipment 2、common.passwordlink 3、common.security 6 |
+| 合計 | **44** | |
+| 恒久の例外 | 1 | `common.config.MyBatisConfig`（`@MapperScan`。Mapper の置き場所を指定する設定。直し終わっても外さない） |
+
+## 2. 直し方の決まり
+
+どの Criteria クラスにも、どのクラスの直しにも共通。**動きを変えない**のが目的なので、次のことを守る。
+
+| No. | 決まり |
+|---|---|
+| 1 | **SQL の条件・並び・行の押さえ方（FOR UPDATE・FOR SHARE）・呼ぶ順番を変えない**。Mapper のメソッドと Example の条件を、そのまま Criteria クラスの中に移す。削除済みの行を読む・読まないも、今のとおり（削除済みも読むものは、名前に `IncludingDeleted` を付ける） |
+| 2 | **`@Transactional` は、呼ぶ側に今あるとおり**（ServiceImpl・LinkIssuer・LoginFailureRecorder など）。Criteria クラスには付けない。付いていない所（読むだけの ServiceImpl など）に、足さない |
+| 3 | **Criteria クラスは、業務の例外（NotFoundException・ConflictException など）を投げない**。0件・null を返し、投げるかどうかは、呼ぶ側が今のとおり決める。`DuplicateKeyException` などの DB の例外は、そのまま上へ通し、呼ぶ側が今のとおり受ける（K-02・K-03・C-03） |
+| 4 | **今の日時は、Criteria クラスの中で取らない**。呼ぶ側が Clock から取り、引数で渡す（`now`） |
+| 5 | **書き換えで入れる version は、新しい値を、呼ぶ側が足して渡す**（C-05 の `markDeleted` と同じ。Criteria クラスは足さない）。例外が2つ：①`markConfirmedByIds` は、今の SQL の中で version を＋1する（今のとおり。引数に version はない）。②users の `incrementFailedLoginCount`・`updatePassword`・`changePassword`・`lockAccount`・`resetFailedLoginCount` は、今も version を増やさないので、増やさない |
+| 6 | **返すのは、テーブルの行（dao.entity）・dao.entity.custom の形・数・真偽・件数**。画面へ返す形にはしない。条件が多いときの引数は、すでにある `EquipmentSearchCondition`・`UserSearchCondition` を使う |
+| 7 | **並び（ORDER BY）の文字は、Criteria クラスの中に持つ**（今の ServiceImpl の定数を移す）。並び方を呼ぶ側が決めるもの（C-01 の sort など）は、Condition に入れて渡す（今のとおり） |
+| 8 | メールアドレスを小文字にそろえる・LIKE の特別な文字を打ち消す、などの**文字の直しは、呼ぶ側のまま**（Criteria クラスに移さない。今の動きと、テストの書き方を変えないため） |
+| 9 | 空のリストを `IN` に渡すと SQL が壊れる所は、**Criteria クラスの中で、空なら SQL を出さず、空のリスト（件数なら 0）を返す**。今は呼ぶ側が空を渡さないよう分けているが、その分け方は、そのまま残してよい（残しても、二重になるだけで、動きは変わらない）。ただし、手で書く SQL がすでに `1 = 0` で 0件にしているもの（`listByIdsForUpdate`・`markConfirmedByIds`）は、今のままにする（SQL は出る）。C-01 の `EquipmentSearchCondition` は、`lentEquipmentIds` が空（null ではない）のときだけ、`countBySearch` は 0、`listBySearch` は空を返す（今は、ServiceImpl が先に返している） |
+| 10 | Criteria クラスは、`@Component`・`@RequiredArgsConstructor`。1つのクラスの中に、1つのテーブルの Mapper と、それに対応する手で書く Mapper（`…CustomMapper`）だけを持つ。**ほかのテーブルの Criteria クラスを呼ばない**（突き合わせは、JOIN を使わない決まりのとおり、呼ぶ側の Java で行う） |
+
+## 3. Criteria クラスの一覧
+
+| クラス | テーブル（deleted_at） | 中で使う Mapper | 備考 |
+|---|---|---|---|
+| UserCriteria | users（あり） | UserMapper、UserCustomMapper | |
+| PasswordTokenCriteria | password_tokens（なし） | PasswordTokenMapper | |
+| CategoryCriteria | categories（あり） | CategoryMapper、CategoryCustomMapper | |
+| EquipmentCriteria | equipment（あり） | EquipmentMapper、EquipmentCustomMapper | **C-05 で作成済み**（4つ）。ここで足す |
+| LoanCriteria | loans（あり） | LoanMapper、LoanCustomMapper | **C-05 で作成済み**（1つ）。ここで足す |
+| RoleCriteria | roles（あり） | RoleMapper | |
+| PermissionCriteria | permissions（なし） | PermissionMapper | |
+| RolePermissionCriteria | role_permissions（なし） | RolePermissionMapper | |
+| HolidayCriteria | holidays（なし） | HolidayMapper | |
+| PersistentLoginCriteria | persistent_logins（なし） | PersistentLoginMapper | |
+| HealthCriteria | なし（テーブルを使わない） | HealthCustomMapper | 「テーブルごとに1つ」の例外（4.1 の HealthCustomMapper と同じ。人の確認あり。9章 No.2） |
+
+`deleted_at` がある表は、読む・書き換えるときに、削除されていない行（`deleted_at IS NULL`）だけを対象にする（名前に `IncludingDeleted` があるものを除く。common.md 3.22）。
+
+**この決まりの例外**（今の SQL が `deleted_at` を条件にしていないので、動きを変えないために、そのまま。9章 No.3・7）
+
+| メソッド | 今の動き | 名前 |
+|---|---|---|
+| UserCriteria#listIdsByNameContainingIncludingDeleted | 削除済みのユーザも読む（借用者の氏名で探す。C-01 の7章 No.2） | `IncludingDeleted` を付ける |
+| UserCriteria#findIdByIdForUpdateIncludingDeleted | 削除済みの行も押さえる（A-04。同じ人への依頼を1つずつ処理するため） | `IncludingDeleted` を付ける |
+| UserCriteria#lockAccount | `id` と `locked_at IS NULL` だけで書き換える（`deleted_at` を条件にしない） | 付けない（書き換える行は、直前の `incrementFailedLoginCount` が `deleted_at IS NULL` で選んだ行） |
+| UserCriteria#resetFailedLoginCount | `id` だけで書き換える（ログインに成功した、削除されていない人だけに呼ぶ） | 付けない |
+
+## 4. メソッドの一覧
+
+表の「中で呼ぶ Mapper と条件」は、**今のコードがやっていることを、そのまま書いた**もの（動きを変えない。2章 No.1）。「使う所」は、今 Mapper を直接使っているクラス（5章で、クラスごとに引く）。**この資料と、各 API の7章の表が食い違うときは、この資料が正しい**（7章の表は、Mapper を軸に書いた古い形のため）。
+
+### 4.1 UserCriteria（users）
+
+| メソッド | 中で呼ぶ Mapper と条件 | 返す値 | 使う所 |
+|---|---|---|---|
+| `findByEmail(String email)` | UserMapper#selectByExample：`andEmailEqualTo(email).andDeletedAtIsNull()`。先頭の1件。メールは、呼ぶ側が小文字にしてから渡す（2章 No.8） | User。なければ null | A-01 ServiceImpl、A-04 ServiceImpl、RememberMeUserDetailsService、PasswordLinkTestSupportService |
+| `findById(long id)` | UserMapper#selectByExample：`andIdEqualTo(id).andDeletedAtIsNull()` | User。なければ（削除済みも）null | A-03 ServiceImpl、LoginUserRefresherImpl、A-07 ServiceImpl、PasswordLinkVerifier、LoginFailureRecorder、LoginRememberMe |
+| `listByIdsIncludingDeleted(Collection<Long> ids)` | UserMapper#selectByExample：`andIdIn(ids)`。**削除済みのユーザも読む**（貸出履歴の借用者の氏名に、削除済みのユーザも出すため。C-02 の7章） | List&lt;User&gt;。ids が空なら、SQL を出さず空（2章 No.9） | EquipmentSummaryAssembler、C-02 ServiceImpl |
+| `findIdByIdForUpdateIncludingDeleted(long id)` | UserCustomMapper#selectIdForUpdate：`SELECT id FROM users WHERE id = ? FOR UPDATE`（削除済みも押さえる。今のとおり）。ロックは、呼んだ側のトランザクションが終わるまで続く | Long。なければ null | A-04 の AuthPasswordResetRequestsLinkIssuer |
+| `incrementFailedLoginCount(long id, LocalDateTime now)` | UserCustomMapper#incrementFailedLoginCount（`failed_login_count + 1`、`updated_at`。`locked_at IS NULL AND deleted_at IS NULL`） | 書き換えた件数 | LoginFailureRecorder |
+| `lockAccount(long id, LocalDateTime now)` | UserMapper#updateByExampleSelective：`locked_at = now`、`updated_at = now`。条件 `andIdEqualTo(id).andLockedAtIsNull()` | 件数（0なら、同時にロックされた） | LoginFailureRecorder |
+| `resetFailedLoginCount(long id, LocalDateTime now)` | UserMapper#updateByExampleSelective：`failed_login_count = 0`、`updated_at = now`。条件 `andIdEqualTo(id)`（今は deleted_at を条件にしていない。そのまま） | 件数 | LoginFailureRecorder |
+| `updatePassword(long id, String passwordHash, LocalDateTime sessionValidAfter, LocalDateTime now)` | UserCustomMapper#updatePassword（A-06） | 件数 | A-06 の AuthPasswordTokensUsePasswordSetter |
+| `changePassword(long id, String expectedHash, String passwordHash, LocalDateTime sessionValidAfter, LocalDateTime now)` | UserCustomMapper#changePassword（A-07。読んだあとに変わっていたら書き換えない） | 件数 | A-07 ServiceImpl |
+| `countBySearch(UserSearchCondition condition)` | UserCustomMapper#countBySearch（G-01） | long | G-01 ServiceImpl |
+| `listBySearch(UserSearchCondition condition)` | UserCustomMapper#selectBySearch（G-01） | List&lt;User&gt; | G-01 ServiceImpl |
+| `listIdsByNameContainingIncludingDeleted(String keywordPattern)` | UserCustomMapper#selectIdsByNameContaining（C-01。借用者の氏名で探す） | List&lt;Long&gt; | C-01 ServiceImpl |
+| `listOptionsByKeyword(String keywordPattern, int limit)` | UserCustomMapper#selectOptionsByKeyword（G-07） | List&lt;UserOption&gt; | G-07 ServiceImpl |
+
+### 4.2 PasswordTokenCriteria（password_tokens）
+
+| メソッド | 中で呼ぶ Mapper と条件 | 返す値 | 使う所 |
+|---|---|---|---|
+| `insert(PasswordToken row)` | PasswordTokenMapper#insert | 件数 | PasswordLinkIssuer |
+| `revokeActiveByUserId(long userId, LocalDateTime now)` | PasswordTokenMapper#updateByExampleSelective：`revoked_at = now`。条件 `andUserIdEqualTo(userId).andUsedAtIsNull().andRevokedAtIsNull()`（用途が違っても無効にする。3.14） | 件数 | PasswordLinkIssuer |
+| `existsCreatedAfter(long userId, String purpose, LocalDateTime threshold)` | PasswordTokenMapper#countByExample：`andUserIdEqualTo(userId).andPurposeEqualTo(purpose).andCreatedAtGreaterThan(threshold)` が 1 以上 | boolean | AuthPasswordResetRequestsLinkIssuer（A-04 の5分に1回の決まり） |
+| `findByTokenHash(String tokenHash)` | PasswordTokenMapper#selectByExample：`andTokenHashEqualTo(tokenHash)`。先頭の1件（token_hash は一意） | PasswordToken。なければ null | PasswordLinkVerifier |
+| `markUsed(long id, LocalDateTime now)` | PasswordTokenMapper#updateByExampleSelective：`used_at = now`。条件 `andIdEqualTo(id).andUsedAtIsNull().andRevokedAtIsNull().andExpiresAtGreaterThan(now)`。同時に2回使われても、成功するのは1つだけ | 件数（1でなければ、呼ぶ側が BusinessRuleException） | AuthPasswordTokensUsePasswordSetter |
+| `deleteAll()` | PasswordTokenMapper#deleteByExample（条件なし）。**テスト用の部品だけが使う**（`/api/test-support` は、本番・開発では動かない。3.14） | 件数 | PasswordLinkTestSupportService |
+
+### 4.3 CategoryCriteria（categories）
+
+| メソッド | 中で呼ぶ Mapper と条件 | 返す値 | 使う所 |
+|---|---|---|---|
+| `findById(long id)` | CategoryMapper#selectByExample：`andIdEqualTo(id).andDeletedAtIsNull()` | Category。なければ null | K-03 ServiceImpl（なければ 409）、K-04 ServiceImpl、C-03 ServiceImpl（種別の名前）、CategoryVersionMatchesCheck |
+| `findByIdForUpdate(long id)` | CategoryCustomMapper#selectByIdForUpdate（`deleted_at IS NULL`、FOR UPDATE） | Category。なければ null | `@CategoryExists(forUpdate)` |
+| `findByIdForShare(long id)` | CategoryCustomMapper#selectByIdForShare（`deleted_at IS NULL`、FOR SHARE） | Category。なければ null | `@CategoryExists(forShare)` |
+| `existsById(long id)` | CategoryMapper#countByExample：`andIdEqualTo(id).andDeletedAtIsNull()` が 1 以上 | boolean | `@CategoryExists`（押さえないとき） |
+| `existsByName(String name, Long excludeId)` | CategoryMapper#countByExample：`andNameEqualTo(name).andDeletedAtIsNull()`。`excludeId` が null でなければ `andIdNotEqualTo(excludeId)` を足す（自分を除く）。1 以上 | boolean | CategoryNameNotDuplicatedCheck |
+| `existsByInitial(String initial, Long excludeId)` | 同じ形：`andInitialEqualTo(initial).andDeletedAtIsNull()`（＋自分を除く） | boolean | CategoryInitialNotDuplicatedCheck |
+| `listAllOrdered()` | CategoryMapper#selectByExample：`andDeletedAtIsNull()`、並び `` `initial` IS NULL, `initial`, `name` ``（頭文字の無いものを最後。今の ORDER_BY を移す） | List&lt;Category&gt; | K-01 ServiceImpl |
+| `listByIdsIncludingDeleted(Collection<Long> ids)` | CategoryMapper#selectByExample：`andIdIn(ids)`（削除済みも読む。備品が指していれば、消した種別の名前も出すため。C-01 の7章。今のとおり） | List&lt;Category&gt;。空なら SQL を出さず空 | EquipmentSummaryAssembler |
+| `insert(Category row)` | CategoryMapper#insertSelective（version は入れず、テーブルの初期値 0。null の列は入れない）。DuplicateKeyException はそのまま通す（2章 No.3） | 件数（`row` に id が入る） | K-02 ServiceImpl |
+| `updateByIdAndVersion(long id, int version, Category row)` | CategoryMapper#updateByExample（生成列以外の全部の列。`row` は、読んだ行の、変える列だけを書き換えたもの）。条件 `andIdEqualTo(id).andVersionEqualTo(version).andDeletedAtIsNull()`（楽観ロック）。DuplicateKeyException はそのまま通す | 件数（0 なら、呼ぶ側が 409） | K-03 ServiceImpl |
+| `markDeleted(long id, Long updatedBy, int version, LocalDateTime now)` | CategoryMapper#updateByExampleSelective：`deleted_at`・`updated_at` = now、`updated_by`、`version`（新しい値）。条件 `andIdEqualTo(id).andDeletedAtIsNull()` | 件数（0 なら、呼ぶ側が NotFoundException） | K-04 ServiceImpl |
+
+### 4.4 EquipmentCriteria（equipment）
+
+C-05 で作成済みの4つ（`findById`・`findByIdForUpdate`・`existsById`・`markDeleted`。common.md 3.22）の定義は、そのまま。ここで足すもの：
+
+| メソッド | 中で呼ぶ Mapper と条件 | 返す値 | 使う所 |
+|---|---|---|---|
+| `existsByManagementNo(String managementNo)` | EquipmentMapper#countByExample：`andManagementNoEqualTo(managementNo).andDeletedAtIsNull()` が 1 以上 | boolean | EquipmentManagementNoNotDuplicatedCheck（C-03） |
+| `insert(Equipment row)` | EquipmentMapper#insertSelective（version は入れず初期値 0）。DuplicateKeyException はそのまま通す | 件数（`row` に id が入る） | C-03 ServiceImpl |
+| `countByCategoryId(long categoryId)` | EquipmentMapper#countByExample：`andCategoryIdEqualTo(categoryId).andDeletedAtIsNull()`（押さえない普通の読み方） | long | K-03 ServiceImpl |
+| `countByCategoryIdForShare(long categoryId)` | EquipmentCustomMapper#countByCategoryIdForShare（`deleted_at IS NULL`、FOR SHARE） | long | CategoryNotInUseCheck（K-04） |
+| `countGroupByCategoryId()` | EquipmentCustomMapper#countGroupByCategoryId | List&lt;CategoryEquipmentCount&gt; | K-01 ServiceImpl |
+| `listManagedByIds(Collection<Long> ids)` | EquipmentMapper#selectByExample：`andIdIn(ids).andStatusEqualTo("MANAGED").andDeletedAtIsNull()`（管理中の備品だけ） | List&lt;Equipment&gt;。空なら SQL を出さず空 | MyLoanListAssembler |
+| `listByIdsForUpdate(List<Long> ids)` | EquipmentCustomMapper#selectByIdsForUpdate（主キーの順に、まとめて FOR UPDATE。B-04 の8章。**このまとまりの最初の読みにする**） | List&lt;Equipment&gt; | B-04 ServiceImpl |
+| `markConfirmed(long id, LocalDate lastConfirmedOn, int version, Long updatedBy, LocalDateTime now)` | EquipmentMapper#updateByExampleSelective：`last_confirmed_on`、`version`（新しい値）、`updated_at` = now、`updated_by`。条件 `andIdEqualTo(id).andDeletedAtIsNull()` | 件数 | C-06 ServiceImpl、B-03 ServiceImpl |
+| `markConfirmedByIds(List<Long> ids, LocalDate lastConfirmedOn, LocalDateTime now, long updatedBy)` | EquipmentCustomMapper#updateLastConfirmedOnByIds（まとめて。version を＋1する） | 件数 | B-04 ServiceImpl |
+| `countBySearch(EquipmentSearchCondition condition)` | EquipmentCustomMapper#countBySearch（C-01）。`condition` の `lentEquipmentIds` が空（null ではない）なら、SQL を出さず 0（2章 No.9） | long | C-01 ServiceImpl |
+| `listBySearch(EquipmentSearchCondition condition)` | EquipmentCustomMapper#selectBySearch（C-01）。`lentEquipmentIds` が空（null ではない）なら、SQL を出さず空 | List&lt;Equipment&gt; | C-01 ServiceImpl |
+
+`findById` は、C-02・C-06・B-03・C-05 の ServiceImpl と、EquipmentManagedCheck が使う（今 `selectByPrimaryKey`・`selectByExample` で読んでいる所。削除済みは、どれも「ない」として扱っているので、`deleted_at IS NULL` で同じ）。
+
+### 4.5 LoanCriteria（loans）
+
+C-05 で作成済みの1つ（`countLentByEquipmentId`）は、そのまま。ここで足すもの：
+
+| メソッド | 中で呼ぶ Mapper と条件 | 返す値 | 使う所 |
+|---|---|---|---|
+| `findById(long id)` | LoanMapper#selectByExample：`andIdEqualTo(id).andDeletedAtIsNull()` | Loan。なければ null | B-03 ServiceImpl（行を押さえたあとの最新の値） |
+| `findByIdForUpdate(long id)` | LoanCustomMapper#selectByIdForUpdate（`deleted_at IS NULL`、FOR UPDATE） | Loan。なければ null | `@LoanExists(forUpdate)`、LoanBorrowedBySelfCheck、LoanEquipmentManagedCheck、LoanNotReturnedCheck |
+| `existsById(long id)` | LoanMapper#countByExample：`andIdEqualTo(id).andDeletedAtIsNull()` が 1 以上 | boolean | `@LoanExists`（押さえないとき） |
+| `listLent()` | LoanMapper#selectByExample：`andReturnedOnIsNull().andDeletedAtIsNull()`（貸出中の全部） | List&lt;Loan&gt; | C-01 ServiceImpl |
+| `listLentByEquipmentId(long equipmentId)` | 同：`andEquipmentIdEqualTo(equipmentId).andReturnedOnIsNull().andDeletedAtIsNull()`（0〜1件） | List&lt;Loan&gt; | C-02 ServiceImpl、C-06 ServiceImpl |
+| `listLentByEquipmentIds(Collection<Long> equipmentIds)` | 同：`andEquipmentIdIn(equipmentIds)…`。ロックはかけない普通の読み方（B-04 の8章：備品を押さえたあとに読む） | List&lt;Loan&gt;。空なら SQL を出さず空 | B-04 ServiceImpl |
+| `listLentByUserId(long userId)` | 同：`andUserIdEqualTo(userId)…` | List&lt;Loan&gt; | MyLoanListAssembler |
+| `listLentByUserIds(Collection<Long> userIds)` | 同：`andUserIdIn(userIds)…` | List&lt;Loan&gt;。空なら SQL を出さず空 | G-01 ServiceImpl |
+| `listLatestByEquipmentId(long equipmentId, int limit)` | LoanCustomMapper#selectLatestByEquipmentId（新しい順。C-02 の7章） | List&lt;Loan&gt; | C-02 ServiceImpl |
+| `markReturned(long id, LocalDate returnedOn, String memo, int version, Long updatedBy, LocalDateTime now)` | LoanMapper#updateByExampleSelective：`returned_on`、`memo`（null なら変えない）、`version`（新しい値）、`updated_at`、`updated_by`。条件 `andIdEqualTo(id).andDeletedAtIsNull()` | 件数 | B-03 ServiceImpl |
+
+### 4.6 RoleCriteria（roles）・PermissionCriteria（permissions）・RolePermissionCriteria（role_permissions）
+
+| メソッド | 中で呼ぶ Mapper と条件 | 返す値 | 使う所 |
+|---|---|---|---|
+| `RoleCriteria#findByIdIncludingDeleted(long id)` | RoleMapper#selectByPrimaryKey（**削除済みも読む。今のとおり**） | Role。なければ null | H-02 ServiceImpl、LoginUserInfoAssembler |
+| `RoleCriteria#existsById(long id)` | RoleMapper#countByExample：`andIdEqualTo(id).andDeletedAtIsNull()` が 1 以上 | boolean | RoleExistsCheck |
+| `RoleCriteria#listByIdsIncludingDeleted(Collection<Long> ids)` | RoleMapper#selectByExample：`andIdIn(ids)`（削除済みも読む。G-01 の7章 No.3） | List&lt;Role&gt;。空なら SQL を出さず空 | G-01 ServiceImpl |
+| `PermissionCriteria#listByCodesOrdered(Collection<String> codes)` | PermissionMapper#selectByExample：`andCodeIn(codes)`、並び `sort_order`（権限項目の並び順。今の ORDER_BY を移す） | List&lt;Permission&gt;。空なら SQL を出さず空 | H-02 ServiceImpl、LoginUserInfoAssembler |
+| `RolePermissionCriteria#listPermissionCodesByRoleId(long roleId)` | RolePermissionMapper#selectByExample：`andRoleIdEqualTo(roleId)`。コードだけを取り出す | List&lt;String&gt; | H-02 ServiceImpl、LoginUserInfoAssembler、LoginUserRefresherImpl |
+
+### 4.7 HolidayCriteria・PersistentLoginCriteria・HealthCriteria
+
+| メソッド | 中で呼ぶ Mapper と条件 | 返す値 | 使う所 |
+|---|---|---|---|
+| `HolidayCriteria#existsByDate(LocalDate date)` | HolidayMapper#selectByPrimaryKey(date) が null でない | boolean | HolidayCalendar |
+| `PersistentLoginCriteria#insert(PersistentLogin row)` | PersistentLoginMapper#insert | 件数 | RememberMeTokenRepository |
+| `PersistentLoginCriteria#updateBySeries(PersistentLogin row)` | PersistentLoginMapper#updateByPrimaryKeySelective（series が主キー。`token`・`last_used`） | 件数 | RememberMeTokenRepository |
+| `PersistentLoginCriteria#findBySeries(String series)` | PersistentLoginMapper#selectByPrimaryKey | PersistentLogin。なければ null | RememberMeTokenRepository |
+| `PersistentLoginCriteria#deleteByUsername(String username)` | PersistentLoginMapper#deleteByExample：`andUsernameEqualTo(username)` | 件数 | RememberMeTokenRepository（その人の「ログインしたまま」を全部消す） |
+| `PersistentLoginCriteria#deleteBySeries(String series)` | PersistentLoginMapper#deleteByPrimaryKey | 件数 | RememberMeTokenRepository（この端末の分だけ） |
+| `HealthCriteria#ping()` | HealthCustomMapper#selectOne（`SELECT 1`）。DataAccessException は、そのまま通す（呼ぶ側が ServiceUnavailableException にする） | int | A-08 ServiceImpl |
+
+## 5. 直す44クラスの対応表
+
+「呼ぶ Criteria のメソッド」は、4章のメソッド。**直したあとの ServiceImpl などには、`dao.mapper`・`dao.entity` の Example の import が残らない**（`dao.entity` の Category・Equipment などの「行の形」は、そのまま使う）。
+
+### 5.1 api の20クラス
+
+| クラス | 呼ぶ Criteria のメソッド | 詳細設計 |
+|---|---|---|
+| AuthLoginServiceImpl | UserCriteria#findByEmail | A-01 |
+| AuthMeServiceImpl | UserCriteria#findById（null なら 401。今の「いなければ 401」と同じ） | A-03 |
+| AuthPasswordResetRequestsServiceImpl | UserCriteria#findByEmail | A-04 |
+| AuthPasswordResetRequestsLinkIssuer | UserCriteria#findIdByIdForUpdateIncludingDeleted（先に行を押さえる）→ PasswordTokenCriteria#existsCreatedAfter | A-04 |
+| AuthPasswordTokensUsePasswordSetter | PasswordTokenCriteria#markUsed → UserCriteria#updatePassword（今の順番） | A-06 |
+| AuthUpdatePasswordServiceImpl | UserCriteria#findById（null なら 401。今の「null または削除済みなら 401」と同じ）、UserCriteria#changePassword | A-07 |
+| EquipmentCategorySearchItemServiceImpl | CategoryCriteria#listAllOrdered、EquipmentCriteria#countGroupByCategoryId | K-01 |
+| EquipmentCategoryEntryItemServiceImpl | CategoryCriteria#insert（DuplicateKeyException は今のとおり受ける） | K-02 |
+| EquipmentCategoryUpdateItemServiceImpl | CategoryCriteria#findById（null なら 409）→ CategoryCriteria#updateByIdAndVersion（0件なら 409）→ EquipmentCriteria#countByCategoryId | K-03 |
+| EquipmentCategoryDeleteItemServiceImpl | CategoryCriteria#findById → CategoryCriteria#markDeleted（version に1を足して渡す。0件なら NotFoundException） | K-04 |
+| EquipmentManagementEntryItemServiceImpl | EquipmentCriteria#insert（DuplicateKeyException は今のとおり受ける）→ CategoryCriteria#findById（FOR SHARE で押さえたあとの読み） | C-03 |
+| EquipmentManagementSearchItemServiceImpl | LoanCriteria#listLent、UserCriteria#listIdsByNameContainingIncludingDeleted、EquipmentCriteria#countBySearch・listBySearch | C-01 |
+| EquipmentManagementSearchItemDetailsServiceImpl | EquipmentCriteria#findById（null なら NotFoundException）、LoanCriteria#listLentByEquipmentId・listLatestByEquipmentId、UserCriteria#listByIdsIncludingDeleted | C-02 |
+| EquipmentManagementUpdateConfirmationItemServiceImpl | EquipmentCriteria#findById、EquipmentCriteria#markConfirmed（version に1を足して渡す）、LoanCriteria#listLentByEquipmentId | C-06 |
+| EquipmentMineUpdateItemServiceImpl | EquipmentCriteria#listByIdsForUpdate（**最初の読み**。順番を変えない）→ LoanCriteria#listLentByEquipmentIds → EquipmentCriteria#markConfirmedByIds | B-04 |
+| EquipmentMineUpdateReturnItemServiceImpl | LoanCriteria#findById、EquipmentCriteria#findById、LoanCriteria#markReturned、EquipmentCriteria#markConfirmed（今の順番） | B-03 |
+| HealthServiceImpl | HealthCriteria#ping | A-08 |
+| RoleSearchItemDetailsServiceImpl | RoleCriteria#findByIdIncludingDeleted、RolePermissionCriteria#listPermissionCodesByRoleId、PermissionCriteria#listByCodesOrdered | H-02 |
+| UserSearchItemServiceImpl | UserCriteria#countBySearch・listBySearch、RoleCriteria#listByIdsIncludingDeleted、LoanCriteria#listLentByUserIds | G-01 |
+| UserSearchItemListServiceImpl | UserCriteria#listOptionsByKeyword | G-07 |
+
+### 5.2 common.validation の12クラス
+
+| クラス | 呼ぶ Criteria のメソッド |
+|---|---|
+| CategoryExistsCheck | CategoryCriteria#findByIdForUpdate・findByIdForShare・existsById（今の3つの読み方を、そのまま） |
+| CategoryInitialNotDuplicatedCheck | CategoryCriteria#existsByInitial（`target.getId()` を `excludeId` に渡す） |
+| CategoryNameNotDuplicatedCheck | CategoryCriteria#existsByName |
+| CategoryNotInUseCheck | EquipmentCriteria#countByCategoryIdForShare |
+| CategoryVersionMatchesCheck | CategoryCriteria#findById（null なら、今のとおり「守れている」＝true） |
+| EquipmentManagedCheck | EquipmentCriteria#findById（null なら true） |
+| EquipmentManagementNoNotDuplicatedCheck | EquipmentCriteria#existsByManagementNo |
+| LoanBorrowedBySelfCheck | LoanCriteria#findByIdForUpdate |
+| LoanEquipmentManagedCheck | LoanCriteria#findByIdForUpdate → EquipmentCriteria#findByIdForUpdate（今の順番） |
+| LoanExistsCheck | LoanCriteria#findByIdForUpdate・existsById |
+| LoanNotReturnedCheck | LoanCriteria#findByIdForUpdate |
+| RoleExistsCheck | RoleCriteria#existsById |
+
+C-05 で直した EquipmentExistsCheck・EquipmentNotLentCheck は、対象外（直し済み）。
+
+### 5.3 common のほかの12クラス
+
+| クラス | 呼ぶ Criteria のメソッド | 詳細設計（common.md） |
+|---|---|---|
+| HolidayCalendar | HolidayCriteria#existsByDate | 3.18 |
+| EquipmentSummaryAssembler | CategoryCriteria#listByIdsIncludingDeleted、UserCriteria#listByIdsIncludingDeleted | 3.12 |
+| MyLoanListAssembler | LoanCriteria#listLentByUserId、EquipmentCriteria#listManagedByIds | 3.19 |
+| PasswordLinkIssuer | PasswordTokenCriteria#revokeActiveByUserId → PasswordTokenCriteria#insert（今の順番） | 3.14 |
+| PasswordLinkTestSupportService | UserCriteria#findByEmail、PasswordTokenCriteria#deleteAll | 3.14 |
+| PasswordLinkVerifier | PasswordTokenCriteria#findByTokenHash、UserCriteria#findById（null なら「削除されたユーザ」で使えない） | 3.14 |
+| LoginFailureRecorder | UserCriteria#incrementFailedLoginCount → findById → lockAccount、resetFailedLoginCount（今の順番） | 3.16 |
+| LoginRememberMe | UserCriteria#findById | 3.17 |
+| LoginUserInfoAssembler | RoleCriteria#findByIdIncludingDeleted、RolePermissionCriteria#listPermissionCodesByRoleId、PermissionCriteria#listByCodesOrdered | 3.10 |
+| LoginUserRefresherImpl | UserCriteria#findById、RolePermissionCriteria#listPermissionCodesByRoleId | 3.10 |
+| RememberMeTokenRepository | PersistentLoginCriteria#insert・updateBySeries・findBySeries・deleteByUsername・deleteBySeries | 3.17 |
+| RememberMeUserDetailsService | UserCriteria#findByEmail | 3.17 |
+
+## 6. 実装の進め方と確かめ（ZPOP-453）
+
+1. 4章の Criteria クラス（C-05 の2つに足すものを含め、11クラス）を作る。
+2. 5章の順に、クラスを直す。1つ直すたびに、そのクラスの今のテストを動かす（`--tests`）。
+3. `ArchitectureTest` の例外の一覧（`MAPPER_DIRECT_USERS`）から、直したクラスを外す。**最後に、一覧が `common.config.MyBatisConfig` だけになる**。
+4. **新しいテストは、この MR に入れない**（ZPOP-454）。ただし、**今あるテストは1つも変えない・消さない**。動きを変えない直しなので、今のテストがそのまま通るはず。通らなければ、コードを直す（テストを直さない。CLAUDE.md 6章）。
+5. 直したあとの確かめ：Server の全件が成功。`grep -rlE "dao\.mapper|dao\.entity\.[A-Za-z]*Example" src/main --include=*.java` が、`dao/` の中と `MyBatisConfig` だけ。
+6. Client のテストは、API の返す値・メッセージ・状態コード・エラーの形に差分がなければ、動かさない（CLAUDE.md 6章。理由を MR の「未実施」に書く）。
+
+**とくに注意する、順番の決まり**（変えると、デッドロックや読み違いになる）
+
+| 場所 | 決まり |
+|---|---|
+| B-04（EquipmentMineUpdateItemServiceImpl） | 備品を `listByIdsForUpdate` で押さえるのが、このまとまりの最初の読み。普通の SELECT を前に挟まない（障害 ZPOP-434。B-04 の8章） |
+| K-04 | 種別を `findByIdForUpdate` で押さえてから、備品の数を `countByCategoryIdForShare` で数える（K-04 の8章） |
+| C-03 | 種別を `findByIdForShare` で押さえてから、備品を `insert` する（C-03 の8章。数えない） |
+| C-05・A-04・A-06・A-07・LoginFailureRecorder・PasswordLinkIssuer | 今の呼ぶ順番のまま（5章の矢印） |
+
+**ZPOP-454（単体テスト）で確かめる観点**（この設計から引き出したもの。Criteria クラスは、API のテストで確かめる。common.md 3.22）
+
+| No. | 観点 | 確かめ方 |
+|---|---|---|
+| 1 | 動きが変わっていない（今ある API のテストが、変えずに全部通る） | 今のテスト（API・チェック・common の部品）。この MR（ZPOP-453）で確かめる |
+| 2 | 削除済みの扱い：読まないもの（`deleted_at IS NULL`）は、削除済みの行が見つからない。`IncludingDeleted` のものは、削除済みも読む（3章の表） | 削除済みの行を作って、API・チェックを呼ぶ。足りないものを、Criteria クラスの単体テストで足す |
+| 3 | 空のリスト（2章 No.9）：SQL を出さず、空・0 を返す | `listByIdsIncludingDeleted` などに空を渡す単体テスト |
+| 4 | 0件のときの戻り値：`markUsed`・`lockAccount`・`updateByIdAndVersion`・`markDeleted` が、0 を返し、例外にしないこと（例外にするのは呼ぶ側） | 同時に使われた（A-06）・先に変えられた（K-03・409）などの、今の API のテスト |
+| 5 | DB の例外（`DuplicateKeyException`）が、Criteria クラスでそのまま通ること | K-02・K-03・C-03 の、同時に同じ名前・管理番号を足すテスト |
+| 6 | 行の押さえ方（FOR UPDATE・FOR SHARE）と順番 | 今の競合のテスト（K-04・B-03・B-04 の `Race`）が通ること |
+| 7 | `ArchitectureTest`：例外の一覧が `MyBatisConfig` だけ | `onlyCriteriaUsesMapper`（ZPOP-198 で足した） |
+
+## 7. ArchitectureTest
+
+- 今の `MAPPER_DIRECT_USERS`（ZPOP-198 で足した）から、この MR で直すクラス（44）を、すべて外す。残るのは `common.config.MyBatisConfig` だけ（恒久の例外）。
+- 例外の一覧は、**空に近づく一方にする**（増やさない）。新しい例外が要るときは、人に確かめる（CLAUDE.md 2章）。
+
+## 8. 詳細設計・決まりの直し
+
+| 直す所 | いつ | 内容 |
+|---|---|---|
+| common.md 3.22 | **この MR（設計）** | 「すでにある API・部品」の数を1.1のとおりに直し、この資料へのリンクを足す。7章の読み替えの文を、この資料の読み替えに直す |
+| common.md 10章 | この MR | No.32〜34 を足す（9章） |
+| 各 API の詳細設計の7章（A-01〜A-07・A-08・K-01〜K-04・C-01・C-02・C-03・C-06・B-03・B-04・G-01・G-07・H-02） | この MR | 7章の最初に、「Mapper のメソッドの列は、Criteria クラスの中で呼ぶもの。Criteria クラスのメソッドは criteria.md が正本」の注を足す（表は書き直さない。9章 No.1） |
+| 詳細設計/README.md | この MR | 2章の構成図に criteria.md を足す |
+| まだ実装がない API の詳細設計（B-01・B-02・B-05・H-06）の7章 | この MR（注）と、それぞれの実装の工程 | 注を足す（読み替えは同じ）。実装のときは、Criteria クラスで書く（4章のメソッドを使い、足りなければ足して、この資料も直す）。そのとき、7章の表を、Criteria クラスのメソッドの形に直してよい |
+| common.md の3.10〜3.20 に残る Mapper の名前（LoginUserRefresher・passwordlink・HolidayCalendar・チェック用アノテーションなど） | この MR | 3.22 に「同じ読み替え」を1行足した。書き直さない（実装のあと、コードと突き合わせるときに、必要な所だけ直す） |
+| `.claude/rules/java.md` | 実装の MR（ZPOP-453） | ①「今ある API は、別の作業で直す（直すまで、ArchitectureTest の例外の一覧に入れている）」を、「すべて Criteria クラス経由。例外は MyBatisConfig だけ」に直す。②名前の付け方（5章）の動詞に、`mark…`（`markDeleted`・`markConfirmed`・`markReturned`・`markUsed`）・`lock…`・`increment…`・`reset…`・`change…`・`revoke…`・`delete…` を足し、`HealthCriteria`（テーブルなしの例外）を足す。③AI の案（common.md 10章 No.31）は、人の確認が済んだら「決めた」に直す |
+
+**2人で相談が必要な変更**（CLAUDE.md 9章。まとめて変えてよいことは、人が決めた（2026-12-07）。9章 No.10）
+
+| 変更 | 相談が要る理由（CLAUDE.md 9章） | 数 |
+|---|---|---|
+| common の部品（common.validation・common.security・common.passwordlink・common.calendar・common.equipment） | common は2人の共有。変えるときは2人で相談する | 24クラス |
+| dao.criteria の新しいクラスとメソッド | 機能の作業の中で足してよい（相手に伝える）が、一度に11クラスを足す | 新規9（User・PasswordToken・Category・Role・Permission・RolePermission・Holiday・PersistentLogin・Health）。Equipment・Loan は足す |
+| 担当が相手の API のパッケージ | 自分の担当でない API は変えない | api の20クラス（担当は、実装タスク一覧.md と Jira で確かめる） |
+| `.claude/rules/java.md`、`ArchitectureTest` | 決まりと同じ扱い。2人で相談する | 2つ |
+| ArchitectureTest | 実装の MR | 7章のとおり |
+| 実装のあと | 実装の MR | detailed-design の5章のとおり、コードとこの資料を突き合わせ、食い違いがあれば直す |
+
+## 9. 設計書にない判断
+
+「外から見えるか」が「はい」のものはない（API の返す値・メッセージ・状態コードは変えない）。
+
+| No. | 判断 | 理由 | 外から見えるか | 人の確認 |
+|---|---|---|---|---|
+| 1 | 各 API の詳細設計の7章の表は、**書き直さず**、先頭に読み替えの注を足す。Criteria クラスのメソッドの正本は、この資料にする | 7章の表は「Mapper のメソッド」を軸に、使う所・条件・列を細かく書いていて、書き直すと、同じ内容が2か所（7章とこの資料）に分かれ、食い違いやすい。Criteria クラスは、複数の API が同じメソッドを使うので、1か所にまとめるほうが「同じ条件を書き写さない」決まりに合う。common.md 3.22 は「7章を Criteria クラスのメソッドの表に直す」と書いたが、この形に変えるのを提案する | いいえ | 済（2026-12-07。「それで良い」） |
+| 2 | テーブルを使わない A-08 の `HealthCustomMapper` に、`HealthCriteria` を作る（「テーブルごとに1つ」の例外） | 5章の決まり（ServiceImpl は Mapper を直接使わない）に、例外を作らないため。4.1 の `HealthCustomMapper` も、同じ理由でテーブルがなくても作っている | いいえ | 済（2026-12-07。「つくってよいです」） |
+| 3 | `findById` は、**削除済みを「ない」として扱う**。今 `selectByPrimaryKey` で読んでいる所は、`findById` に変える。次の2通りで、今の動きは変わらない：①今、読んだあとに `deleted_at` を自分で見て「ない」と扱っている所（A-07・PasswordLinkVerifier・CategoryVersionMatchesCheck・EquipmentManagedCheck）は、`findById` の null と同じ動きになる。②今、行を FOR UPDATE・FOR SHARE で押さえてから読んでいる所（K-03・K-04・C-03・C-06・B-03）は、押さえた行は削除されていないので、同じ行が読める。削除済みも読む所だけ、名前に `IncludingDeleted` を付ける（Role の2つ、users・categories の名前の一覧用の2つ、3章の例外の表の2つ） | メソッドを減らし、`IncludingDeleted` を、本当に削除済みを読む所だけに限るため。今の動きは変わらない | いいえ | まだ |
+| 4 | `LoginRememberMe`・`LoginFailureRecorder` が今 `selectByPrimaryKey` で読んでいるのを、`findById`（削除済みを除く）に変える | 動きは変わらない（LoginFailureRecorder は、`incrementFailedLoginCount` が削除済みの行を数えないので、削除済みのユーザには届かない。LoginRememberMe は、ログインしたばかりの削除されていないユーザだけに呼ぶ）。strict に「動きを変えない」なら IncludingDeleted を足す案もある | いいえ | まだ |
+| 5 | 1つの MR にまとめるときの確かめは、「今あるテストが、1つも変えずに全部通ること」と、ArchitectureTest の例外の一覧が空に近づくこと。**新しい Criteria のメソッド単体のテストは、この MR に入れない**（ZPOP-454） | 工程の分け方（CLAUDE.md 11章）。実装の MR にテストを入れない | いいえ | まだ |
+| 6 | 0件の分け方（空のリストを `IN` に渡さない）は、Criteria クラスの中でも守る。呼ぶ側の今の分け方は、消さずに残してよい | 今のコードの直し量を小さくし、動きを変えないため。二重になるだけで、害はない | いいえ | まだ |
+| 7 | 3章の例外の表のとおり、`listIdsByNameContainingIncludingDeleted`・`findIdByIdForUpdateIncludingDeleted` は名前に `IncludingDeleted` を付け、`lockAccount`・`resetFailedLoginCount`（今の SQL が `deleted_at` を条件にしない書き換え）は、動きを変えないため、付けずに表で説明する | 3.22 の決まり（`deleted_at` の条件をいつも付ける。例外は名前に `IncludingDeleted`）と、今の SQL を、両方守るため。書き換えのメソッドに `IncludingDeleted` を付けると、読みにくい | いいえ | まだ |
+| 8 | 3.22 にない動詞を使う：`mark…`（`markConfirmed`・`markReturned`・`markUsed`）、`lockAccount`、`incrementFailedLoginCount`、`resetFailedLoginCount`、`updatePassword`・`changePassword`（今の手で書く Mapper の名前に合わせた）、`revokeActiveByUserId`、`deleteAll`・`deleteByUsername`・`deleteBySeries`、`ping`。意味の近い `markDeleted`（3.22）に合わせ、書き換える動きが分かる名前にした。java.md の名前の表に足す（8章） | 3.22 の動詞（find・list・exists・count・insert・update・markDeleted）では、これらの動きを正確に表せないため。名前の決まり自体が、AI の案（common.md 10章 No.31） | いいえ | 済（2026-12-07。「当てはまらないものはそちらで名前を決めてしまっていいです」） |
+| 9 | `PasswordTokenCriteria#deleteAll()`（条件なしの全件削除）は、テスト用の部品（`PasswordLinkTestSupportService`）だけが呼ぶ。今と同じく、その部品が `app.test-support.enabled` のときだけ動く守りに任せ、**呼べる所を ArchitectureTest で縛ることはしない** | 今の動きを変えないため。メソッドが本番のクラスにも載っていても問題ない、と人が判断した | いいえ | 済（2026-12-07。「本番用に残っていても問題なさそう」） |
+| 10 | 1つの MR で、common 24・dao.criteria 新規 9・担当が相手かもしれない api 20 を変える（8章の「2人で相談が必要な変更」）。人が決めた：1つの MR にまとめること、そのために common・dao.criteria・担当が相手かもしれない api をまとめて変えること（2026-12-07。「変えてよいです」） | CLAUDE.md 9章 | いいえ | 済（2026-12-07） |
+
+## 変更履歴
+
+| 版 | 日付 | 内容 |
+|---|---|---|
+| v1.0 | 2026-12-07 | 初版（ZPOP-452）。Criteria クラス11個とメソッドの一覧、直す44クラスの対応表を書いた。独立レビュー（design-review）の指摘を直した：削除済みの扱いの例外の表（3章）、version と空のリストの例外（2章）、2人で相談が必要な変更（8章）、ZPOP-454 の観点（6章）、判断 No.3・7〜10 |
+| v1.1 | 2026-12-07 | 人の確認が済んだものを「済」にした：判断 No.1（7章を書き直さず criteria.md を正本にする）、No.9（deleteAll を縛らない）、No.10（common・dao.criteria・api をまとめて変える）、No.8（3.22 にない動詞の名前）、No.2（HealthCriteria を作る）。No.3〜7 は、まだ（MR の「とくに確認してほしい点」に書く） |
