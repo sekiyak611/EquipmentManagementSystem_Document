@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="PermissionCriteria" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-07T14:13:25.893Z" hostname="DESKTOP-32H5PQ0" time="0.007">
+  <properties/>
+  <testcase name="listByCodesOrdered：コードが空なら、SQL を出さず空を返す（criteria.md 2章 No.9）" classname="jp.co.highjunk.equipment.dao.criteria.PermissionCriteriaTest" time="0.001"/>
+  <testcase name="listByCodesOrdered：送ったコードの権限項目を、並び順（sort_order）で返す。ないコードは出ない" classname="jp.co.highjunk.equipment.dao.criteria.PermissionCriteriaTest" time="0.001"/>
+  <system-out><![CDATA[2026-12-07T23:13:25.894+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.dao.criteria.PermissionCriteriaTest]: PermissionCriteriaTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-07T23:13:25.895+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.dao.criteria.PermissionCriteriaTest
+2026-12-07T23:13:25.896+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.dao.criteria.PermissionCriteriaTest]: PermissionCriteriaTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-07T23:13:25.896+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.testsupport.CriteriaTestBase]: CriteriaTestBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-07T23:13:25.896+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.dao.criteria.PermissionCriteriaTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
