@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.37 2026-12-07 |
+| 版 | v1.38 2026-12-07 |
 | Jira | ZPOP-21（雛形：サーバー）、ZPOP-22（雛形：画面）、ZPOP-122（テーブルと最初のデータ）、ZPOP-55・56・57・103（ログインの最小限）、ZPOP-121（S-19 エラー）、ZPOP-123（Slack送信の部品）、ZPOP-124（アカウントロック。common.passwordlink）、ZPOP-72・ZPOP-197（C-05。警告・親の ServiceInDto・メッセージのコード。3.21）、ZPOP-447・ZPOP-448（ユーザID）、ZPOP-198（Criteria クラス。3.22） |
 | もとにした設計書 | internaldesign/API設計.md v1.1 の2章・6章・7章、externaldesign/基本設計書.md v1.5 の4・5・6・9章、externaldesign/画面設計.md 1章・9章、externaldesign/画面一覧.md 7章、CLAUDE.md 3〜5章 |
 
@@ -604,9 +604,10 @@ B-01（一覧）と B-04（確認したあとの最新の一覧。「B-01 と同
 | LoanCriteria#countLentByEquipmentId(long equipmentId) | LoanMapper#countByExample（`andEquipmentIdEqualTo(equipmentId).andReturnedOnIsNull().andDeletedAtIsNull()`）。貸出中の数 | `@EquipmentNotLent` |
 
 **すでにある API・部品**
-- 今、Mapper を直接使っているのは、ServiceImpl 19、チェック用アノテーションの中身（…Check）14、common の部品 13クラス（common.calendar・common.equipment・common.passwordlink・common.security のクラスなど）、Validator 1。別の作業で、Criteria クラスを使う形に直す（C-05 の実装 MR には入れない）。直す作業の Jira は、人が決める（まだ）。
-- そのあいだ、すでにある詳細設計の7章の「Mapper のメソッド」は、「Criteria クラスの中で呼ぶ Mapper のメソッド」と読み替える（条件の中身は変わらない）。直す作業のときに、7章を Criteria クラスのメソッドの表に直す。
-- `ArchitectureTest` に、「dao.criteria のほかから、dao.mapper と dao.entity の Example への依存を禁止」を足す。直し終わっていないクラスは例外の一覧に入れ、直すたびに一覧から外す。`common.config.MyBatisConfig`（`@MapperScan`）は、Mapper の置き場所を指定する設定なので、恒久の例外にする。
+- 今、Mapper を直接使っているのは、`dao` の外の44クラス（api の20：ServiceImpl 18＋ServiceImpl から呼ぶ部品 2、common.validation のチェック 12、common のほかの部品 12）。Validator は、Mapper を使っていない（コメントだけ）。ほかに、恒久の例外として `common.config.MyBatisConfig`（`@MapperScan`）がある。**この44クラスを、1つの MR で、Criteria クラスを使う形に直す**（2026-12-07 に人が決めた。Jira：ZPOP-451。C-05 の実装 MR には入れない）。
+- 直す作業の設計は、[criteria.md](criteria.md)（すべての Criteria クラスのメソッドの一覧と、44クラスの対応表）。Criteria クラスのメソッドの**正本は criteria.md**。この章の「C-05 で足すもの」は、そのうち C-05 の分。
+- 直すまでのあいだ、すでにある詳細設計の7章の「Mapper のメソッド」は、「Criteria クラスの中で呼ぶ Mapper のメソッド」と読み替える（条件の中身は変わらない）。各 API の7章の先頭に、この読み替えの注を足した（ZPOP-452。表は書き直していない。criteria.md 9章 No.1）。同じ読み替えを、この資料の3.10〜3.20 に残る Mapper の名前（LoginUserRefresher・passwordlink・HolidayCalendar・チェック用アノテーションなど）にも当てる（書き直さない。実装のあと、コードと突き合わせるときに、必要な所だけ直す）。
+- `ArchitectureTest` に、「dao.criteria のほかから、dao.mapper と dao.entity の Example への依存を禁止」を足した（ZPOP-198。Server #59）。直し終わっていないクラスは例外の一覧（`MAPPER_DIRECT_USERS`）に入れ、直すたびに一覧から外す。ZPOP-453 で、`common.config.MyBatisConfig` だけにする。
 
 **Server の決まりに足すこと**（2人で相談する。CLAUDE.md 9章。実装の MR と同じ小さな MR で）：
 - `.claude/rules/java.md`：4.1 の dao の表と木に `dao.criteria` を足す。5章の「DB の読み書きは Mapper で行う」「チェック用アノテーションは Mapper を読める」を、「Criteria クラスを呼ぶ」に直す。名前の付け方（5章）に `<テーブルの形>Criteria` を足す。
@@ -830,6 +831,9 @@ API設計 6章の「データベースの接続先・ユーザ名・パスワー
 29. **DB の読み書きを Criteria クラス（dao.criteria）に書く（3.22）**：人が決めた（2026-12-07）。ServiceImpl では DB から読まない。対象は、取得も書き換えも。置き場所は dao.criteria。今ある API も、まとめて直す（別の作業）。
 30. **Criteria クラスやメソッドを足すのは、機能の作業の中で足してよい（3.22）**：MyBatis Generator が作るファイルと違い、手で書くものなので。足したら、相手に伝える。AI が決めた。まだ確認していない。
 31. **Criteria クラスの決まりを、Validator・Controller・チェック用アノテーション・common の部品にも広げた（3.22）**：C-05 の設計がチェック用アノテーションでも使うため、AI が決めた。あわせて、メソッドの名前の付け方（find…・list…・exists…・count…・ForUpdate・IncludingDeleted）、`@Transactional` は ServiceImpl のまま（Criteria クラスに付けない）、`ArchitectureTest` で依存を禁止すること（直し終わるまでは例外の一覧）も、AI の案。まだ確認していない。
+32. **今ある API・部品（44クラス）を、1つの MR でまとめて Criteria クラスに直す（3.22。ZPOP-451）**：人が決めた（2026-12-07。「まとめて出して良いです」「変えてよいです」）：**1つの MR にまとめること**と、そのために common・dao.criteria・担当が相手かもしれない API をまとめて変えること（criteria.md 8章・9章 No.10）。設計は [criteria.md](criteria.md)。外から見えるか：いいえ（動きは変えない）。
+33. **Criteria クラスのメソッドの正本を criteria.md に置き、各 API の7章の表は書き直さない（3.22・criteria.md 9章 No.1）**：同じ内容が2か所に分かれて食い違うのを防ぐため。3.22 は「7章を Criteria クラスのメソッドの表に直す」と書いていたので、それを変える提案。AI が決めた。人が確認した（2026-12-07。「それで良い」）。
+34. **3.22 に書いた「すでにある API・部品」の数（19・14・13・1）を、実際のコードを数えた44に直した**：api 20、common.validation 12、common のほかの部品 12（Validator は Mapper を使っていない）。AI の数え違い。外から見えるか：いいえ。
 
 ## 11. 画面（Client）の共通部品
 
@@ -1045,3 +1049,4 @@ EquipmentManagementSystem_Client/
 | v1.35 | 2026-11-28 | 障害 ZPOP-443：3.3 と 11.3 の2に、合言葉がまだないとき、画面は、最初の1回の取得（GET /api/health）が終わるまで、どの呼び出しも（GET も）待つことを足した（同時に出た別の呼び出しの応答が、クッキーの合言葉を上書きして、POST が 403 になる不具合を直すため） |
 | v1.36 | 2026-12-06 | ZPOP-72・ZPOP-197：3.21（親の ServiceInDto・警告・メッセージのコード）を足した。2.1 に、BaseServiceInDto・EquipmentNotLent・ErrorMessages・WarningException・WarningData・errormessage.properties を足した。3.6・5章・6章に、警告の返し方と Validator のメソッドの分け方を足した。ZPOP-447・ZPOP-448（ユーザID）：3.10 の LoginUserInfo に userCode、4章の開発用ユーザにユーザID、7.1 に app.initial-admin-id を足した。10章に No.24〜28 を足した。用語：コード側の「ユーザID」（users.id）を「内部ID」に書き直した（loginUserId・ログインの内部IDなど。意味は変えていない。1章に説明を足した）。入力欄ごとのエラー（errors の message）にも、コードを文に直す処理を使うと書いた（3.6・3.21）。ログに操作した人（userId）を付けることをやめた（3.4・2.1・2.2・3.1・8章・9章。2026-12-06 に人が決めた）。UserIdLogFilter・LogTestController・UserIdLogFilterTest は作らない（すでにあるものは別の作業で消す） |
 | v1.37 | 2026-12-07 | ZPOP-198：3.22（DB の読み書きは Criteria クラス（dao.criteria）に書く）を足した。2.3 に dao.criteria の行、10章に No.29・30 を足した。人が決めた（C-05 の実装 #58 のあと）。C-05 の設計は同じ日に直した。独立レビューの指摘を直した：3.21 の EquipmentNotLent・5章の2段目の書き方、3.22 の「返す形」「deleted_at の条件」「markDeleted の version」「Server の決まりに足すこと」、10章 No.29 の言い方と No.31（AI の案）を足した |
+| v1.38 | 2026-12-07 | ZPOP-452（ZPOP-451）：3.22 の「すでにある API・部品」を、実際の数（44クラス）に直し、criteria.md（Criteria クラスのメソッドの一覧と、44クラスの対応表）へのリンクを足した。10章に No.32〜34 を足した。詳細設計だけの変更で、common の部品は変えていない |
