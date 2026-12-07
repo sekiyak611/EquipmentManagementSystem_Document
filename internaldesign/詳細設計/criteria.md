@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.1 2026-12-07 |
+| 版 | v1.2 2026-12-07 |
 | Jira | ZPOP-451（子：ZPOP-452 詳細設計、ZPOP-453 実装、ZPOP-454 単体テスト） |
 | 状態 | 作成中 |
 | もとにした設計書 | common.md v1.37 の3.22（決まり）と10章 No.29〜31、CLAUDE.md 4.1・5章（`.claude/rules/java.md`）。この資料は、設計書の「何を作るか」を変えない（API の返す値・メッセージ・状態コードは変えない） |
@@ -311,11 +311,11 @@ C-05 で直した EquipmentExistsCheck・EquipmentNotLentCheck は、対象外�
 |---|---|---|---|---|
 | 1 | 各 API の詳細設計の7章の表は、**書き直さず**、先頭に読み替えの注を足す。Criteria クラスのメソッドの正本は、この資料にする | 7章の表は「Mapper のメソッド」を軸に、使う所・条件・列を細かく書いていて、書き直すと、同じ内容が2か所（7章とこの資料）に分かれ、食い違いやすい。Criteria クラスは、複数の API が同じメソッドを使うので、1か所にまとめるほうが「同じ条件を書き写さない」決まりに合う。common.md 3.22 は「7章を Criteria クラスのメソッドの表に直す」と書いたが、この形に変えるのを提案する | いいえ | 済（2026-12-07。「それで良い」） |
 | 2 | テーブルを使わない A-08 の `HealthCustomMapper` に、`HealthCriteria` を作る（「テーブルごとに1つ」の例外） | 5章の決まり（ServiceImpl は Mapper を直接使わない）に、例外を作らないため。4.1 の `HealthCustomMapper` も、同じ理由でテーブルがなくても作っている | いいえ | 済（2026-12-07。「つくってよいです」） |
-| 3 | `findById` は、**削除済みを「ない」として扱う**。今 `selectByPrimaryKey` で読んでいる所は、`findById` に変える。次の2通りで、今の動きは変わらない：①今、読んだあとに `deleted_at` を自分で見て「ない」と扱っている所（A-07・PasswordLinkVerifier・CategoryVersionMatchesCheck・EquipmentManagedCheck）は、`findById` の null と同じ動きになる。②今、行を FOR UPDATE・FOR SHARE で押さえてから読んでいる所（K-03・K-04・C-03・C-06・B-03）は、押さえた行は削除されていないので、同じ行が読める。削除済みも読む所だけ、名前に `IncludingDeleted` を付ける（Role の2つ、users・categories の名前の一覧用の2つ、3章の例外の表の2つ） | メソッドを減らし、`IncludingDeleted` を、本当に削除済みを読む所だけに限るため。今の動きは変わらない | いいえ | まだ |
-| 4 | `LoginRememberMe`・`LoginFailureRecorder` が今 `selectByPrimaryKey` で読んでいるのを、`findById`（削除済みを除く）に変える | 動きは変わらない（LoginFailureRecorder は、`incrementFailedLoginCount` が削除済みの行を数えないので、削除済みのユーザには届かない。LoginRememberMe は、ログインしたばかりの削除されていないユーザだけに呼ぶ）。strict に「動きを変えない」なら IncludingDeleted を足す案もある | いいえ | まだ |
-| 5 | 1つの MR にまとめるときの確かめは、「今あるテストが、1つも変えずに全部通ること」と、ArchitectureTest の例外の一覧が空に近づくこと。**新しい Criteria のメソッド単体のテストは、この MR に入れない**（ZPOP-454） | 工程の分け方（CLAUDE.md 11章）。実装の MR にテストを入れない | いいえ | まだ |
-| 6 | 0件の分け方（空のリストを `IN` に渡さない）は、Criteria クラスの中でも守る。呼ぶ側の今の分け方は、消さずに残してよい | 今のコードの直し量を小さくし、動きを変えないため。二重になるだけで、害はない | いいえ | まだ |
-| 7 | 3章の例外の表のとおり、`listIdsByNameContainingIncludingDeleted`・`findIdByIdForUpdateIncludingDeleted` は名前に `IncludingDeleted` を付け、`lockAccount`・`resetFailedLoginCount`（今の SQL が `deleted_at` を条件にしない書き換え）は、動きを変えないため、付けずに表で説明する | 3.22 の決まり（`deleted_at` の条件をいつも付ける。例外は名前に `IncludingDeleted`）と、今の SQL を、両方守るため。書き換えのメソッドに `IncludingDeleted` を付けると、読みにくい | いいえ | まだ |
+| 3 | `findById` は、**削除済みを「ない」として扱う**。今 `selectByPrimaryKey` で読んでいる所は、`findById` に変える。次の2通りで、今の動きは変わらない：①今、読んだあとに `deleted_at` を自分で見て「ない」と扱っている所（A-07・PasswordLinkVerifier・CategoryVersionMatchesCheck・EquipmentManagedCheck）は、`findById` の null と同じ動きになる。②今、行を FOR UPDATE・FOR SHARE で押さえてから読んでいる所（K-03・K-04・C-03・C-06・B-03）は、押さえた行は削除されていないので、同じ行が読める。削除済みも読む所だけ、名前に `IncludingDeleted` を付ける（Role の2つ、users・categories の名前の一覧用の2つ、3章の例外の表の2つ） | メソッドを減らし、`IncludingDeleted` を、本当に削除済みを読む所だけに限るため。今の動きは変わらない | いいえ | 済（2026-12-07。「このままでよい」） |
+| 4 | `LoginRememberMe`・`LoginFailureRecorder` が今 `selectByPrimaryKey` で読んでいるのを、`findById`（削除済みを除く）に変える | 動きは変わらない（LoginFailureRecorder は、`incrementFailedLoginCount` が削除済みの行を数えないので、削除済みのユーザには届かない。LoginRememberMe は、ログインしたばかりの削除されていないユーザだけに呼ぶ）。strict に「動きを変えない」なら IncludingDeleted を足す案もある | いいえ | 済（2026-12-07。「このままでよい」（No.3 と同じ答え）） |
+| 5 | 1つの MR にまとめるときの確かめは、「今あるテストが、1つも変えずに全部通ること」と、ArchitectureTest の例外の一覧が空に近づくこと。**新しい Criteria のメソッド単体のテストは、この MR に入れない**（ZPOP-454） | 工程の分け方（CLAUDE.md 11章）。実装の MR にテストを入れない | いいえ | 済（2026-12-07。「よい」（ZPOP-454 で65件を書いて、マージ済み）） |
+| 6 | 0件の分け方（空のリストを `IN` に渡さない）は、Criteria クラスの中でも守る。呼ぶ側の今の分け方は、消さずに残してよい | 今のコードの直し量を小さくし、動きを変えないため。二重になるだけで、害はない | いいえ | 済（2026-12-07。「残してよい」） |
+| 7 | 3章の例外の表のとおり、`listIdsByNameContainingIncludingDeleted`・`findIdByIdForUpdateIncludingDeleted` は名前に `IncludingDeleted` を付け、`lockAccount`・`resetFailedLoginCount`（今の SQL が `deleted_at` を条件にしない書き換え）は、動きを変えないため、付けずに表で説明する | 3.22 の決まり（`deleted_at` の条件をいつも付ける。例外は名前に `IncludingDeleted`）と、今の SQL を、両方守るため。書き換えのメソッドに `IncludingDeleted` を付けると、読みにくい | いいえ | 済（2026-12-07。「このままでよい」） |
 | 8 | 3.22 にない動詞を使う：`mark…`（`markConfirmed`・`markReturned`・`markUsed`）、`lockAccount`、`incrementFailedLoginCount`、`resetFailedLoginCount`、`updatePassword`・`changePassword`（今の手で書く Mapper の名前に合わせた）、`revokeActiveByUserId`、`deleteAll`・`deleteByUsername`・`deleteBySeries`、`ping`。意味の近い `markDeleted`（3.22）に合わせ、書き換える動きが分かる名前にした。java.md の名前の表に足す（8章） | 3.22 の動詞（find・list・exists・count・insert・update・markDeleted）では、これらの動きを正確に表せないため。名前の決まり自体が、AI の案（common.md 10章 No.31） | いいえ | 済（2026-12-07。「当てはまらないものはそちらで名前を決めてしまっていいです」） |
 | 9 | `PasswordTokenCriteria#deleteAll()`（条件なしの全件削除）は、テスト用の部品（`PasswordLinkTestSupportService`）だけが呼ぶ。今と同じく、その部品が `app.test-support.enabled` のときだけ動く守りに任せ、**呼べる所を ArchitectureTest で縛ることはしない** | 今の動きを変えないため。メソッドが本番のクラスにも載っていても問題ない、と人が判断した | いいえ | 済（2026-12-07。「本番用に残っていても問題なさそう」） |
 | 10 | 1つの MR で、common 24・dao.criteria 新規 9・担当が相手かもしれない api 20 を変える（8章の「2人で相談が必要な変更」）。人が決めた：1つの MR にまとめること、そのために common・dao.criteria・担当が相手かもしれない api をまとめて変えること（2026-12-07。「変えてよいです」） | CLAUDE.md 9章 | いいえ | 済（2026-12-07） |
@@ -326,3 +326,4 @@ C-05 で直した EquipmentExistsCheck・EquipmentNotLentCheck は、対象外�
 |---|---|---|
 | v1.0 | 2026-12-07 | 初版（ZPOP-452）。Criteria クラス11個とメソッドの一覧、直す44クラスの対応表を書いた。独立レビュー（design-review）の指摘を直した：削除済みの扱いの例外の表（3章）、version と空のリストの例外（2章）、2人で相談が必要な変更（8章）、ZPOP-454 の観点（6章）、判断 No.3・7〜10 |
 | v1.1 | 2026-12-07 | 人の確認が済んだものを「済」にした：判断 No.1（7章を書き直さず criteria.md を正本にする）、No.9（deleteAll を縛らない）、No.10（common・dao.criteria・api をまとめて変える）、No.8（3.22 にない動詞の名前）、No.2（HealthCriteria を作る）。No.3〜7 は、まだ（MR の「とくに確認してほしい点」に書く） |
+| v1.2 | 2026-12-07 | 人の確認が済んだものを「済」にした：判断 No.3・4（`findById` は削除済みを「ない」として扱う。`LoginRememberMe`・`LoginFailureRecorder` もそのまま）、No.5（新しいテストは実装の MR に入れず、単体テストで書く。ZPOP-454 で65件を書いた）、No.6（空のリストの確認が、呼ぶ側と二重でも残してよい）、No.7（`lockAccount`・`resetFailedLoginCount` に `IncludingDeleted` を付けない）。この資料の判断 No.1〜10 は、これで全部「済」（common.md 10章 No.30・31 の人の確認は、別） |
