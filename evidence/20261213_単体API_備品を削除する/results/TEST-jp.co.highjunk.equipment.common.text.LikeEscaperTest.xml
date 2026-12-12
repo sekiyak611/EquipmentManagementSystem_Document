@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="LikeEscaper" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-12T19:07:09.571Z" hostname="DESKTOP-32H5PQ0" time="0.0">
+  <properties/>
+  <testcase name="% と _ の前に ! を付ける" classname="jp.co.highjunk.equipment.common.text.LikeEscaperTest" time="0.0"/>
+  <testcase name="ふつうの文字は、そのまま" classname="jp.co.highjunk.equipment.common.text.LikeEscaperTest" time="0.0"/>
+  <testcase name="印の ! も、! を付けて打ち消す（先に ! を直す）" classname="jp.co.highjunk.equipment.common.text.LikeEscaperTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="C-04 備品を変える：確かめのあとに、ほかの人が先に変えていたとき" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-12T19:06:51.748Z" hostname="DESKTOP-32H5PQ0" time="0.031">
+  <properties/>
+  <testcase name="version が今と違う（確かめのあとに、ほかの人が保存した）：UPDATE が 0件になり、409。変えない" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemRaceApiTest" time="0.014"/>
+  <testcase name="備品が削除された（確かめのあとに、ほかの人が消した）：読み直しても備品がなく 409（同じ文）。復活させない" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemRaceApiTest" time="0.01"/>
+  <system-out><![CDATA[2026-12-13T04:06:51.749+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemRaceApiTest]: EquipmentManagementUpdateItemRaceApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:06:51.750+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemRaceApiTest
+2026-12-13T04:06:51.751+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemRaceApiTest]: EquipmentManagementUpdateItemRaceApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:06:51.752+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.testsupport.EquipmentCategoryApiTestBase]: EquipmentCategoryApiTestBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:06:51.752+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemRaceApiTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

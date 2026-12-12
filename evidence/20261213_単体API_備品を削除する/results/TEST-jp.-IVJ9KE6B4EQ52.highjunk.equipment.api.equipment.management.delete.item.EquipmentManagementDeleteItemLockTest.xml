@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="C-05 備品を削除する：同時に操作されたとき" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-12T19:06:31.274Z" hostname="DESKTOP-32H5PQ0" time="9.15">
+  <properties/>
+  <testcase name="備品を削除する C-05 と、貸出を足す側を同時に何度も動かしても、デッドロックにならない。「削除済みなのに貸出中」にはならない" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemLockTest" time="0.713"/>
+  <testcase name="同じ備品を2人が同時に削除：あとの人は待たされ、先の人が確定すると 404。version は1回しか増えない" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemLockTest" time="1.036"/>
+  <testcase name="C-05 が備品の行を押さえている間、貸出を足す側は待たされ、C-05 が確定したあとは、削除済みで備品が見つからない（貸出履歴は足されない）" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemLockTest" time="1.034"/>
+  <testcase name="警告を返したとき（廃棄で warningConfirmed が false）、備品の行の押さえは放される（待たずに押さえられる）。何も書き換えていない" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemLockTest" time="0.026"/>
+  <testcase name="貸出を足す側が備品の行を押さえている間、C-05 は待たされ、貸出が確定したのを見て 400（貸出中）。削除しない" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemLockTest" time="1.038"/>
+  <testcase name="警告を見ている間に貸出中に変わったら、warningConfirmed=true で呼び直しても、削除せずに貸出中のエラー（400）。貸出が戻れば削除できる" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemLockTest" time="0.055"/>
+  <testcase name="C-05 が備品の行を押さえている間、C-04 は待たされ、C-05 が確定したあとは 404（削除済み）。備品は書き換えない" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemLockTest" time="1.035"/>
+  <testcase name="警告を見ている間に、管理状態が廃棄から不明に変わっても、warningConfirmed=true ならそのまま削除する（C-05 設計 12章 No.8）" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemLockTest" time="0.041"/>
+  <testcase name="返却 B-03 と C-05 を同時に何度も動かしても、デッドロックにならない。結果は「返却が先なら削除できる」「削除が先なら貸出中で 400」のどちらかだけ" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemLockTest" time="1.001"/>
+  <testcase name="返却する B-03 が貸出履歴と備品の行を押さえている間、C-05 は待たされ、返却が確定したあとは、貸出中でなくなっているので削除できる" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemLockTest" time="1.064"/>
+  <testcase name="C-04（備品を変える）が備品の行を押さえている間、C-05 は待たされ、C-04 が確定したあとの version に1を足して削除する" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemLockTest" time="1.05"/>
+  <testcase name="借りている本人の「確認した」B-04 が備品の行を押さえている間、C-05 は待たされ、確定したあとも貸出中なので 400。削除しない" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemLockTest" time="1.048"/>
+  <system-out><![CDATA[2026-12-13T04:06:31.276+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemLockTest]: EquipmentManagementDeleteItemLockTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:06:31.277+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemLockTest
+2026-12-13T04:06:31.277+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemLockTest]: EquipmentManagementDeleteItemLockTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:06:31.277+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemLockTest
+2026-12-13T04:06:32.005+09:00 INFO  userId=- [pool-7-thread-1] j.c.h.e.a.e.m.d.i.s.EquipmentManagementDeleteItemServiceImpl - 備品を削除しました（id=50, managementNo=LOCK501）
+2026-12-13T04:06:33.039+09:00 INFO  userId=- [pool-8-thread-1] j.c.h.e.a.e.m.d.i.s.EquipmentManagementDeleteItemServiceImpl - 備品を削除しました（id=51, managementNo=LOCK501）
+2026-12-13T04:06:35.161+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.d.i.s.EquipmentManagementDeleteItemServiceImpl - 備品を削除しました（id=54, managementNo=LOCK501）
+2026-12-13T04:06:35.192+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.d.i.s.EquipmentManagementDeleteItemServiceImpl - 備品を削除しました（id=55, managementNo=LOCK501）
+2026-12-13T04:06:36.245+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.d.i.s.EquipmentManagementDeleteItemServiceImpl - 備品を削除しました（id=56, managementNo=LOCK501）
+2026-12-13T04:06:36.283+09:00 INFO  userId=- [pool-11-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.319+09:00 INFO  userId=- [pool-11-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.343+09:00 INFO  userId=- [pool-11-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.365+09:00 INFO  userId=- [pool-11-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.388+09:00 INFO  userId=- [pool-11-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.413+09:00 INFO  userId=- [pool-11-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.436+09:00 INFO  userId=- [pool-11-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.459+09:00 INFO  userId=- [pool-11-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.489+09:00 INFO  userId=- [pool-11-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.513+09:00 INFO  userId=- [pool-11-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.558+09:00 INFO  userId=- [pool-11-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.581+09:00 INFO  userId=- [pool-11-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.603+09:00 INFO  userId=- [pool-11-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.627+09:00 INFO  userId=- [pool-11-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.650+09:00 INFO  userId=- [pool-11-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.673+09:00 INFO  userId=- [pool-11-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.697+09:00 INFO  userId=- [pool-11-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.722+09:00 INFO  userId=- [pool-11-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.748+09:00 INFO  userId=- [pool-11-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.769+09:00 INFO  userId=- [pool-11-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.793+09:00 INFO  userId=- [pool-11-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.814+09:00 INFO  userId=- [pool-11-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.836+09:00 INFO  userId=- [pool-11-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.859+09:00 INFO  userId=- [pool-11-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.881+09:00 INFO  userId=- [pool-11-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.905+09:00 INFO  userId=- [pool-11-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.928+09:00 INFO  userId=- [pool-11-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.950+09:00 INFO  userId=- [pool-11-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.973+09:00 INFO  userId=- [pool-11-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:36.996+09:00 INFO  userId=- [pool-11-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:37.023+09:00 INFO  userId=- [pool-11-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:37.045+09:00 INFO  userId=- [pool-11-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:37.069+09:00 INFO  userId=- [pool-11-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:37.092+09:00 INFO  userId=- [pool-11-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:37.128+09:00 INFO  userId=- [pool-11-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:37.152+09:00 INFO  userId=- [pool-11-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:37.173+09:00 INFO  userId=- [pool-11-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:37.195+09:00 INFO  userId=- [pool-11-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:37.218+09:00 INFO  userId=- [pool-11-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:37.241+09:00 INFO  userId=- [pool-11-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=58, managementNo=LOCK501）
+2026-12-13T04:06:37.280+09:00 INFO  userId=- [pool-12-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=59, managementNo=LOCK501）
+2026-12-13T04:06:38.300+09:00 INFO  userId=- [pool-12-thread-2] j.c.h.e.a.e.m.d.i.s.EquipmentManagementDeleteItemServiceImpl - 備品を削除しました（id=58, managementNo=LOCK501）
+2026-12-13T04:06:38.338+09:00 INFO  userId=- [pool-13-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=59, managementNo=LOCK501, status=MANAGED）
+2026-12-13T04:06:39.362+09:00 INFO  userId=- [pool-13-thread-2] j.c.h.e.a.e.m.d.i.s.EquipmentManagementDeleteItemServiceImpl - 備品を削除しました（id=59, managementNo=LOCK501）
+2026-12-13T04:06:39.395+09:00 INFO  userId=- [pool-14-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[LOCK501]）
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

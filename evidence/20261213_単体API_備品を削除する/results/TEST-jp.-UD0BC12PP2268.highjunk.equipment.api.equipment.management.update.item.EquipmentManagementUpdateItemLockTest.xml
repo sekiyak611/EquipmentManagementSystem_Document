@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="C-04 備品を変える：同時に操作されたとき" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-12T19:06:43.763Z" hostname="DESKTOP-32H5PQ0" time="7.985">
+  <properties/>
+  <testcase name="C-04 が種別を押さえている間、K-04 は待たされ、C-04 が確定したあとで備品を数えて 400（消さない）。待ち合ってデッドロックにならない" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest" time="1.041"/>
+  <testcase name="廃棄にする C-04 が備品の行を押さえている間、貸出を足す側は待たされ、C-04 が確定したあとで進む（備品は廃棄になる）" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest" time="1.055"/>
+  <testcase name="同じ備品を2人が同じ version で保存：あとの人は備品の行で待たされ、先の人が確定すると version が増えたのを見て 409。先の人の内容が残る" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest" time="1.027"/>
+  <testcase name="K-04（種別を消す）と C-04（その種別に変える）を同時に何度も動かしても、デッドロックにならない。結果は「C-04 が先」か「K-04 が先」のどちらかだけ" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest" time="0.673"/>
+  <testcase name="種別を変えなくても（同じ種別を送っても）、C-04 は種別の行を先に押さえるので、種別を消すまとまりが持つ間は待たされる" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest" time="1.05"/>
+  <testcase name="C-04 が備品の行を押さえている間、備品を押さえる別の操作（B-04 確認した）は待たされ、C-04 が不明にしたあとは 400（管理中でない備品）" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest" time="1.056"/>
+  <testcase name="貸出を足す側が備品の行を押さえている間、廃棄にする C-04 は待たされ、貸出が確定したのを見て 400（status 欄。貸出中の備品は廃棄にできません）。備品は変えない" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest" time="1.033"/>
+  <testcase name="種別を消すまとまり（K-04）が種別の行を押さえている間、C-04 は待たされ、消されたのを見て 400（種別を選んでください）。備品は変えない" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest" time="1.045"/>
+  <system-out><![CDATA[2026-12-13T04:06:43.765+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest]: EquipmentManagementUpdateItemLockTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:06:43.766+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest
+2026-12-13T04:06:43.766+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest]: EquipmentManagementUpdateItemLockTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:06:43.766+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest
+2026-12-13T04:06:43.778+09:00 INFO  userId=- [pool-16-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=283, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:44.821+09:00 INFO  userId=- [pool-17-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=284, managementNo=LOCK401, status=DISPOSED）
+2026-12-13T04:06:45.875+09:00 INFO  userId=- [pool-18-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=285, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:46.901+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.c.d.i.s.EquipmentCategoryDeleteItemServiceImpl - 種別を削除しました（id=3, name=マウス）
+2026-12-13T04:06:46.917+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:46.934+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.c.d.i.s.EquipmentCategoryDeleteItemServiceImpl - 種別を削除しました（id=3, name=マウス）
+2026-12-13T04:06:46.949+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:46.964+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.c.d.i.s.EquipmentCategoryDeleteItemServiceImpl - 種別を削除しました（id=3, name=マウス）
+2026-12-13T04:06:46.980+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.c.d.i.s.EquipmentCategoryDeleteItemServiceImpl - 種別を削除しました（id=3, name=マウス）
+2026-12-13T04:06:46.995+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.010+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.c.d.i.s.EquipmentCategoryDeleteItemServiceImpl - 種別を削除しました（id=3, name=マウス）
+2026-12-13T04:06:47.026+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.043+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.057+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.073+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.089+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.104+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.120+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.135+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.153+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.169+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.184+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.202+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.218+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.237+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.253+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.271+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.290+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.306+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.c.d.i.s.EquipmentCategoryDeleteItemServiceImpl - 種別を削除しました（id=3, name=マウス）
+2026-12-13T04:06:47.324+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.340+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.356+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.373+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.395+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.412+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.430+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.447+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.464+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.c.d.i.s.EquipmentCategoryDeleteItemServiceImpl - 種別を削除しました（id=3, name=マウス）
+2026-12-13T04:06:47.479+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.498+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.514+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.532+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.547+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:48.597+09:00 INFO  userId=- [pool-20-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=287, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:48.631+09:00 INFO  userId=- [pool-21-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=288, managementNo=LOCK401, status=MISSING）
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="PersistentLoginCriteria" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-12T19:07:10.661Z" hostname="DESKTOP-32H5PQ0" time="0.022">
+  <properties/>
+  <testcase name="updateBySeries：渡した列（token・last_used）だけ書き換えて 1 を返す。username は変えない。ない series は 0" classname="jp.co.highjunk.equipment.dao.criteria.PersistentLoginCriteriaTest" time="0.007"/>
+  <testcase name="insert・findBySeries：足した行を series で読める。ない series は null。同じ series を足すと DuplicateKeyException が通る" classname="jp.co.highjunk.equipment.dao.criteria.PersistentLoginCriteriaTest" time="0.006"/>
+  <testcase name="deleteByUsername・deleteBySeries：その人の行・その series の行だけを消して、件数を返す" classname="jp.co.highjunk.equipment.dao.criteria.PersistentLoginCriteriaTest" time="0.006"/>
+  <system-out><![CDATA[2026-12-13T04:07:10.661+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.dao.criteria.PersistentLoginCriteriaTest]: PersistentLoginCriteriaTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:07:10.661+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.dao.criteria.PersistentLoginCriteriaTest
+2026-12-13T04:07:10.663+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.dao.criteria.PersistentLoginCriteriaTest]: PersistentLoginCriteriaTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:07:10.663+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.testsupport.CriteriaTestBase]: CriteriaTestBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:07:10.664+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.dao.criteria.PersistentLoginCriteriaTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

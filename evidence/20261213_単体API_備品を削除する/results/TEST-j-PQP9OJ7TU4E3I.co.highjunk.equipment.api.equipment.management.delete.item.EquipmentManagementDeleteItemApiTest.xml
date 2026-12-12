@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="C-05 備品を削除する" tests="39" skipped="0" failures="0" errors="0" timestamp="2026-12-12T19:06:30.598Z" hostname="DESKTOP-32H5PQ0" time="0.675">
+  <properties/>
+  <testcase name="返却済みの貸出履歴があっても、いま貸出中の履歴が1つでもあれば削除できない" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.023"/>
+  <testcase name="ログインしていない：401（ログインしてください。）。削除しない" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.008"/>
+  <testcase name="権限がない人が、ない備品・貸出中の備品を指定しても 403（備品があるかを教えない）" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.01"/>
+  <testcase name="廃棄の備品：&quot;&quot; は、警告を返して削除しない" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.021"/>
+  <testcase name="廃棄の備品：&quot;?warningConfirmed=false&quot; は、警告を返して削除しない" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.012"/>
+  <testcase name="返却済みの貸出履歴・取り消し済みの貸出履歴だけがある備品は、貸出中ではないので削除できる" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.015"/>
+  <testcase name="備品の ID &quot;abc&quot;：400" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.009"/>
+  <testcase name="備品の ID &quot;1.5&quot;：400" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.018"/>
+  <testcase name="備品の ID &quot;99999999999999999999&quot;：400" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.01"/>
+  <testcase name="備品の ID &quot;0&quot;：404" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.01"/>
+  <testcase name="備品の ID &quot;-1&quot;：404" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.01"/>
+  <testcase name="警告を見て、warningConfirmed=true で呼び直すと削除する。そのあと、もう一度呼ぶと 404" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.016"/>
+  <testcase name="不明の備品：&quot;&quot; は、警告を返して削除しない" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.012"/>
+  <testcase name="不明の備品：&quot;?warningConfirmed=false&quot; は、警告を返して削除しない" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.013"/>
+  <testcase name="CSRF の合言葉がない：403。削除しない" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.008"/>
+  <testcase name="削除した備品の管理番号は、ほかの備品で使い直せる（削除前は重複で入れられない）" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.012"/>
+  <testcase name="削除するとき、いまの version に1を足す（version が 5 なら 6）" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.012"/>
+  <testcase name="削除済みの備品：404。廃棄でも警告は出さず、貸出中の履歴が残っていても貸出中のエラーではなく 404（ないが先）" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.012"/>
+  <testcase name="EQUIPMENT_DELETE だけがない人（ほかの権限は持つ）：403。権限項目 EQUIPMENT_DELETE を確かめている（別の権限項目では通らない）" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.011"/>
+  <testcase name="管理状態 &quot;DISPOSED&quot;：warningConfirmed=true なら、警告を出さずに削除する" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.011"/>
+  <testcase name="管理状態 &quot;MISSING&quot;：warningConfirmed=true なら、警告を出さずに削除する" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.012"/>
+  <testcase name="権限項目 EQUIPMENT_DELETE がない（一般社員）：403。削除しない。警告も出さない" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.013"/>
+  <testcase name="貸出履歴・催促履歴は消さずに残す（返却済み・取り消し済みの貸出履歴と、催促した備品の記録）" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.015"/>
+  <testcase name="借りている人 &quot;soumu@example.com&quot;：貸出中の管理中の備品は、削除できない" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.011"/>
+  <testcase name="借りている人 &quot;ippan@example.com&quot;：貸出中の管理中の備品は、削除できない" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.01"/>
+  <testcase name="ない備品：404（対象が見つかりません。）。errors は null。warningConfirmed=true でも同じ" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.012"/>
+  <testcase name="管理状態 &quot;DISPOSED&quot;、&quot;&quot;：貸出中なら、警告ではなく貸出中のエラー（400）" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.012"/>
+  <testcase name="管理状態 &quot;MISSING&quot;、&quot;&quot;：貸出中なら、警告ではなく貸出中のエラー（400）" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.01"/>
+  <testcase name="管理状態 &quot;DISPOSED&quot;、&quot;?warningConfirmed=true&quot;：貸出中なら、警告ではなく貸出中のエラー（400）" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.013"/>
+  <testcase name="管理状態 &quot;MISSING&quot;、&quot;?warningConfirmed=true&quot;：貸出中なら、警告ではなく貸出中のエラー（400）" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.01"/>
+  <testcase name="管理状態 &quot;MANAGED&quot;、&quot;?warningConfirmed=true&quot;：貸出中なら、警告ではなく貸出中のエラー（400）" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.01"/>
+  <testcase name="warningConfirmed=&quot;abc&quot;：400" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.009"/>
+  <testcase name="warningConfirmed=&quot;maybe&quot;：400" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.009"/>
+  <testcase name="warningConfirmed=&quot;2x&quot;：400" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.009"/>
+  <testcase name="ほかの備品は削除されない。削除した備品は、C-02（1件を見る）で 404 になり、もう一度削除しても 404" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.025"/>
+  <testcase name="管理中の備品は、&quot;&quot; でも、警告なしでそのまま削除する" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.01"/>
+  <testcase name="管理中の備品は、&quot;?warningConfirmed=false&quot; でも、警告なしでそのまま削除する" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.012"/>
+  <testcase name="管理中の備品は、&quot;?warningConfirmed=true&quot; でも、警告なしでそのまま削除する" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.011"/>
+  <testcase name="管理中の備品：200、data は null。論理削除（deleted_at に今・version が1増える・更新者）で、行は残り、ほかの列は変わらない" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest" time="0.012"/>
+  <system-out><![CDATA[2026-12-13T04:06:30.599+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest]: EquipmentManagementDeleteItemApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:06:30.722+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest
+2026-12-13T04:06:30.723+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest]: EquipmentManagementDeleteItemApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:06:30.723+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.testsupport.EquipmentCategoryApiTestBase]: EquipmentCategoryApiTestBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:06:30.723+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.management.delete.item.EquipmentManagementDeleteItemApiTest
+2026-12-13T04:06:30.846+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.d.i.s.EquipmentManagementDeleteItemServiceImpl - 備品を削除しました（id=12, managementNo=E001）
+2026-12-13T04:06:30.922+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.d.i.s.EquipmentManagementDeleteItemServiceImpl - 備品を削除しました（id=18, managementNo=E001）
+2026-12-13T04:06:30.974+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.d.i.s.EquipmentManagementDeleteItemServiceImpl - 備品を削除しました（id=22, managementNo=E001）
+2026-12-13T04:06:30.986+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.d.i.s.EquipmentManagementDeleteItemServiceImpl - 備品を削除しました（id=25, managementNo=E001）
+2026-12-13T04:06:31.021+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.d.i.s.EquipmentManagementDeleteItemServiceImpl - 備品を削除しました（id=28, managementNo=E001）
+2026-12-13T04:06:31.033+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.d.i.s.EquipmentManagementDeleteItemServiceImpl - 備品を削除しました（id=29, managementNo=E001）
+2026-12-13T04:06:31.061+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.d.i.s.EquipmentManagementDeleteItemServiceImpl - 備品を削除しました（id=31, managementNo=E001）
+2026-12-13T04:06:31.205+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.d.i.s.EquipmentManagementDeleteItemServiceImpl - 備品を削除しました（id=43, managementNo=E001）
+2026-12-13T04:06:31.232+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.d.i.s.EquipmentManagementDeleteItemServiceImpl - 備品を削除しました（id=45, managementNo=E001）
+2026-12-13T04:06:31.243+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.d.i.s.EquipmentManagementDeleteItemServiceImpl - 備品を削除しました（id=46, managementNo=E001）
+2026-12-13T04:06:31.256+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.d.i.s.EquipmentManagementDeleteItemServiceImpl - 備品を削除しました（id=47, managementNo=E001）
+2026-12-13T04:06:31.269+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.d.i.s.EquipmentManagementDeleteItemServiceImpl - 備品を削除しました（id=48, managementNo=E001）
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
