@@ -117,7 +117,7 @@ F-02：ログアウト。
 | common.security | LoginUserInfoAssembler・LoginUserInfo | ユーザの行から、ログインしている人の情報と権限項目を作る（A-01・A-03 で使うので common。2026-11-15 に決めた） | A-01・A-03 |
 | common.security | LoginUserRefresherImpl | LoginUserRefresher の中身。APIを呼ぶたびの権限項目の読み直し（R-3・R-4）。API でない処理なので common（2026-11-15 に auth から移した） | 全API |
 | dao.mapper.custom | UserCustomMapper#incrementFailedLoginCount | 失敗の回数を1増やす（`+ 1`。Example では書けない。ZPOP-124） | A-01 |
-| dao.mapper.custom | UserCustomMapper#selectIdForUpdate | ユーザの行をロックして読む（`FOR UPDATE`。Example では書けない。ZPOP-58） | A-04 |
+| dao.mapper.custom | UserCustomMapper#selectIdForUpdate | ユーザの行をロックして読む（`FOR UPDATE`。Example では書けない。ZPOP-58） | A-04・A-06 |
 | dao.mapper・dao.entity | UserMapper・RoleMapper・RolePermissionMapper・PermissionMapper・PasswordTokenMapper と、テーブルの形・Example | users・roles・role_permissions・permissions を読む（MyBatis Generator が作ったもの） | A-01・A-03、全API |
 | （テスト）api.auth.login・api.auth.logout・api.auth.me | AuthLoginApiTest・AuthLogoutApiTest・AuthMeApiTest | A-01・A-02・A-03 のテスト（API 1本に1つ） | A-01〜A-03 |
 | （テスト）api.auth.passwordresetrequests | AuthPasswordResetRequestsApiTest・AuthPasswordResetRequestsSlackFailureApiTest・AuthPasswordResetRequestsConcurrencyTest | A-04 のテスト（API 1本に1つ。送れなかったとき・同時に依頼したときは別のクラス） | A-04 |

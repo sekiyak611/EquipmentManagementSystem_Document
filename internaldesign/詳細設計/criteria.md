@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.2 2026-12-07 |
+| 版 | v1.3 2026-12-12 |
 | Jira | ZPOP-451（子：ZPOP-452 詳細設計、ZPOP-453 実装、ZPOP-454 単体テスト） |
 | 状態 | 作成中 |
 | もとにした設計書 | common.md v1.37 の3.22（決まり）と10章 No.29〜31、CLAUDE.md 4.1・5章（`.claude/rules/java.md`）。この資料は、設計書の「何を作るか」を変えない（API の返す値・メッセージ・状態コードは変えない） |
@@ -68,7 +68,7 @@
 | メソッド | 今の動き | 名前 |
 |---|---|---|
 | UserCriteria#listIdsByNameContainingIncludingDeleted | 削除済みのユーザも読む（借用者の氏名で探す。C-01 の7章 No.2） | `IncludingDeleted` を付ける |
-| UserCriteria#findIdByIdForUpdateIncludingDeleted | 削除済みの行も押さえる（A-04。同じ人への依頼を1つずつ処理するため） | `IncludingDeleted` を付ける |
+| UserCriteria#findIdByIdForUpdateIncludingDeleted | 削除済みの行も押さえる（A-04・A-06。同じ人への依頼を1つずつ処理するため） | `IncludingDeleted` を付ける |
 | UserCriteria#lockAccount | `id` と `locked_at IS NULL` だけで書き換える（`deleted_at` を条件にしない） | 付けない（書き換える行は、直前の `incrementFailedLoginCount` が `deleted_at IS NULL` で選んだ行） |
 | UserCriteria#resetFailedLoginCount | `id` だけで書き換える（ログインに成功した、削除されていない人だけに呼ぶ） | 付けない |
 
@@ -83,7 +83,7 @@
 | `findByEmail(String email)` | UserMapper#selectByExample：`andEmailEqualTo(email).andDeletedAtIsNull()`。先頭の1件。メールは、呼ぶ側が小文字にしてから渡す（2章 No.8） | User。なければ null | A-01 ServiceImpl、A-04 ServiceImpl、RememberMeUserDetailsService、PasswordLinkTestSupportService |
 | `findById(long id)` | UserMapper#selectByExample：`andIdEqualTo(id).andDeletedAtIsNull()` | User。なければ（削除済みも）null | A-03 ServiceImpl、LoginUserRefresherImpl、A-07 ServiceImpl、PasswordLinkVerifier、LoginFailureRecorder、LoginRememberMe |
 | `listByIdsIncludingDeleted(Collection<Long> ids)` | UserMapper#selectByExample：`andIdIn(ids)`。**削除済みのユーザも読む**（貸出履歴の借用者の氏名に、削除済みのユーザも出すため。C-02 の7章） | List&lt;User&gt;。ids が空なら、SQL を出さず空（2章 No.9） | EquipmentSummaryAssembler、C-02 ServiceImpl |
-| `findIdByIdForUpdateIncludingDeleted(long id)` | UserCustomMapper#selectIdForUpdate：`SELECT id FROM users WHERE id = ? FOR UPDATE`（削除済みも押さえる。今のとおり）。ロックは、呼んだ側のトランザクションが終わるまで続く | Long。なければ null | A-04 の AuthPasswordResetRequestsLinkIssuer |
+| `findIdByIdForUpdateIncludingDeleted(long id)` | UserCustomMapper#selectIdForUpdate：`SELECT id FROM users WHERE id = ? FOR UPDATE`（削除済みも押さえる。今のとおり）。ロックは、呼んだ側のトランザクションが終わるまで続く | Long。なければ null | A-04 の AuthPasswordResetRequestsLinkIssuer、A-06 の AuthPasswordTokensUsePasswordSetter（v1.2 で足す） |
 | `incrementFailedLoginCount(long id, LocalDateTime now)` | UserCustomMapper#incrementFailedLoginCount（`failed_login_count + 1`、`updated_at`。`locked_at IS NULL AND deleted_at IS NULL`） | 書き換えた件数 | LoginFailureRecorder |
 | `lockAccount(long id, LocalDateTime now)` | UserMapper#updateByExampleSelective：`locked_at = now`、`updated_at = now`。条件 `andIdEqualTo(id).andLockedAtIsNull()` | 件数（0なら、同時にロックされた） | LoginFailureRecorder |
 | `resetFailedLoginCount(long id, LocalDateTime now)` | UserMapper#updateByExampleSelective：`failed_login_count = 0`、`updated_at = now`。条件 `andIdEqualTo(id)`（今は deleted_at を条件にしていない。そのまま） | 件数 | LoginFailureRecorder |
@@ -111,7 +111,7 @@
 |---|---|---|---|
 | `findById(long id)` | CategoryMapper#selectByExample：`andIdEqualTo(id).andDeletedAtIsNull()` | Category。なければ null | K-03 ServiceImpl（なければ 409）、K-04 ServiceImpl、C-03 ServiceImpl（種別の名前）、CategoryVersionMatchesCheck |
 | `findByIdForUpdate(long id)` | CategoryCustomMapper#selectByIdForUpdate（`deleted_at IS NULL`、FOR UPDATE） | Category。なければ null | `@CategoryExists(forUpdate)` |
-| `findByIdForShare(long id)` | CategoryCustomMapper#selectByIdForShare（`deleted_at IS NULL`、FOR SHARE） | Category。なければ null | `@CategoryExists(forShare)` |
+| `findByIdForShare(long id)` | CategoryCustomMapper#selectByIdForShare（`deleted_at IS NULL`、FOR SHARE） | Category。なければ null | `@CategoryExists(forShare)`、C-04 の ServiceImpl（ロックの準備。common.md 3.23 の3） |
 | `existsById(long id)` | CategoryMapper#countByExample：`andIdEqualTo(id).andDeletedAtIsNull()` が 1 以上 | boolean | `@CategoryExists`（押さえないとき） |
 | `existsByName(String name, Long excludeId)` | CategoryMapper#countByExample：`andNameEqualTo(name).andDeletedAtIsNull()`。`excludeId` が null でなければ `andIdNotEqualTo(excludeId)` を足す（自分を除く）。1 以上 | boolean | CategoryNameNotDuplicatedCheck |
 | `existsByInitial(String initial, Long excludeId)` | 同じ形：`andInitialEqualTo(initial).andDeletedAtIsNull()`（＋自分を除く） | boolean | CategoryInitialNotDuplicatedCheck |
@@ -129,8 +129,9 @@ C-05 で作成済みの4つ（`findById`・`findByIdForUpdate`・`existsById`・
 |---|---|---|---|
 | `existsByManagementNo(String managementNo)` | EquipmentMapper#countByExample：`andManagementNoEqualTo(managementNo).andDeletedAtIsNull()` が 1 以上 | boolean | EquipmentManagementNoNotDuplicatedCheck（C-03） |
 | `insert(Equipment row)` | EquipmentMapper#insertSelective（version は入れず初期値 0）。DuplicateKeyException はそのまま通す | 件数（`row` に id が入る） | C-03 ServiceImpl |
-| `countByCategoryId(long categoryId)` | EquipmentMapper#countByExample：`andCategoryIdEqualTo(categoryId).andDeletedAtIsNull()`（押さえない普通の読み方） | long | K-03 ServiceImpl |
-| `countByCategoryIdForShare(long categoryId)` | EquipmentCustomMapper#countByCategoryIdForShare（`deleted_at IS NULL`、FOR SHARE） | long | CategoryNotInUseCheck（K-04） |
+| `updateByIdAndVersion(long id, int version, Equipment row)` | EquipmentMapper#updateByExample（生成列 management_no_active 以外の全部の列。`row` は、読んだ行の、変える列だけを書き換えたもの）。条件 `andIdEqualTo(id).andVersionEqualTo(version).andDeletedAtIsNull()`（楽観ロック）。DuplicateKeyException はそのまま通す。version は、呼ぶ側が足した新しい値を `row` に入れる（2章 No.5）。**C-04 の実装 MR で足す**（まだコードにない。CategoryCriteria#updateByIdAndVersion と同じ作り。`row` には id も入れておく（生成された SQL が `id = #{row.id}` を SET に含むため。読んだ行を使えば入っている）。C-04 は管理番号を変えない（同じ値を書くだけ）ので、DuplicateKeyException は起きない） | 件数（0 なら、呼ぶ側が 409） | C-04 ServiceImpl |
+| `countByCategoryId(long categoryId)` | EquipmentMapper#countByExample：`andCategoryIdEqualTo(categoryId).andDeletedAtIsNull()`（押さえない普通の読み方） | long | K-03 ServiceImpl、CategoryNotInUseCheck（K-04 v2.3 で、`countByCategoryIdForShare` から直す） |
+| `countByCategoryIdForShare(long categoryId)` | EquipmentCustomMapper#countByCategoryIdForShare（`deleted_at IS NULL`、FOR SHARE） | long | CategoryNotInUseCheck（K-04）。**K-04 を普通の読み方に直すとき（K-04 v2.3。common.md 3.23 の4）、使わなくなる**。直しは別の作業（K-04 は `countByCategoryId` を使い、このメソッドと `EquipmentCustomMapper#countByCategoryIdForShare` を消す） |
 | `countGroupByCategoryId()` | EquipmentCustomMapper#countGroupByCategoryId | List&lt;CategoryEquipmentCount&gt; | K-01 ServiceImpl |
 | `listManagedByIds(Collection<Long> ids)` | EquipmentMapper#selectByExample：`andIdIn(ids).andStatusEqualTo("MANAGED").andDeletedAtIsNull()`（管理中の備品だけ） | List&lt;Equipment&gt;。空なら SQL を出さず空 | MyLoanListAssembler |
 | `listByIdsForUpdate(List<Long> ids)` | EquipmentCustomMapper#selectByIdsForUpdate（主キーの順に、まとめて FOR UPDATE。B-04 の8章。**このまとまりの最初の読みにする**） | List&lt;Equipment&gt; | B-04 ServiceImpl |
@@ -139,7 +140,7 @@ C-05 で作成済みの4つ（`findById`・`findByIdForUpdate`・`existsById`・
 | `countBySearch(EquipmentSearchCondition condition)` | EquipmentCustomMapper#countBySearch（C-01）。`condition` の `lentEquipmentIds` が空（null ではない）なら、SQL を出さず 0（2章 No.9） | long | C-01 ServiceImpl |
 | `listBySearch(EquipmentSearchCondition condition)` | EquipmentCustomMapper#selectBySearch（C-01）。`lentEquipmentIds` が空（null ではない）なら、SQL を出さず空 | List&lt;Equipment&gt; | C-01 ServiceImpl |
 
-`findById` は、C-02・C-06・B-03・C-05 の ServiceImpl と、EquipmentManagedCheck が使う（今 `selectByPrimaryKey`・`selectByExample` で読んでいる所。削除済みは、どれも「ない」として扱っているので、`deleted_at IS NULL` で同じ）。
+`findById` は、C-02・C-04・C-06・B-03・C-05 の ServiceImpl と、EquipmentManagedCheck・（C-04 で足す）EquipmentVersionMatchesCheck が使う。C-04 は、ほかに `findByIdForUpdate`・`CategoryCriteria#findByIdForShare`・`LoanCriteria#countLentByEquipmentId`・`listLentByEquipmentId` を、いまあるまま使う（今 `selectByPrimaryKey`・`selectByExample` で読んでいる所。削除済みは、どれも「ない」として扱っているので、`deleted_at IS NULL` で同じ）。
 
 ### 4.5 LoanCriteria（loans）
 
@@ -192,7 +193,7 @@ C-05 で作成済みの1つ（`countLentByEquipmentId`）は、そのまま。�
 | AuthMeServiceImpl | UserCriteria#findById（null なら 401。今の「いなければ 401」と同じ） | A-03 |
 | AuthPasswordResetRequestsServiceImpl | UserCriteria#findByEmail | A-04 |
 | AuthPasswordResetRequestsLinkIssuer | UserCriteria#findIdByIdForUpdateIncludingDeleted（先に行を押さえる）→ PasswordTokenCriteria#existsCreatedAfter | A-04 |
-| AuthPasswordTokensUsePasswordSetter | PasswordTokenCriteria#markUsed → UserCriteria#updatePassword（今の順番） | A-06 |
+| AuthPasswordTokensUsePasswordSetter | UserCriteria#findIdByIdForUpdateIncludingDeleted（先に行を押さえる。A-06 v1.2 で足す。直しは別の作業）→ PasswordTokenCriteria#markUsed → UserCriteria#updatePassword | A-06 |
 | AuthUpdatePasswordServiceImpl | UserCriteria#findById（null なら 401。今の「null または削除済みなら 401」と同じ）、UserCriteria#changePassword | A-07 |
 | EquipmentCategorySearchItemServiceImpl | CategoryCriteria#listAllOrdered、EquipmentCriteria#countGroupByCategoryId | K-01 |
 | EquipmentCategoryEntryItemServiceImpl | CategoryCriteria#insert（DuplicateKeyException は今のとおり受ける） | K-02 |
@@ -216,7 +217,7 @@ C-05 で作成済みの1つ（`countLentByEquipmentId`）は、そのまま。�
 | CategoryExistsCheck | CategoryCriteria#findByIdForUpdate・findByIdForShare・existsById（今の3つの読み方を、そのまま） |
 | CategoryInitialNotDuplicatedCheck | CategoryCriteria#existsByInitial（`target.getId()` を `excludeId` に渡す） |
 | CategoryNameNotDuplicatedCheck | CategoryCriteria#existsByName |
-| CategoryNotInUseCheck | EquipmentCriteria#countByCategoryIdForShare |
+| CategoryNotInUseCheck | EquipmentCriteria#countByCategoryIdForShare（K-04 v2.3 で、`EquipmentCriteria#countByCategoryId` に直す。直しは別の作業） |
 | CategoryVersionMatchesCheck | CategoryCriteria#findById（null なら、今のとおり「守れている」＝true） |
 | EquipmentManagedCheck | EquipmentCriteria#findById（null なら true） |
 | EquipmentManagementNoNotDuplicatedCheck | EquipmentCriteria#existsByManagementNo |
@@ -259,9 +260,10 @@ C-05 で直した EquipmentExistsCheck・EquipmentNotLentCheck は、対象外�
 | 場所 | 決まり |
 |---|---|
 | B-04（EquipmentMineUpdateItemServiceImpl） | 備品を `listByIdsForUpdate` で押さえるのが、このまとまりの最初の読み。普通の SELECT を前に挟まない（障害 ZPOP-434。B-04 の8章） |
-| K-04 | 種別を `findByIdForUpdate` で押さえてから、備品の数を `countByCategoryIdForShare` で数える（K-04 の8章） |
+| K-04 | 種別を `findByIdForUpdate` で押さえてから、備品の数を普通の読み方（`countByCategoryId`。K-04 v2.3 で直す。今のコードは `countByCategoryIdForShare` で、直しは別の作業）で数える（K-04 の8章。common.md 3.23 の4） |
 | C-03 | 種別を `findByIdForShare` で押さえてから、備品を `insert` する（C-03 の8章。数えない） |
-| C-05・A-04・A-06・A-07・LoginFailureRecorder・PasswordLinkIssuer | 今の呼ぶ順番のまま（5章の矢印） |
+| C-04 | 種別（送られた categoryId。同じでも）を `findByIdForShare` で押さえる（この transaction の最初の読み）→ 備品を `findByIdForUpdate` → 備品を `updateByIdAndVersion`（C-04 の8章。common.md 3.23） |
+| C-05・A-04・A-07・LoginFailureRecorder・PasswordLinkIssuer | 今の呼ぶ順番のまま（5章の矢印）。ユーザの行 → パスワード設定用のリンクの行の順（common.md 3.23 の1） |
 
 **ZPOP-454（単体テスト）で確かめる観点**（この設計から引き出したもの。Criteria クラスは、API のテストで確かめる。common.md 3.22）
 
@@ -327,3 +329,4 @@ C-05 で直した EquipmentExistsCheck・EquipmentNotLentCheck は、対象外�
 | v1.0 | 2026-12-07 | 初版（ZPOP-452）。Criteria クラス11個とメソッドの一覧、直す44クラスの対応表を書いた。独立レビュー（design-review）の指摘を直した：削除済みの扱いの例外の表（3章）、version と空のリストの例外（2章）、2人で相談が必要な変更（8章）、ZPOP-454 の観点（6章）、判断 No.3・7〜10 |
 | v1.1 | 2026-12-07 | 人の確認が済んだものを「済」にした：判断 No.1（7章を書き直さず criteria.md を正本にする）、No.9（deleteAll を縛らない）、No.10（common・dao.criteria・api をまとめて変える）、No.8（3.22 にない動詞の名前）、No.2（HealthCriteria を作る）。No.3〜7 は、まだ（MR の「とくに確認してほしい点」に書く） |
 | v1.2 | 2026-12-07 | 人の確認が済んだものを「済」にした：判断 No.3・4（`findById` は削除済みを「ない」として扱う。`LoginRememberMe`・`LoginFailureRecorder` もそのまま）、No.5（新しいテストは実装の MR に入れず、単体テストで書く。ZPOP-454 で65件を書いた）、No.6（空のリストの確認が、呼ぶ側と二重でも残してよい）、No.7（`lockAccount`・`resetFailedLoginCount` に `IncludingDeleted` を付けない）。この資料の判断 No.1〜10 は、これで全部「済」（common.md 10章 No.30・31 の人の確認は、別） |
+| v1.3 | 2026-12-12 | C-04（ZPOP-71。ZPOP-193）で、EquipmentCriteria に updateByIdAndVersion を足した（4.4）。A-06 の順番（ユーザの行を先に）・K-04 の備品を数える読み（普通の読み方）を、デッドロックを許さない決まり（common.md 3.23）に合わせて直した（5章・6章。コードの直しは別の作業）。ほかは変えていない |

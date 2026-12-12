@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v2.2 2026-12-06 |
+| 版 | v2.3 2026-12-12 |
 | Jira | ZPOP-83（K-01）、ZPOP-84（K-02）、ZPOP-85（K-03）、ZPOP-86（K-04）、ZPOP-115（S-13） |
 | 状態 | 作成中 |
 | もとにした設計書 | 機能一覧.md v1.0 の4章（F-21）、API設計.md v1.2 の2.4・2.5・2.7・3.6・7章、画面設計.md v1.3 の1.2・16章、画面一覧.md v1.0 の2章・4章・7章、データ設計.md v1.0 の2章・5.3・5.5・5.6 |
@@ -92,7 +92,7 @@ API ごとのパッケージ（api.equipment.category の下。その中を cont
 | dao.mapper | EquipmentMapper | 1つの種別の備品を数える（読むだけ） | K-03 |
 | dao.entity | Category、CategoryExample、EquipmentExample | テーブルの1行の形と、取得の条件 | K-01〜K-04 |
 | dao.mapper.custom | CategoryCustomMapper（XML は src/main/resources/jp/co/highjunk/equipment/dao/mapper/custom/） | selectByIdForUpdate（FOR UPDATE。Example では書けない） | K-04 |
-| dao.mapper.custom | EquipmentCustomMapper（XML は同じ場所） | countGroupByCategoryId（GROUP BY）・countByCategoryIdForShare（FOR SHARE）。どちらも Example では書けない | K-01・K-04 |
+| dao.mapper.custom | EquipmentCustomMapper（XML は同じ場所） | countGroupByCategoryId（GROUP BY）・countByCategoryIdForShare（FOR SHARE）。どちらも Example では書けない。countByCategoryIdForShare は、K-04 を普通の読み方に直すとき（K-04 v2.3。common.md 3.23 の4）、使わなくなる | K-01・K-04 |
 | dao.entity.custom | CategoryEquipmentCount | countGroupByCategoryId の結果の1行（テーブルの行ではない） | K-01 |
 
 足した共通部品（common。2026-11-15 に、お手本を作り直すときに決めた）
@@ -144,7 +144,7 @@ src/features/equipment/category/ の下。名前の付け方は CLAUDE.md 5章�
 | No. | 種類 | 内容 | 相手（まとまり・部品） | 対応 |
 |---|---|---|---|---|
 | 1 | 同じテーブルを読む | equipment（備品）を、種別ごとに数える（読むだけ） | equipment・mine・importer（これから作る） | 対応なし。備品の「削除済み」の決まり（deleted_at）が変わったら、ここの数え方も直す |
-| 2 | 備品を足す機能 | K-04 で種別を消すのと同時に、その種別の備品を足されないように、備品を足す・種別を変える機能は、種別の行を FOR SHARE で読み、削除されていないことを確かめてから書き込む（K-04 の8章・12章の No.2） | equipment（C-03 備品を登録する、C-04 で種別を変えるとき）・importer（I-01〜I-03 一括登録） | それぞれの詳細設計に書き、同じように作る。C-03 は作った（equipment/management/C-03_備品を登録する.md の8章。EquipmentManagementEntryItemLockTest） |
+| 2 | 備品を足す機能 | K-04 で種別を消すのと同時に、その種別の備品を足されないように、備品を足す・種別を変える機能は、備品の行を押さえる・書くより前に、種別の行を FOR SHARE で読み、削除されていないことを確かめてから書き込む（C-04 は、種別が同じでも読む。common.md 3.23 の3）（K-04 の8章・12章の No.2） | equipment（C-03 備品を登録する、C-04 で種別を変えるとき）・importer（I-01〜I-03 一括登録） | それぞれの詳細設計に書き、同じように作る。C-03 は作った（equipment/management/C-03_備品を登録する.md の8章。EquipmentManagementEntryItemLockTest） |
 | 3 | K-01 を使う画面 | S-06・S-07 の絞り込み、S-09 の選択、S-13 が、K-01 の返す値（K-01 の3章の形・並び順）を使う | mine・equipment・category の画面 | 返す値の形を変えるときは、使っている画面も直す。S-13 の types.ts（CategoryResponse）は category の中だけで使う（ほかの機能の画面は、自分の機能の types.ts に書く。CLAUDE.md 5章） |
 | 4 | common・Flyway・Enum | K-02 のために common.error に FieldErrorException を足した。2026-11-15 の作り直しで、common.validation・common.text を足し、dao.mapper.custom・dao.entity.custom に手で書く Mapper と結果の形を足した。Flyway・Enum は変更なし | ― | 2人で相談済み（お手本の作り直しで決めた） |
 
@@ -167,3 +167,4 @@ src/features/equipment/category/ の下。名前の付け方は CLAUDE.md 5章�
 | v2.0 | 2026-11-15 | パッケージ構成の変更で、api.equipment.category に作り直した（以後のお手本）。置き場所を equipment/category/ にし、1.1・2.1・2.4・3・4章を新しいクラスに合わせた。画面（S-13）と 2.2 の Client のファイルは、features を移すときに直す |
 | v2.1 | 2026-11-15 | 2.2 の Client のファイルの場所を、features/equipment/category/・tests/equipment/category/ に直した |
 | v2.2 | 2026-12-06 | 用語の直し：コード側の「ユーザID」（users.id）を「内部ID」に書き直した（ユーザIDの追加（ZPOP-447）で、画面に出す「ユーザID」と区別するため。意味は変えていない。common.md 1章） |
+| v2.3 | 2026-12-12 | ZPOP-193：デッドロックを許さない決まり（common.md 3.23）に合わせて、K-04 が備品を数える読みを普通の読み方に直したこと（K-04 v2.3）と、備品を足す・変える側が、備品の行より先に種別の行を読むことを書いた（2.1 の dao.mapper.custom、3章の No.2） |
