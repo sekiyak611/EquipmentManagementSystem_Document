@@ -43,7 +43,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash ../EquipmentManagementSystem_Document/tools/guard-ut-branch.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR/../EquipmentManagementSystem_Document/tools/guard-ut-branch.sh\""
           }
         ]
       }

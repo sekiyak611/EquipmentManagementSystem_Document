@@ -4,6 +4,7 @@
 # 使うには（リーダーが行う）：
 #   1. Document を読める Secret（DOCUMENT_READ_TOKEN。Document の Contents 読み取りだけを許した、期限つきのトークン）を、Server・Client に登録する。
 #   2. GitHub のブランチ保護（release/main）で、このチェック「gate-b」を必須にする。
+#   3. 実装があとからマージされたときは、このチェックは自動では再実行されない。リーダーが「Re-run」を押す。
 # 同じ判定を、Claude Code のフック（tools/guard-ut-branch.sh）も行う。判定の本体は、Document の tools/check-ut-gate.sh の1つだけ。
 name: gate-b-check
 
@@ -11,16 +12,24 @@ on:
   pull_request:
     branches: [release/main]
 
+permissions:
+  contents: read
+
 jobs:
   gate-b:
     name: gate-b
     runs-on: ubuntu-latest
+    # 単体テストのブランチでなければ、手順はすべて飛ばして成功にする（Document のトークンも使わない）
+    env:
+      IS_UT: ${{ endsWith(github.head_ref, '-ut') || endsWith(github.head_ref, '-ut-fix') }}
     steps:
       - name: このリポジトリを取り出す（すべてのブランチ。実装のブランチの有無を見るため）
+        if: env.IS_UT == 'true'
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - name: Document（決まりと tools）を取り出す
+        if: env.IS_UT == 'true'
         uses: actions/checkout@v4
         with:
           repository: ${{ github.repository_owner }}/EquipmentManagementSystem_Document
@@ -28,6 +37,7 @@ jobs:
           path: document
           token: ${{ secrets.DOCUMENT_READ_TOKEN }}
       - name: ゲート B（実装がマージ済みか）
+        if: env.IS_UT == 'true'
         env:
           HEAD_REF: ${{ github.head_ref }}
         run: |

@@ -9,10 +9,12 @@ fail=0
 ok() { echo "  ok   $1"; }
 ng() { echo "  FAIL $1"; fail=$((fail + 1)); }
 
-# 期待する終了コードを確かめる（フックには、{"tool_input":{"command":"…"}} の形を渡す）
+# 期待する終了コードを確かめる（フックには、{"cwd":"…","tool_input":{"command":"…"}} の形を渡す。cwd は、コマンドを動かす場所）
+# フックを動かす場所は、リポジトリの外（$work）にして、JSON の cwd を使うことも確かめる
 expect() { # 名前 期待する終了コード コマンドの文字
-  local name="$1" want="$2" cmd="$3" rc
-  ( cd "$work/dev" && printf '{"tool_name":"Bash","tool_input":{"command":"%s"}}' "$cmd" | bash "$guard" >/dev/null 2>&1 ); rc=$?
+  local name="$1" want="$2" cmd="$3" rc esc
+  esc=$(printf '%s' "$cmd" | sed 's/\\/\\\\/g; s/"/\\"/g')
+  ( cd "$work" && printf '{"tool_name":"Bash","cwd":"%s","tool_input":{"command":"%s"}}' "$work/dev" "$esc" | bash "$guard" >/dev/null 2>&1 ); rc=$?
   if [ "$rc" = "$want" ]; then ok "$name"; else ng "$name（期待：$want、結果：$rc）"; fi
 }
 
@@ -33,6 +35,9 @@ expect "実装が未マージ：switch -c …-ut → 止める" 2 "git switch -c
 expect "実装が未マージ：checkout -b …-ut → 止める" 2 "git checkout -b $UT origin/release/main"
 expect "実装が未マージ：push …-ut → 止める" 2 "git push -u origin $UT"
 expect "実装が未マージ：gh pr create --head …-ut → 止める" 2 "gh pr create --head $UT --base release/main"
+expect "引用符つきの -C：git -C \"パス\" push …-ut → 止める" 2 "git -C \"/tmp/a b/repo\" push -u origin $UT"
+expect "引用符つきの -c：git -c user.name=\"x\" push …-ut → 止める" 2 "git -c user.name=\"x\" push -u origin $UT"
+expect "PowerShell の書き方：& git push origin $UT → 止める" 2 "& git push origin $UT"
 expect "別の機能の -ut（実装がない）→ 止める" 2 "git switch -c feature/ZPOP-400-other-ut"
 expect "実装のブランチを作る → 通す" 0 "git switch -c feature/ZPOP-342-borrow-equipment-impl-fix"
 expect "ブランチ名のない git status → 通す" 0 "git status"
