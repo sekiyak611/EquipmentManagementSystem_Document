@@ -2,10 +2,10 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v2.6 2026-12-07 |
-| Jira | ZPOP-68（C-01）、ZPOP-69（C-02）、ZPOP-70（C-03）、ZPOP-73（C-06）、ZPOP-72（C-05）、ZPOP-109（S-07）。C-04・C-07・C-08、S-08・S-09 は、作るときに書き足す |
+| 版 | v2.7 2026-12-12 |
+| Jira | ZPOP-68（C-01）、ZPOP-69（C-02）、ZPOP-70（C-03）、ZPOP-73（C-06）、ZPOP-72（C-05）、ZPOP-109（S-07）、ZPOP-71（C-04）。C-07・C-08、S-08・S-09 は、作るときに書き足す |
 | 状態 | 作成中 |
-| もとにした設計書 | 機能一覧.md v1.0 の1章・4章（F-05〜F-07・F-09）（C-02 は v1.3 の13章）、API設計.md v1.2 の2.3〜2.5・3.3・4.8（C-02 は v1.6）、画面設計.md v1.3 の10〜12章（S-07 は v1.11 の10章）、画面一覧.md v1.0 の2章・7章（S-07・S-08 は v1.4）、データ設計.md v1.0 の2章・5.1・5.3・5.5〜5.7・6章（C-05 は、API設計.md v1.7 の2.4.1・3.3、画面設計.md v1.12 の11章、メッセージ一覧.md v2.0 の3章、データ設計.md v1.1） |
+| もとにした設計書 | 機能一覧.md v1.0 の1章・4章（F-05〜F-07・F-09）（C-02 は v1.3 の13章）、API設計.md v1.2 の2.3〜2.5・3.3・4.8（C-02 は v1.6）、画面設計.md v1.3 の10〜12章（S-07 は v1.11 の10章）、画面一覧.md v1.0 の2章・7章（S-07・S-08 は v1.4）、データ設計.md v1.0 の2章・5.1・5.3・5.5〜5.7・6章（C-05 は、API設計.md v1.7 の2.4.1・3.3、画面設計.md v1.12 の11章、メッセージ一覧.md v2.0 の3章、データ設計.md v1.1）。C-04 は、API設計.md v1.7 の2.7・3.3、画面設計.md v1.12 の12章、メッセージ一覧.md v2.0 の3章（S-09）、データ設計.md v1.1 の5.6・5.7 |
 
 ## 1. 概要
 
@@ -22,7 +22,7 @@
 | C-01 | GET | /api/equipment | 備品を探す（絞り込み・並び替え・ページ分け） | ログイン（全員） | S-07 | [C-01_備品を探す.md](C-01_備品を探す.md) |
 | C-02 | GET | /api/equipment/{備品のID} | 備品1件と、その備品の貸出履歴（新しい順に5件）を返す | ログイン（全員） | S-08、S-09（編集） | [C-02_備品1件を返す.md](C-02_備品1件を返す.md) |
 | C-03 | POST | /api/equipment | 備品を登録する | EQUIPMENT_CREATE | S-09 | [C-03_備品を登録する.md](C-03_備品を登録する.md) |
-| C-04 | PUT | /api/equipment/{備品のID} | 備品を変える | EQUIPMENT_UPDATE | S-09 | まだ（ZPOP-71） |
+| C-04 | PUT | /api/equipment/{備品のID} | 備品を変える | EQUIPMENT_UPDATE | S-09 | [C-04_備品を変える.md](C-04_備品を変える.md) |
 | C-05 | DELETE | /api/equipment/{備品のID} | 備品を削除する。管理状態が「廃棄」「不明」のときは、警告を返し、`warningConfirmed=true` で呼び直すと削除する | EQUIPMENT_DELETE | S-08 | [C-05_備品を削除する.md](C-05_備品を削除する.md) |
 | C-06 | POST | /api/equipment/{備品のID}/confirmation | 備品を「確認した」にする | CONFIRM_ALL | S-07、S-08 | [C-06_確認した.md](C-06_確認した.md) |
 | C-07 | POST | /api/equipment/{備品のID}/loans | 総務が、ほかの人の貸出を登録する | LOAN_MANAGE | S-08 | まだ（ZPOP-74） |
@@ -52,7 +52,7 @@
 
 | R-6 | 管理番号はほかの備品と重ならない。削除済みの備品の番号は使い直せる | 画面設計 12章 |
 | R-7 | 登録するときの管理状態は管理中、最終確認日は登録した日 | 機能一覧 F-06、画面設計 12章 |
-| R-8 | 備品を足す・種別を変えるときは、種別の行を FOR SHARE で読む（K-04 と同時に動いても、消した種別の備品ができない） | equipment/category/category.md 3章の No.2 |
+| R-8 | 備品を足す・種別を変えるときは、送られた種別の行を、備品の行より先に FOR SHARE で読む（K-04 と同時に動いても、消した種別の備品ができない。デッドロックにもならない。common.md 3.23）。C-04 は、種別が同じでも読む | equipment/category/category.md 3章の No.2 |
 
 | R-9 | 「確認した」は最終確認日をその日の日付にする。確認できるのは管理中の備品だけ | 機能一覧 F-07、画面設計 10章 |
 | R-10 | 保存のたびに version を1増やす（最終確認日だけを変えるときも。2026-11-11 に人が決めた） | データ設計 2章 |
@@ -62,8 +62,10 @@
 
 | R-13 | 貸出中の備品は削除できない。管理状態が「廃棄」「不明」の備品は、警告を見たうえでだけ削除する（`warningConfirmed=true`）。「管理中」は、そのまま削除する（C-05。2026-12-06） | 画面設計 11章、API設計 2.4.1 |
 | R-14 | 削除は論理削除。貸出履歴・催促履歴は残す。削除した備品の管理番号は、ほかの備品で使い直せる（C-05。2026-12-06） | データ設計 2章、機能一覧 4章の共通ルール |
+| R-15 | 貸出中の備品は、管理状態を「廃棄」にできない（「不明」にはできる）。廃棄のときは廃棄日が要り（今日以前・購入日以降）、廃棄以外のときは廃棄日を空にする（C-04。2026-12-12） | 画面設計 12章、機能一覧 4章（F-06）、データ設計 5.6 |
+| R-16 | 編集（C-04）では、管理番号と最終確認日は変えない。ほかの人が先に保存していたら 409（version。保存のたびに R-10 で1増やす）（2026-12-12） | 画面設計 12章、API設計 2.7 |
 
-C-01 で使うのは R-1〜R-5。C-02 で使うのは R-1〜R-3・R-11・R-12。C-03 で使うのは R-6〜R-8。C-06 で使うのは R-1〜R-3・R-9・R-10。C-05 で使うのは R-1・R-2・R-10・R-13・R-14。
+C-01 で使うのは R-1〜R-5。C-02 で使うのは R-1〜R-3・R-11・R-12。C-03 で使うのは R-6〜R-8。C-06 で使うのは R-1〜R-3・R-9・R-10。C-05 で使うのは R-1・R-2・R-10・R-13・R-14。C-04 で使うのは R-1・R-2・R-8・R-10・R-15・R-16。
 
 ### 1.4 定期実行
 
@@ -71,7 +73,7 @@ C-01 で使うのは R-1〜R-5。C-02 で使うのは R-1〜R-3・R-11・R-12。
 
 ## 2. クラス・ファイル構成
 
-パッケージの頭の `jp.co.highjunk.equipment` は省いて書く。名前の付け方は CLAUDE.md 5章の命名規則。C-01・C-02・C-03・C-05・C-06 の分を書く。
+パッケージの頭の `jp.co.highjunk.equipment` は省いて書く。名前の付け方は CLAUDE.md 5章の命名規則。C-01・C-02・C-03・C-04・C-05・C-06 の分を書く。
 
 ### 2.1 Server
 
@@ -87,22 +89,27 @@ C-01 で使うのは R-1〜R-5。C-02 で使うのは R-1〜R-3・R-11・R-12。
 | api.equipment.management.entry.item.service | EquipmentManagementEntryItemService（インターフェース）・…ServiceImpl・…ServiceInDto | C-03 の業務の処理（`@Transactional`）。ServiceInDto に管理番号の重なり（@EquipmentManagementNoNotDuplicated）と種別（@CategoryExists(forShare = true)） | C-03 |
 | api.equipment.management.entry.item.validator | EquipmentManagementEntryItemValidator・…ValidatorDto | 購入日・保証期日の決まり（今日の日付が要るので Validator） | C-03 |
 | api.equipment.management.entry.item.model | EquipmentManagementEntryItemRestOutDto | C-03 の返す値（C-01 の1件と同じ形） | C-03 |
+| api.equipment.management.update.item.controller | EquipmentManagementUpdateItemController・EquipmentManagementUpdateItemRestInDto | C-04 の入口と、受け取る値（形式のチェック。文字の項目は common.text.TextInputs#stripToNull で直す。status・version がなければ 400） | C-04 |
+| api.equipment.management.update.item.service | EquipmentManagementUpdateItemService（インターフェース）・…ServiceImpl・…ServiceInDto | C-04 の業務の処理（`@Transactional`）。ServiceInDto は `BaseServiceInDto` を継承し、あるか（@EquipmentExists(forUpdate = true)）・version（@EquipmentVersionMatches）・種別（@CategoryExists(forShare = true)）・貸出中の廃棄（@EquipmentNotLentWhenDisposed）を確かめる | C-04 |
+| api.equipment.management.update.item.validator | EquipmentManagementUpdateItemValidator・…ValidatorDto | 購入日・保証期日・廃棄日の決まり（今日の日付が要るので Validator）。`validateError` だけを作る | C-04 |
+| api.equipment.management.update.item.model | EquipmentManagementUpdateItemRestOutDto | C-04 の返す値（C-01 の1件と同じ形） | C-04 |
 | api.equipment.management.update.confirmationitem.controller | EquipmentManagementUpdateConfirmationItemController | C-06 の入口（本文を受け取らないので RestInDto は作らない） | C-06 |
 | api.equipment.management.update.confirmationitem.service | EquipmentManagementUpdateConfirmationItemService（インターフェース）・…ServiceImpl・…ServiceInDto | C-06 の業務の処理（`@Transactional`）。ServiceInDto に、あるか（@EquipmentExists(forUpdate = true)）・管理中か（@EquipmentManaged） | C-06 |
 | api.equipment.management.update.confirmationitem.model | EquipmentManagementUpdateConfirmationItemRestOutDto | C-06 の返す値（C-01 の1件と同じ形） | C-06 |
 | api.equipment.management.delete.item.controller | EquipmentManagementDeleteItemController | C-05 の入口（受け取るのは、パスの id と、真偽のクエリ `warningConfirmed` だけなので RestInDto は作らない） | C-05 |
 | api.equipment.management.delete.item.service | EquipmentManagementDeleteItemService（インターフェース）・…ServiceImpl・…ServiceInDto | C-05 の業務の処理（`@Transactional`）。ServiceInDto は `BaseServiceInDto`（common.validation）を継承し、あるか（@EquipmentExists(forUpdate = true)）・貸出中でないか（@EquipmentNotLent）を確かめる。返す値がないので RestOutDto は作らない | C-05 |
 | api.equipment.management.delete.item.validator | EquipmentManagementDeleteItemValidator・…ValidatorDto | 警告の判断（管理状態が「廃棄」「不明」で、warningConfirmed が false のとき、WarningException）。`validateWarning` だけを作る | C-05 |
-| common.equipment | EquipmentSummaryAssembler・EquipmentSummary | 備品の行から一覧の1件の形を作る（種別の名前・借用者の氏名を IN でまとめて読んで突き合わせる）。C-01・C-06 で使うので common（2026-11-15 に決めた）。C-02 も、先頭の10項目に使う | C-01・C-02・C-06 |
-| common.validation | EquipmentManagementNoNotDuplicated・EquipmentExists・EquipmentManaged（中身は …Check）、CategoryExists（forShare を足した）、EquipmentNotLent（中身は EquipmentNotLentCheck。C-05 で足す。備品の貸出中の貸出履歴を、LoanCriteria#countLentByEquipmentId で数える）、BaseServiceInDto（すべての ServiceInDto の親。common.md 3章） | C-03・C-05・C-06 の DB との整合性のチェック。C-02 は、すでにある EquipmentExists（forUpdate なし）を使う | C-02・C-03・C-05・C-06 |
-| common.text | TextInputs#stripToNull | 文字の項目の直し方（前後の空白を取り除き、空なら null） | C-03 |
-| dao.criteria | EquipmentCriteria・LoanCriteria（C-05 で足す。common.md 3.22） | C-05 の DB の読み書き（ServiceImpl・チェック用アノテーションは、Mapper を直接使わず、これを呼ぶ）。EquipmentCriteria（findById・findByIdForUpdate・existsById・markDeleted）、LoanCriteria（countLentByEquipmentId）。C-01・C-02・C-03・C-06 は、別の作業で、同じ形に直す | C-05（ほかは、直す作業のとき） |
-| dao.mapper・dao.entity | EquipmentMapper・LoanMapper・CategoryMapper・UserMapper と、テーブルの形・Example | MyBatis Generator が作ったもの。足す（insertSelective）、最終確認日を変える（updateByExampleSelective）、IN でまとめて読む（selectByExample）、論理削除する（C-05。updateByExampleSelective）、貸出中の数を数える（C-05。LoanMapper#countByExample） | C-01・C-02・C-03・C-05・C-06 |
-| dao.mapper.custom | EquipmentCustomMapper（countBySearch・selectBySearch・selectByIdForUpdate）、UserCustomMapper（selectIdsByNameContaining）、CategoryCustomMapper（selectByIdForShare）、LoanCustomMapper（selectLatestByEquipmentId を足す。C-02 の貸出履歴の最新5件。LIMIT が Example で書けないため） | Example では書けない SQL（LOWER と LIKE の OR、管理中だけに効かせる条件、FOR UPDATE・FOR SHARE） | C-01・C-02・C-03・C-05（selectByIdForUpdate をそのまま使う）・C-06 |
+| common.equipment | EquipmentSummaryAssembler・EquipmentSummary | 備品の行から一覧の1件の形を作る（種別の名前・借用者の氏名を IN でまとめて読んで突き合わせる）。C-01・C-06 で使うので common（2026-11-15 に決めた）。C-02 も、先頭の10項目に使う | C-01・C-02・C-04・C-06 |
+| common.validation | EquipmentManagementNoNotDuplicated・EquipmentExists・EquipmentManaged（中身は …Check）、CategoryExists（forShare を足した）、EquipmentNotLent（中身は EquipmentNotLentCheck。C-05 で足す。備品の貸出中の貸出履歴を、LoanCriteria#countLentByEquipmentId で数える）、EquipmentVersionMatches・EquipmentNotLentWhenDisposed（中身は …Check。C-04 で足す。version が同じか、廃棄にするとき貸出中でないか）、BaseServiceInDto（すべての ServiceInDto の親。common.md 3章） | C-03・C-04・C-05・C-06 の DB との整合性のチェック。C-02 は、すでにある EquipmentExists（forUpdate なし）を使う | C-02・C-03・C-04・C-05・C-06 |
+| common.text | TextInputs#stripToNull | 文字の項目の直し方（前後の空白を取り除き、空なら null） | C-03・C-04 |
+| dao.criteria | EquipmentCriteria・LoanCriteria（C-05 で足す。common.md 3.22） | C-05 の DB の読み書き（ServiceImpl・チェック用アノテーションは、Mapper を直接使わず、これを呼ぶ）。EquipmentCriteria（findById・findByIdForUpdate・existsById・markDeleted）、LoanCriteria（countLentByEquipmentId）。C-04 は、さらに EquipmentCriteria#updateByIdAndVersion を足す（criteria.md 4.4）。C-01・C-02・C-03・C-06 は、別の作業で、同じ形に直す | C-05（ほかは、直す作業のとき） |
+| dao.mapper・dao.entity | EquipmentMapper・LoanMapper・CategoryMapper・UserMapper と、テーブルの形・Example | MyBatis Generator が作ったもの。足す（insertSelective）、最終確認日を変える（updateByExampleSelective）、IN でまとめて読む（selectByExample）、論理削除する（C-05。updateByExampleSelective）、貸出中の数を数える（C-05。LoanMapper#countByExample）、備品を変える（C-04。updateByExample） | C-01・C-02・C-03・C-04・C-05・C-06 |
+| dao.mapper.custom | EquipmentCustomMapper（countBySearch・selectBySearch・selectByIdForUpdate）、UserCustomMapper（selectIdsByNameContaining）、CategoryCustomMapper（selectByIdForShare）、LoanCustomMapper（selectLatestByEquipmentId を足す。C-02 の貸出履歴の最新5件。LIMIT が Example で書けないため） | Example では書けない SQL（LOWER と LIKE の OR、管理中だけに効かせる条件、FOR UPDATE・FOR SHARE） | C-01・C-02・C-03・C-04（selectByIdForUpdate・selectByIdForShare をそのまま使う）・C-05（selectByIdForUpdate をそのまま使う）・C-06 |
 | dao.entity.custom | EquipmentSearchCondition | 備品を探す条件（EquipmentCustomMapper に渡す。テーブルの行ではない） | C-01 |
 | （テスト）api.equipment.management.search.item | EquipmentManagementSearchItemApiTest | C-01 のテスト | C-01 |
 | （テスト）api.equipment.management.search.itemdetails | EquipmentManagementSearchItemDetailsApiTest | C-02 のテスト | C-02 |
 | （テスト）api.equipment.management.entry.item | EquipmentManagementEntryItemApiTest・EquipmentManagementEntryItemLockTest | C-03 のテストと、同時に種別を消されたときの守り（FOR SHARE）のテスト | C-03 |
+| （テスト）api.equipment.management.update.item | EquipmentManagementUpdateItemApiTest・EquipmentManagementUpdateItemLockTest | C-04 のテストと、同時に種別を消された・同じ備品を2人が保存したときの守り（FOR SHARE・FOR UPDATE）のテスト | C-04 |
 | （テスト）api.equipment.management.update.confirmationitem | EquipmentManagementUpdateConfirmationItemApiTest | C-06 のテスト | C-06 |
 | （テスト）api.equipment.management.delete.item | EquipmentManagementDeleteItemApiTest | C-05 のテスト（管理中の削除、警告の2回呼び、貸出中・ない・権限など） | C-05 |
 
@@ -136,9 +143,9 @@ S-07 の分を書く（S-08・S-09 は、そのときに書く）。フォルダ
 |---|---|
 | common.error.ApiResponse | 成功の返す値を ok で包む |
 | common.error.BusinessRuleException・ApiMessages | sort・page が決まった値でないとき 400「入力内容に誤りがあります。」 |
-| common.security | C-01・C-02 は `@PreAuthorize("isAuthenticated()")`（ログイン中なら全員。2026-11-28 に人が決めた）。C-03 は EQUIPMENT_CREATE、C-06 は CONFIRM_ALL |
+| common.security | C-01・C-02 は `@PreAuthorize("isAuthenticated()")`（ログイン中なら全員。2026-11-28 に人が決めた）。C-03 は EQUIPMENT_CREATE、C-04 は EQUIPMENT_UPDATE、C-06 は CONFIRM_ALL |
 | common.calendar.MonthlyConfirmationRule | 今月の1日（SQL の条件）、今月確認済みか（返す値。common.md 3.11） |
-| common.error.FieldErrorException | C-03 の業務チェックの誤りを、入力欄のエラー（400）で返す |
+| common.error.FieldErrorException | C-03・C-04 の業務チェックの誤りを、入力欄のエラー（400）で返す |
 | common.error.WarningException・WarningData・ErrorMessages | C-05 の警告（Validator が WarningException を投げ、GlobalExceptionHandler が 200 と WarningData で返す）。文は errormessage.properties から、コードで取り出す（common.md の6章。2026-12-06） |
 | common.security.LoginUserId・common.config（Clock） | C-03 で、作った人の内部IDと、作った日時・今日。C-02 は、保証切れの判断の今日（Clock）だけ使う |
 
@@ -156,6 +163,9 @@ S-07 の分を書く（S-08・S-09 は、そのときに書く）。フォルダ
 | 8 | 同じルール | 貸出中の備品は削除できない（R-13）。貸出中の決め方は R-2 と同じ | mine（B-01〜B-03）、C-07・C-08 | 貸出を登録する側（B-02・C-07）は、備品の行を先に FOR UPDATE で押さえる決まりのまま。削除と貸出が同時に起きても、どちらかが待つ（C-05 の8章） |
 | 9 | 警告の仕組み | 「警告を返して、確かめてから実行する」仕組み（API設計 2.4.1）を、C-05 が初めて使う。今後、警告が要る API は、ServiceInDto を BaseServiceInDto の子にし、Validator に `validateWarning` を足す | 今後の API すべて | 警告が要る API を足すときに、メッセージ一覧に W コードを足す |
 | 10 | 画面 | S-08 の削除は、`warningConfirmed` を付けて2回呼ぶ形（画面設計 11章の警告。C-05 の3章）。画面は、data.warning が true のとき、削除したとは扱わない | S-08 | S-08 の詳細設計（ZPOP-110）に書く |
+| 11 | 共通部品 | C-04 で、common.validation に EquipmentVersionMatches・EquipmentNotLentWhenDisposed（と、それぞれの …Check）を足す。dao.criteria の EquipmentCriteria に updateByIdAndVersion を足す | common・dao.criteria（2人で共有） | 実装の前に、もう1人に伝える（CLAUDE.md 9章。common の追加は、C-05 と同じく、小さな MR にまとめて先に入れる） |
+| 12 | 同じルール | 貸出中の備品は廃棄にできない（R-15）。貸出中の決め方は R-2 と同じ。貸出を登録する側（B-02・C-07）は、備品の行を先に FOR UPDATE で押さえる決まりのまま。貸出履歴との関係では、C-04 も備品の行を先に押さえる（種別の行は、さらにその前。common.md 3.23） | mine（B-02）、C-07・C-08 | 対応なし（C-07 を作るときに、同じ順を守る） |
+| 13 | 画面 | S-09（編集）は、C-02 で読んだ version を C-04 に送り返す。保存後は S-08 に移り、S-08 が C-02 で読み直す（C-04 の data は C-01 の1件の形） | S-09・S-08 | S-09 の詳細設計（ZPOP-111）に書く |
 
 ## 4. 設計書にない判断
 
@@ -178,3 +188,4 @@ S-07 の分を書く（S-08・S-09 は、そのときに書く）。フォルダ
 | v2.4 | 2026-12-02 | C-02（ZPOP-69。ZPOP-185）の分を足した（版・Jira、1.1 のリンク、1.3 の R-11・R-12、2.1 のクラスと dao、2.4、3章の No.6・7）。詳細は [C-02_備品1件を返す.md](C-02_備品1件を返す.md) |
 | v2.5 | 2026-12-06 | C-05（ZPOP-72。ZPOP-197）の分を足した（版・Jira、1.1 のリンク、1.3 の R-13・R-14、2.1 のクラス、2.4、3章の No.4・8〜10）。詳細は [C-05_備品を削除する.md](C-05_備品を削除する.md)。警告の仕組みと、親の ServiceInDto（common.md）を使う最初の API。あわせて、コード側の「ユーザID」（users.id）を「内部ID」に書き直した（意味は変えていない。common.md 1章） |
 | v2.6 | 2026-12-07 | C-05 の DB の読み書きを Criteria クラス（dao.criteria。common.md 3.22）に直したことを、2.1 に反映した。C-01・C-02・C-03・C-06 は、まだ Mapper を直接使う（別の作業で直す） |
+| v2.7 | 2026-12-12 | C-04（ZPOP-71。ZPOP-193）の分を足した（版・Jira、1.1 のリンク、1.3 の R-15・R-16、2.1 のクラス・共通部品・テスト、3章の No.11〜13）。詳細は [C-04_備品を変える.md](C-04_備品を変える.md) |
