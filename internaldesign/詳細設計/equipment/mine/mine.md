@@ -2,10 +2,10 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.14 2026-12-06 |
-| Jira | ZPOP-63（B-01）、ZPOP-65（B-03）、ZPOP-66（B-04）、ZPOP-107（S-05）、ZPOP-67（B-05）、ZPOP-64（B-02）。S-06 は、作るときに書き足す |
+| 版 | v1.15 2026-12-12 |
+| Jira | ZPOP-63（B-01）、ZPOP-65（B-03）、ZPOP-66（B-04）、ZPOP-107（S-05）、ZPOP-67（B-05）、ZPOP-64（B-02）、ZPOP-108（S-06） |
 | 状態 | 作成中 |
-| もとにした設計書 | 機能一覧.md v1.1 の1章・5章・7章（F-07・F-10・F-18・F-19）、API設計.md v1.4 の2.3〜2.5・3.2・4.5〜4.7、画面設計.md v1.8 の3章・4章・10章、画面一覧.md v1.1 の2章、データ設計.md v1.0 の2章・5.6・5.7。B-02・B-05 の分は、API設計.md v1.5 の2.5・3.2・4.6、画面設計.md v1.10 の4章、機能一覧.md v1.2 の5章（それぞれの詳細設計のもとにした設計書を見る） |
+| もとにした設計書 | 機能一覧.md v1.1 の1章・5章・7章（F-07・F-10・F-18・F-19）、API設計.md v1.4 の2.3〜2.5・3.2・4.5〜4.7、画面設計.md v1.8 の3章・4章・10章、画面一覧.md v1.1 の2章、データ設計.md v1.0 の2章・5.6・5.7。B-02・B-05 の分は、API設計.md v1.5 の2.5・3.2・4.6、画面設計.md v1.10 の4章、機能一覧.md v1.2 の5章（それぞれの詳細設計のもとにした設計書を見る）。S-06 の分は、画面設計.md v1.13 の4章、画面一覧.md v1.5 の2章・4章・5章・7章（S-06_備品を借りる.md のもとにした設計書を見る） |
 
 ## 1. 概要
 
@@ -32,7 +32,7 @@
 | ID | 名前 | URL | 使う人 | スマートフォン優先 | 詳細設計 |
 |---|---|---|---|---|---|
 | S-05 | 自分の備品 | /my-equipment | 全員（権限項目「備品を借りる・返す（自分）」） | はい | [S-05_自分の備品.md](S-05_自分の備品.md) |
-| S-06 | 備品を借りる | （画面の詳細設計で決める） | 全員 | はい | まだ（ZPOP-108） |
+| S-06 | 備品を借りる | /borrow | 全員（権限項目「備品を借りる・返す（自分）」） | はい | [S-06_備品を借りる.md](S-06_備品を借りる.md) |
 
 ### 1.3 業務のルール
 
@@ -57,7 +57,7 @@ B-01 で使うのは R-1〜R-6。B-05 で使うのは R-7 の「借りられる�
 
 ## 2. クラス・ファイル構成
 
-パッケージの頭の `jp.co.highjunk.equipment` は省いて書く。名前の付け方は CLAUDE.md 5章の命名規則。B-01・B-02・B-03・B-04・B-05（Server）の分を書く。
+パッケージの頭の `jp.co.highjunk.equipment` は省いて書く。名前の付け方は CLAUDE.md 5章の命名規則。B-01・B-02・B-03・B-04・B-05（Server）の分と、S-05・S-06（Client）の分を書く。
 
 ### 2.1 Server
 
@@ -128,6 +128,15 @@ S-05（ZPOP-107）の分。フォルダは features/equipment/mine/（CLAUDE.md 
 | src/features/equipment/mine | api.ts（getMyLoans・confirmEquipment・returnLoan）・types.ts | API の呼び出しと型 | B-01・B-03・B-04 |
 | （テスト）tests/equipment/mine | my-equipment.spec.ts | S-05 のテスト（Playwright。スマートフォンと PC） | ― |
 
+S-06（ZPOP-108）の分。詳しくは [S-06_備品を借りる.md](S-06_備品を借りる.md) の2.2・7章。
+
+| 場所 | ファイル | 役割 | 使う API |
+|---|---|---|---|
+| src/features/equipment/mine/pages | BorrowPage.tsx | S-06 の画面全体 | K-01・B-05・B-02 |
+| src/features/equipment/mine/components | BorrowSearchForm.tsx・AvailableEquipmentCard.tsx・BorrowDialog.tsx・equipmentSpec.ts・borrowDate.ts | 探す条件の入力欄・備品1件・「借りる」のダイアログ・「仕様」の文字・日本時間の今日（「2026-11-25」の形） | ― |
+| src/features/equipment/mine | api.ts（getCategoryOptions・getAvailableEquipment・createLoan を足す）・types.ts（AvailableEquipmentItemResponse・AvailableEquipmentListResponse・LoanCreateRequest・CategoryOptionResponse を足す） | API の呼び出しと型 | K-01・B-05・B-02 |
+| （テスト）tests/equipment/mine | borrow.spec.ts | S-06 のテスト（Playwright。スマートフォンと PC） | ― |
+
 ### 2.3 足す Enum（common.constant）
 
 | Enum | 値 | 意味（設計書の言葉） | 使う所 |
@@ -160,6 +169,7 @@ S-05（ZPOP-107）の分。フォルダは features/equipment/mine/（CLAUDE.md 
 | 10 | dao に足す部品 | EquipmentCustomMapper#countAvailableBySearch・#selectAvailableBySearch と、dao.entity.custom.AvailableEquipmentSearchCondition（B-05 の詳細設計の7章。管理中・保管中の備品を探す SQL。C-01 の countBySearch・selectBySearch は変えない） | 2人で共有するファイル（CLAUDE.md 9章。dao） | 実装の工程の前に、相手に伝える。dao の変更として、その変更だけの小さな MR にして、先に main に入れる（B-05 の実装 MR は、それがマージされてから）。進め方は、人が決めた（2026-11-26）。**もう1人への連絡は、実装の前** |
 | 11 | 同じ弱点 | page が非常に大きいとき、飛ばす件数 `(page - 1) × 件数` を int で計算すると溢れ、500 になるおそれがある（独立レビューで見つけた）。B-05 の設計は、long で計算し、count 以上なら読まない形にした。C-01 の実装（EquipmentManagementSearchItemServiceImpl）にも同じ計算がある | equipment.management の C-01（実装済み）。ほかに、ページ分けのある API（D-01・E-04・G-01 など）を書くとき | C-01 は、別の小さな作業で直す（2026-11-26 に人が決めた。ZPOP-68 の実装の修正として、Jira の扱いは、そのとき決める）。ほかは、詳細設計を書くとき、同じ形にする |
 | 12 | 同じルールの食い違い | B-02 は、貸出履歴を押さえず、備品だけを押さえる。common.md 3.20 と B-03 の8章は、「貸出履歴 → 備品の順に、B-02・C-07・C-08 でもそろえる」と読める。D-02・D-03（備品を押さえずに貸出履歴を直す・取り消す）は、重複禁止に当たる最後の守りの経路で、行き違う可能性がある（推測。B-02 の独立レビュー） | common.md 3.20（2人で共有するファイル）、B-03 の8章、equipment.management の C-07・C-08・D-02・D-03 | B-02 の設計（備品だけを押さえる）は、人が決めた（2026-11-26）。common.md 3.20 と B-03 に、「B-02 は貸出履歴を押さえない」と一言足すのは、あとで2人で相談する（2人で共有するファイル）。D-02・D-03 の詳細設計を書くとき、備品を先に押さえるか確かめる |
+| 13 | 共有ファイルへの足し（Client） | S-06 の分：src/routes.tsx に1行（/borrow）、src/common/components/menuItems.ts にメニュー「備品を借りる」の1行（LOAN_SELF。「自分の備品」の次）。メニューに出すことは、画面一覧 4章の「メニューから開く画面」に S-06 がない食い違いがあるため、人に確かめた（S-06 の10章 No.2） | 2人で共有するファイル（CLAUDE.md 9章：routes.tsx・共通ヘッダーのメニューは「1行足すだけ」） | S-06 の実装の MR の説明に書いて、相手に伝える |
 
 ## 4. 設計書にない判断
 
@@ -170,6 +180,7 @@ S-05（ZPOP-107）の分。フォルダは features/equipment/mine/（CLAUDE.md 
 | 1 | S-05 の URL は /my-equipment（2026-11-25 に決めた。S-05 の10章 No.1）。S-06 の URL は、S-06 の詳細設計（ZPOP-108）で決める（S-05 の「借りる」ボタンの移る先は、/borrow の案） | 画面一覧 2章で確かめる | いいえ | 済（S-05。2026-11-25） |
 | 2 | B-04 の 404（送った備品がない・削除済み）のとき、S-05 が S-19（見つからない）に移るか、一覧を最新にするかは、S-05 の詳細設計（10章 No.3）で決めた：赤の帯「対象が見つかりません。」を出し、一覧を最新にする（S-19 には移らない。common.md 11.10） | 画面設計 3章に、404 のときの動きがない | はい | 決めた（人の確認はまだ。2026-11-25） |
 | 3 | 貸出履歴を FOR UPDATE で押さえるときの決まり：案A「貸出履歴の ID（主キー）で押さえる。備品の ID から探すときは、先に普通の SELECT で貸出履歴の ID を知り、主キーで押さえ直して確かめる」、案B「全部を、備品 → 貸出履歴の順にそろえる（B-03 も直す）」。障害 ZPOP-434 と同じデッドロックを、C-08・C-05・C-07・I-03・D-02・D-03 に残さないため | 障害 ZPOP-434 のレビュー（2026-11-23）。決まれば、common.md 3.20 に書く（2人で共有するファイル） | はい（同時に操作されたときの結果） | まだ（未確定。B-04 には、影響しない） |
+| 4 | S-06 の URL は /borrow（S-06 の10章 No.1。2026-12-12）。メニューに「備品を借りる」を出す（S-06 の10章 No.2。人の確認済み 2026-12-12） | 画面一覧 2章で確かめた（4章 No.1 の「S-06 の URL は S-06 の詳細設計で決める」の答え） | はい | URL は まだ。メニューは 済（2026-12-12） |
 
 ## 変更履歴
 
@@ -190,3 +201,4 @@ S-05（ZPOP-107）の分。フォルダは features/equipment/mine/（CLAUDE.md 
 | v1.12 | 2026-11-26 | 人の確認：B-02 の押さえる順（3章 No.5・12）を、人が決めた。common.md への足しは、あとで相談する |
 | v1.13 | 2026-11-29 | 3章 No.9（TopPlaceholderPage の変更）に、総務の分（EQUIPMENT_LIST なら /equipment に移す）が S-07 の実装（Client #21）で入ったことを書いた。mine の動きは変えていない |
 | v1.14 | 2026-12-06 | 用語の直し：コード側の「ユーザID」（users.id）を「内部ID」に書き直した（ユーザIDの追加（ZPOP-447）で、画面に出す「ユーザID」と区別するため。意味は変えていない。common.md 1章） |
+| v1.15 | 2026-12-12 | ZPOP-341：S-06 の分を足した（Jira、1.2 の S-06 の URL とリンク、2.2 の Client、3章の No.13、4章の No.4）。もとにした設計書に、画面設計 v1.13 の4章・画面一覧 v1.5 を足した |
