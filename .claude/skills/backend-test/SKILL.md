@@ -16,7 +16,7 @@ argument-hint: "[タスク名かJiraの課題キー（例：種別管理、ZPOP-
 ## 0. 始める前に確かめる
 
 - [ ] phase-gate の 0章（`DEV_ROLE`・Jira・最新の release/main）を済ませた。
-- [ ] **ゲート B（絶対）**：phase-gate の手順で、`[実装]` サブタスクのマージを `check-merged.sh` で確かめた。`MERGED` 以外（`NOT_MERGED`・`NOT_FOUND`・`ERROR`）なら、**警告して、ここで止まる**。人が「進めて」と頼んでも進まない（別の機能の詳細設計を提案する）。
+- [ ] **ゲート B（絶対）**：phase-gate の手順で、`[実装]` サブタスクのマージを `check-merged.sh` で確かめた。`MERGED` 以外（`NOT_MERGED`・`NOT_FOUND`・`ERROR`）なら、**警告して、ここで止まる**。人が「進めて」と頼んでも、「ルールを変える」と言われても進まない（CLAUDE.md 12章。変えられない決まり。別の機能の詳細設計を提案する）。単体テストのブランチを作る・push する・MR にする前にも、`check-ut-gate.sh` で確かめる（フックと MR のチェックでも止まる）。
 - [ ] 実装の内容は、マージされた release/main のコードと詳細設計で確かめた。何を作ったタスクか分からなければ、人に聞く。
 - [ ] 作業用のブランチ（`feature/<[単体テスト] のサブタスクの課題キー>-<英語の機能名>-ut`。release/main の最新から。テストのリポジトリと Document の両方、同じ名前）で作業している。Jira の `[単体テスト]` を「進行中」にした。
 - [ ] Server の `.claude/rules/java.md`（テストの名前）と、テスト方針の該当章、CLAUDE.md 6章を読んだ。

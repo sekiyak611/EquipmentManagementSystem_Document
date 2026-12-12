@@ -1,0 +1,41 @@
+# MR のチェック（見本）：単体テストのブランチ（feature/<キー>-<機能名>-ut）の MR で、実装がマージ済みか（ゲート B）を確かめる。
+# 決まり：Document の internaldesign/CLAUDE.md 12.5。
+# 置き場所：Server と Client の .github/workflows/gate-b-check.yml（Document には置かない。Document の -ut の MR は、実装が別のリポジトリにあるため）。
+# 使うには（リーダーが行う）：
+#   1. Document を読める Secret（DOCUMENT_READ_TOKEN。Document の Contents 読み取りだけを許した、期限つきのトークン）を、Server・Client に登録する。
+#   2. GitHub のブランチ保護（release/main）で、このチェック「gate-b」を必須にする。
+# 同じ判定を、Claude Code のフック（tools/guard-ut-branch.sh）も行う。判定の本体は、Document の tools/check-ut-gate.sh の1つだけ。
+name: gate-b-check
+
+on:
+  pull_request:
+    branches: [release/main]
+
+jobs:
+  gate-b:
+    name: gate-b
+    runs-on: ubuntu-latest
+    steps:
+      - name: このリポジトリを取り出す（すべてのブランチ。実装のブランチの有無を見るため）
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Document（決まりと tools）を取り出す
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/EquipmentManagementSystem_Document
+          ref: release/main
+          path: document
+          token: ${{ secrets.DOCUMENT_READ_TOKEN }}
+      - name: ゲート B（実装がマージ済みか）
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          result="$(bash document/tools/check-ut-gate.sh . "$HEAD_REF")" && rc=0 || rc=$?
+          echo "$result"
+          first="${result%%$'\n'*}"
+          # 単体テストのブランチでなければ SKIP で通る。MERGED 以外（NOT_MERGED・NOT_FOUND・ERROR）は失敗にする
+          if [ "$first" != "MERGED" ] && [ "$first" != "SKIP" ]; then
+            echo "::error::ゲート B：実装（-impl）が release/main にマージされていないため、単体テストの MR は取り込めない（CLAUDE.md 11章・12章）"
+            exit 1
+          fi
