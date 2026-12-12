@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="EquipmentNotLentWhenDisposedCheck（貸出中の備品は廃棄にできない）" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-12T12:03:28.163Z" hostname="DESKTOP-32H5PQ0" time="0.327">
+  <properties/>
+  <testcase name="廃棄にする・貸出中でない（返却済み・取り消しだけ。数が 0）：守れている" classname="jp.co.highjunk.equipment.common.validation.EquipmentNotLentWhenDisposedCheckTest" time="0.003"/>
+  <testcase name="対象・ID・管理状態が null：数えずに、守れている扱い" classname="jp.co.highjunk.equipment.common.validation.EquipmentNotLentWhenDisposedCheckTest" time="0.0"/>
+  <testcase name="MANAGED" classname="jp.co.highjunk.equipment.common.validation.EquipmentNotLentWhenDisposedCheckTest" time="0.0"/>
+  <testcase name="MISSING" classname="jp.co.highjunk.equipment.common.validation.EquipmentNotLentWhenDisposedCheckTest" time="0.0"/>
+  <testcase name="廃棄にする・貸出中：守れていない。誤りは status の欄に付ける（デフォルトの誤りは消す）" classname="jp.co.highjunk.equipment.common.validation.EquipmentNotLentWhenDisposedCheckTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

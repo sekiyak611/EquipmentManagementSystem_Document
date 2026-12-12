@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta http-equiv="x-ua-compatible" content="IE=edge"/>
+<title>Test results - jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest</title>
+<link href="../css/base-style.css" rel="stylesheet" type="text/css"/>
+<link href="../css/style.css" rel="stylesheet" type="text/css"/>
+<script src="../js/report.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="content">
+<div class="breadcrumbs">
+<a class="breadcrumb" href="../index.html">all</a> &gt; 
+<span class="breadcrumb">jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest</span>
+</div>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="successGroup" href="#">Gradle Test Run :test</a>
+</li>
+</ul>
+<div class="tab">
+<h2>Gradle Test Run :test</h2>
+<h1>C-04 備品を変える</h1>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="" href="#">summary</a>
+</li>
+<li>
+<a class="" href="#">standard output</a>
+</li>
+</ul>
+<div class="tab">
+<h2>summary</h2>
+<div>
+<div class="summary">
+<table>
+<tr>
+<td>
+<div class="summaryGroup">
+<table>
+<tr>
+<td>
+<div class="infoBox">
+<div class="counter">46</div>
+<p>tests</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>failures</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>skipped</p>
+</div>
+</td>
+<td>
+<div class="infoBox duration">
+<div class="counter">8.866s</div>
+<p>duration</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</td>
+<td>
+<div class="infoBox success successRate">
+<div class="percent">100%</div>
+<p>successful</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<table class="test-results sortable">
+<thead>
+<tr>
+<th>Child</th>
+<th>Name</th>
+<th data-sort-default="desc">Tests</th>
+<th data-sort-default="desc">Failures</th>
+<th data-sort-default="desc">Skipped</th>
+<th data-sort-default="desc">Duration</th>
+<th>Success rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="success">
+<a href="allFields().html">すべての項目：200。data は C-01 の1件と同じ10項目。種別・項目が変わり、version が1増え、更新者・更新日時が入る</a>
+</td>
+<td class="path">allFields()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="29">0.029s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="backToManagedKeepsLastConfirmed().html">不明（MISSING）から管理中に戻しても、最終確認日はそのまま（確認したことにはならない）。廃棄日は空のまま</a>
+</td>
+<td class="path">backToManagedKeepsLastConfirmed()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="30">0.030s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="brokenJson(String,-String)/index.html">JSON が読めない（status・version がない、status が3つ以外、日付・真偽の形でない、JSON が壊れている）：400、errors は null</a>
+</td>
+<td class="path">brokenJson(String, String)</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="157">0.157s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">ない種別・削除された種別：400、categoryId の欄に「種別を選んでください」。変えない</td>
+<td class="path">category()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="18">0.018s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">種別と貸出中の廃棄の誤りが重なると、まとめて返す（categoryId、status の順）</td>
+<td class="path">categoryAndStatusTogether()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="13">0.013s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">version 違い（409）は、種別・貸出中の廃棄の誤り（400）より先に返す</td>
+<td class="path">conflictBeforeFieldErrors()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="17">0.017s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="currentCategoryDeleted().html">今の種別が削除されていても、有効な種別に変えれば保存できる。種別を変えないで、削除された種別のままなら 400</a>
+</td>
+<td class="path">currentCategoryDeleted()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="27">0.027s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="disposedOnBeforePurchase().html">廃棄日：購入日と同じ日は保存でき、前の日は「廃棄日は購入日以降の日付を入力してください」。購入日がなければ確かめない</a>
+</td>
+<td class="path">disposedOnBeforePurchase()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="180">0.180s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="disposedOnClearedWhenNotDisposed().html">廃棄以外の管理状態では、送られた廃棄日を使わず、空にして保存する（廃棄日の誤りも確かめない）。廃棄から戻すと廃棄日が空になる</a>
+</td>
+<td class="path">disposedOnClearedWhenNotDisposed()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="41">0.041s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="disposedOnFuture().html">廃棄日：今日は保存でき、明日は「廃棄日は今日以前の日付を入力してください」</a>
+</td>
+<td class="path">disposedOnFuture()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="95">0.095s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">廃棄日の誤りは1つだけ返す：購入日が今日より先で、廃棄日がそれより前の今日より先でも、廃棄日の誤りは「今日以前」の1つだけ（購入日以降の文は出ない）</td>
+<td class="path">disposedOnOnlyOneError()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="15">0.015s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">廃棄にするとき、廃棄日がなければ「廃棄日を入力してください」</td>
+<td class="path">disposedOnRequired()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="18">0.018s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">貸出中の備品を廃棄にする：400、status の欄に「貸出中の備品は廃棄にできません。先に返却を登録してください」。変えない</td>
+<td class="path">disposeWhileLent()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="25">0.025s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">EQUIPMENT_UPDATE がない（一般社員）：403。変えない</td>
+<td class="path">forbidden()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="14">0.014s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">形式の誤り（400）は、権限の確かめより先に返る：権限がない人が上限を超えて送っても 400</td>
+<td class="path">formatErrorBeforeAuthority()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="18">0.018s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">入力欄の誤り（形式）があれば、DB のチェックはしない：備品がなくても、version が違っても、400 で形式の誤りだけを返す</td>
+<td class="path">formatErrorSkipsDbChecks()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="17">0.017s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="invalid(String,-String,-String,-String)/index.html">入力の誤り：400。errors に入力欄ごとの文（画面設計 12章）。変えない</a>
+</td>
+<td class="path">invalid(String, String, String, String)</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="114">0.114s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="lentEquipment().html">貸出中の備品を保存すると、data は貸出中（LENT）と借用者の氏名。貸出履歴は変えない</a>
+</td>
+<td class="path">lentEquipment()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="22">0.022s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="maxLengths().html">文字数の上限ちょうどは保存できる</a>
+</td>
+<td class="path">maxLengths()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="20">0.020s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="missingWhileLentAndDisposeWhenNotLent().html">貸出中でも、不明（MISSING）にはできる。返却済み・取り消された貸出履歴だけなら、廃棄にできる</a>
+</td>
+<td class="path">missingWhileLentAndDisposeWhenNotLent()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="48">0.048s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">CSRF の合言葉がない：403。変えない</td>
+<td class="path">noCsrf()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="15">0.015s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">備品がない・削除済み：404「対象が見つかりません。」</td>
+<td class="path">notFound()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="18">0.018s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">備品がない（404）は、version 違いや種別の誤りより先に返す</td>
+<td class="path">notFoundFirst()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="14">0.014s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="notLoggedIn().html">ログインしていない：401</a>
+</td>
+<td class="path">notLoggedIn()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="689">0.689s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="omittedOptionalsBecomeNull().html">送られなかった任意の項目は空（null）に変わる（PUT は、変えられる項目をすべて送り直す形）</a>
+</td>
+<td class="path">omittedOptionalsBecomeNull()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="21">0.021s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">パスの ID が数でない：400、errors は null</td>
+<td class="path">pathNotNumber()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="15">0.015s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="purchasedOn().html">購入日：今日は保存でき、明日は「購入日は今日以前の日付を入力してください」</a>
+</td>
+<td class="path">purchasedOn()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="25">0.025s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">DB との整合性の誤り（種別）が先。それが直ってから日付の誤り（購入日・保証期日・廃棄日の順にまとめて）を返す</td>
+<td class="path">serviceInDtoErrorsBeforeDateErrors()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="21">0.021s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="strip().html">文字の項目は前後の空白（全角も）を取り除き、空・空白だけなら null にする</a>
+</td>
+<td class="path">strip()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="16">0.016s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="unchangedColumns().html">管理番号・最終確認日・作った日時・作った人は変えない。送られた managementNo・lastConfirmedOn・知らない項目は使わない</a>
+</td>
+<td class="path">unchangedColumns()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="23">0.023s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="versionIncrements().html">保存のたびに version を1増やす。同じ version でもう一度送ると 409、新しい version なら保存できる</a>
+</td>
+<td class="path">versionIncrements()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="44">0.044s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">version が今と違う（先に保存されていた）：409 の文。変えない。今より大きい version も 409</td>
+<td class="path">versionMismatch()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="21">0.021s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="warrantyUntil().html">保証期日：購入日と同じ日は保存でき、前の日は「保証期日は購入日以降の日付を入力してください」。購入日がなければ確かめない</a>
+</td>
+<td class="path">warrantyUntil()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="34">0.034s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="tab">
+<h2>standard output</h2>
+<span class="code">
+<div class="clipboard-copy-btn-container">
+<button class="clipboard-copy-btn" aria-label="Copy to clipboard" data-copy-element-id="root-0-test-stdout-jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest">Copy</button>
+</div>
+<pre id="root-0-test-stdout-jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest">21:02:13.304 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest]: EquipmentManagementUpdateItemApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+21:02:13.584 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest
+21:02:13.658 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest]: EquipmentManagementUpdateItemApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+21:02:13.659 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [jp.co.highjunk.equipment.testsupport.EquipmentCategoryApiTestBase]: EquipmentCategoryApiTestBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+21:02:13.661 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-12T21:02:14.058+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.u.i.EquipmentManagementUpdateItemApiTest - Starting EquipmentManagementUpdateItemApiTest using Java 21.0.1 with PID 28532 (started by kaito in F:\development\workspace\EquipmentManagementSystem_Server)
+2026-12-12T21:02:14.059+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.u.i.EquipmentManagementUpdateItemApiTest - The following 1 profile is active: &quot;test&quot;
+2026-12-12T21:02:14.241+09:00 INFO  userId=- [background-preinit] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 9.1.5.Final
+2026-12-12T21:02:16.011+09:00 INFO  userId=- [Test worker] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-12-12T21:02:16.328+09:00 INFO  userId=- [Test worker] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@49338f3
+2026-12-12T21:02:16.328+09:00 INFO  userId=- [Test worker] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-12-12T21:02:16.368+09:00 INFO  userId=- [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:mysql://localhost:3306/equipment_test?connectionTimeZone=%2B09:00&amp;forceConnectionTimeZoneToSession=true&amp;characterEncoding=UTF-8 (MySQL 8.4)
+2026-12-12T21:02:16.782+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully dropped pre-schema database level objects (execution time 00:00.005s)
+2026-12-12T21:02:17.227+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully cleaned schema `equipment_test` (execution time 00:00.442s)
+2026-12-12T21:02:17.232+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully cleaned schema `equipment_test` (execution time 00:00.004s)
+2026-12-12T21:02:17.233+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully dropped post-schema database level objects (execution time 00:00.000s)
+2026-12-12T21:02:17.238+09:00 INFO  userId=- [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:mysql://localhost:3306/equipment_test?connectionTimeZone=%2B09:00&amp;forceConnectionTimeZoneToSession=true&amp;characterEncoding=UTF-8 (MySQL 8.4)
+2026-12-12T21:02:17.268+09:00 INFO  userId=- [Test worker] o.f.c.i.s.JdbcTableSchemaHistory - Schema history table `equipment_test`.`flyway_schema_history` does not exist yet
+2026-12-12T21:02:17.271+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbValidate - Successfully validated 4 migrations (execution time 00:00.021s)
+2026-12-12T21:02:17.281+09:00 INFO  userId=- [Test worker] o.f.c.i.s.JdbcTableSchemaHistory - Creating Schema History table `equipment_test`.`flyway_schema_history` ...
+2026-12-12T21:02:17.366+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Current version of schema `equipment_test`: &lt;&lt; Empty Schema &gt;&gt;
+2026-12-12T21:02:17.382+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` to version &quot;1 - create tables&quot;
+2026-12-12T21:02:18.014+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` to version &quot;2 - insert initial data&quot;
+2026-12-12T21:02:18.049+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` to version &quot;3 - insert holidays&quot;
+2026-12-12T21:02:18.080+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` with repeatable migration &quot;dev users&quot;
+2026-12-12T21:02:18.099+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Successfully applied 4 migrations to schema `equipment_test`, now at version v3 (execution time 00:00.632s)
+2026-12-12T21:02:19.091+09:00 INFO  userId=- [Test worker] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name rememberMeUserDetailsService
+2026-12-12T21:02:19.367+09:00 INFO  userId=- [Test worker] o.s.b.w.a.WelcomePageHandlerMapping - Adding welcome page: class path resource [static/index.html]
+2026-12-12T21:02:19.797+09:00 INFO  userId=- [Test worker] o.s.b.t.m.w.SpringBootMockServletContext - Initializing Spring TestDispatcherServlet ''
+2026-12-12T21:02:19.797+09:00 INFO  userId=- [Test worker] o.s.t.w.s.TestDispatcherServlet - Initializing Servlet ''
+2026-12-12T21:02:19.801+09:00 INFO  userId=- [Test worker] o.s.t.w.s.TestDispatcherServlet - Completed initialization in 4 ms
+2026-12-12T21:02:20.046+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.u.i.EquipmentManagementUpdateItemApiTest - Started EquipmentManagementUpdateItemApiTest in 6.323 seconds (process running for 8.271)
+</pre>
+</span>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<p>
+<div>
+<label class="hidden" id="label-for-line-wrapping-toggle" for="line-wrapping-toggle">Wrap lines
+<input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
+</label>
+</div>Generated by 
+<a href="https://www.gradle.org">Gradle 9.8.2</a> at 2026/12/12 21:03:31</p>
+</div>
+</div>
+</body>
+</html>

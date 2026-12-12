@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="EquipmentVersionMatchesCheck（備品の version が同じか）" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-12T12:03:28.490Z" hostname="DESKTOP-32H5PQ0" time="0.073">
+  <properties/>
+  <testcase name="今の version と、受け取った version が同じ：守れている" classname="jp.co.highjunk.equipment.common.validation.EquipmentVersionMatchesCheckTest" time="0.003"/>
+  <testcase name="version が送られていない（null）：守れていない（今の version は null ではない）" classname="jp.co.highjunk.equipment.common.validation.EquipmentVersionMatchesCheckTest" time="0.0"/>
+  <testcase name="備品がない・削除済み（findById が null）：このチェックでは見ない（対象があるかは、別のチェックが404にする）" classname="jp.co.highjunk.equipment.common.validation.EquipmentVersionMatchesCheckTest" time="0.001"/>
+  <testcase name="受け取った version が、今より小さい（先に保存された）・大きい：守れていない" classname="jp.co.highjunk.equipment.common.validation.EquipmentVersionMatchesCheckTest" time="0.0"/>
+  <testcase name="対象や ID が null：読まずに、守れている扱い" classname="jp.co.highjunk.equipment.common.validation.EquipmentVersionMatchesCheckTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
