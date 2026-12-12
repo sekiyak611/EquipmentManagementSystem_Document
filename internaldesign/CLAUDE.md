@@ -171,7 +171,6 @@ Claude Code が毎回読む決まり。人が読んでも分かるように書�
 ### 12.3 決まりを変える手順
 
 - Document（Server・Client の決まりは、そのリポジトリ）に、その変更だけの小さな MR を出す（9章の表のとおり）。リーダーが確認してマージする。決まりのファイルの変更には、リーダーの承認が要る（`.github/CODEOWNERS`。12.5）。
-- リーダー自身が書いた決まりの MR は、もう1人が確認する（9章「プルリクエストは、もう1人が確認する」）。
 - AI がするのは、下書きと MR を作るところまで。マージ・承認はしない。
 - MR の説明に、何をなぜ変えるかを書く。ロックの一覧（12.2）を弱める変更は、とくに「ロックの変更」と書いて、「とくに確認してほしい点」に入れる。
 
@@ -192,7 +191,7 @@ Claude Code が毎回読む決まり。人が読んでも分かるように書�
 
 | 仕組み | 何をするか | 設定（だれが） | 状態 |
 |---|---|---|---|
-| `.github/CODEOWNERS` | 決まりのファイルの変更に、リーダーの承認を要る（コードオーナー）。GitHub のブランチ保護（release/main）で「コードオーナーのレビューを必須にする」を使う | Document：`@LEADER_GITHUB_ID` を直す・ブランチ保護（リーダー）。Server・Client：同じ CODEOWNERS を足す（`.claude/`・`.github/`・CLAUDE.md を守る。フックと MR のチェックを、MR の中で消されないため） | 未 |
+| `.github/CODEOWNERS` | 決まりのファイルの変更に、リーダーの承認を要る（コードオーナー）。GitHub のブランチ保護（release/main）で「コードオーナーのレビューを必須にする」を使う | Document：コードオーナーは `@sekiyak611`（設定済み）。ブランチ保護（リーダー）が残っている。Server・Client：同じ CODEOWNERS を足す（`.claude/`・`.github/`・CLAUDE.md を守る。フックと MR のチェックを、MR の中で消されないため） | 未 |
 | `tools/guard-ut-branch.sh`（Claude Code のフック） | 単体テストのブランチ（`-ut`）の作成・push・MR 作成の前に、実装がマージ済みか（`tools/check-ut-gate.sh`）を確かめ、`MERGED` 以外は止める | Server・Client の `.claude/settings.json` に、`internaldesign/settings.json` の `hooks` を足す（小さな MR）。動くことを `/hooks` と `claude --debug` で確かめる | 未 |
 | `tools/github/gate-b-check.yml`（MR のチェック） | `-ut` の MR で、同じ確かめを行い、失敗したら取り込めなくする | Server・Client の `.github/workflows/` に置く。Document を読めるトークン（Secret `DOCUMENT_READ_TOKEN`）を登録し、ブランチ保護で `gate-b` を必須にする（リーダー）。実装があとからマージされたときは、チェックを再実行する | 未 |
 
