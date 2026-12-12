@@ -90,7 +90,7 @@ argument-hint: "[design|impl|ut] [タスク名かサブタスクの課題キー�
 - `gh` が使えなければ、ブラウザで `https://github.com/<オーナー>/<リポジトリ>/compare/release/main...<ブランチ名>?expand=1` を開き、説明を入れて作る。ログインはしない（人にしてもらう）。
 - impl の MR を、設計が未マージのまま出すとき（ゲート A）は、Draft にして、説明に「先に Document の #番号 を取り込む」と書く。
 
-作ったら、phase-gate の `mr-created`（Jira のサブタスクを「確認中」にする）を行う。
+作ったら、phase-gate の `mr-created`（Jira のサブタスクを「確認中」にし、そのサブタスクの説明欄の末尾に、作った MR のタイトルと URL を足す。ut は、2つの MR とも）を行う。
 
 ## 7. 人に報告する
 
