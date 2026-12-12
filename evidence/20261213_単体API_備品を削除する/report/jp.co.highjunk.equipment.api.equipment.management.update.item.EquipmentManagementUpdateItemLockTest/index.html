@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta http-equiv="x-ua-compatible" content="IE=edge"/>
+<title>Test results - jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest</title>
+<link href="../css/base-style.css" rel="stylesheet" type="text/css"/>
+<link href="../css/style.css" rel="stylesheet" type="text/css"/>
+<script src="../js/report.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="content">
+<div class="breadcrumbs">
+<a class="breadcrumb" href="../index.html">all</a> &gt; 
+<span class="breadcrumb">jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest</span>
+</div>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="successGroup" href="#">Gradle Test Run :test</a>
+</li>
+</ul>
+<div class="tab">
+<h2>Gradle Test Run :test</h2>
+<h1>C-04 備品を変える：同時に操作されたとき</h1>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="" href="#">summary</a>
+</li>
+<li>
+<a class="" href="#">standard output</a>
+</li>
+</ul>
+<div class="tab">
+<h2>summary</h2>
+<div>
+<div class="summary">
+<table>
+<tr>
+<td>
+<div class="summaryGroup">
+<table>
+<tr>
+<td>
+<div class="infoBox">
+<div class="counter">8</div>
+<p>tests</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>failures</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>skipped</p>
+</div>
+</td>
+<td>
+<div class="infoBox duration">
+<div class="counter">7.985s</div>
+<p>duration</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</td>
+<td>
+<div class="infoBox success successRate">
+<div class="percent">100%</div>
+<p>successful</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<table class="test-results sortable">
+<thead>
+<tr>
+<th>Child</th>
+<th>Name</th>
+<th data-sort-default="desc">Tests</th>
+<th data-sort-default="desc">Failures</th>
+<th data-sort-default="desc">Skipped</th>
+<th data-sort-default="desc">Duration</th>
+<th>Success rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="success">
+<a href="categoryDeleteWaitsForUpdate().html">C-04 が種別を押さえている間、K-04 は待たされ、C-04 が確定したあとで備品を数えて 400（消さない）。待ち合ってデッドロックにならない</a>
+</td>
+<td class="path">categoryDeleteWaitsForUpdate()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="1041">1.041s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">貸出を足す側が備品の行を押さえている間、廃棄にする C-04 は待たされ、貸出が確定したのを見て 400（status 欄。貸出中の備品は廃棄にできません）。備品は変えない</td>
+<td class="path">disposeWaitsForLoanInsert()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="1033">1.033s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="loanInsertWaitsForDispose().html">廃棄にする C-04 が備品の行を押さえている間、貸出を足す側は待たされ、C-04 が確定したあとで進む（備品は廃棄になる）</a>
+</td>
+<td class="path">loanInsertWaitsForDispose()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="1055">1.055s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="mineConfirmWaitsForUpdate().html">C-04 が備品の行を押さえている間、備品を押さえる別の操作（B-04 確認した）は待たされ、C-04 が不明にしたあとは 400（管理中でない備品）</a>
+</td>
+<td class="path">mineConfirmWaitsForUpdate()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="1056">1.056s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="noDeadlockWhenRacingWithCategoryDelete().html">K-04（種別を消す）と C-04（その種別に変える）を同時に何度も動かしても、デッドロックにならない。結果は「C-04 が先」か「K-04 が先」のどちらかだけ</a>
+</td>
+<td class="path">noDeadlockWhenRacingWithCategoryDelete()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="673">0.673s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="sameEquipmentTwice().html">同じ備品を2人が同じ version で保存：あとの人は備品の行で待たされ、先の人が確定すると version が増えたのを見て 409。先の人の内容が残る</a>
+</td>
+<td class="path">sameEquipmentTwice()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="1027">1.027s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">種別を消すまとまり（K-04）が種別の行を押さえている間、C-04 は待たされ、消されたのを見て 400（種別を選んでください）。備品は変えない</td>
+<td class="path">updateWaitsForCategoryDelete()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="1045">1.045s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="updateWithSameCategoryAlsoWaits().html">種別を変えなくても（同じ種別を送っても）、C-04 は種別の行を先に押さえるので、種別を消すまとまりが持つ間は待たされる</a>
+</td>
+<td class="path">updateWithSameCategoryAlsoWaits()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="1050">1.050s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="tab">
+<h2>standard output</h2>
+<span class="code">
+<div class="clipboard-copy-btn-container">
+<button class="clipboard-copy-btn" aria-label="Copy to clipboard" data-copy-element-id="root-0-test-stdout-jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest">Copy</button>
+</div>
+<pre id="root-0-test-stdout-jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest">2026-12-13T04:06:43.765+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest]: EquipmentManagementUpdateItemLockTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:06:43.766+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest
+2026-12-13T04:06:43.766+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest]: EquipmentManagementUpdateItemLockTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:06:43.766+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest
+</pre>
+</span>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<p>
+<div>
+<label class="hidden" id="label-for-line-wrapping-toggle" for="line-wrapping-toggle">Wrap lines
+<input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
+</label>
+</div>Generated by 
+<a href="https://www.gradle.org">Gradle 9.8.2</a> at 2026/12/13 4:07:13</p>
+</div>
+</div>
+</body>
+</html>

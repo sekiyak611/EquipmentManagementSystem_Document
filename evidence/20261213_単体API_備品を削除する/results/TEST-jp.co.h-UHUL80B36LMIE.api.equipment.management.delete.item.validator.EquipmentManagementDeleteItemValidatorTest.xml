@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="C-05 EquipmentManagementDeleteItemValidator（廃棄・不明の警告）" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-12T19:06:40.425Z" hostname="DESKTOP-32H5PQ0" time="0.005">
+  <properties/>
+  <testcase name="廃棄で warningConfirmed が false：W00088 の警告を1つだけ投げる" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.validator.EquipmentManagementDeleteItemValidatorTest" time="0.001"/>
+  <testcase name="不明で warningConfirmed が false：W00089 の警告を1つだけ投げる" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.validator.EquipmentManagementDeleteItemValidatorTest" time="0.0"/>
+  <testcase name="管理中：warningConfirmed が false でも、警告を出さない（確かめずにそのまま削除する）" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.validator.EquipmentManagementDeleteItemValidatorTest" time="0.0"/>
+  <testcase name="管理状態 MANAGED" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.validator.EquipmentManagementDeleteItemValidatorTest" time="0.001"/>
+  <testcase name="管理状態 DISPOSED" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.validator.EquipmentManagementDeleteItemValidatorTest" time="0.0"/>
+  <testcase name="管理状態 MISSING" classname="jp.co.highjunk.equipment.api.equipment.management.delete.item.validator.EquipmentManagementDeleteItemValidatorTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

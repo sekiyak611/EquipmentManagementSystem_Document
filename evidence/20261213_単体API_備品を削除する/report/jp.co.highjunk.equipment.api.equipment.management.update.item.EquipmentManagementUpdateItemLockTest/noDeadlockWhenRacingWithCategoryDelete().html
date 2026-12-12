@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta http-equiv="x-ua-compatible" content="IE=edge"/>
+<title>Test results - noDeadlockWhenRacingWithCategoryDelete()</title>
+<link href="../css/base-style.css" rel="stylesheet" type="text/css"/>
+<link href="../css/style.css" rel="stylesheet" type="text/css"/>
+<script src="../js/report.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="content">
+<div class="breadcrumbs">
+<a class="breadcrumb" href="../index.html">all</a> &gt; 
+<a class="breadcrumb" href="index.html">jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest</a> &gt; 
+<span class="breadcrumb">noDeadlockWhenRacingWithCategoryDelete()</span>
+</div>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="successGroup" href="#">Gradle Test Run :test</a>
+</li>
+</ul>
+<div class="tab">
+<h2>Gradle Test Run :test</h2>
+<h1>K-04（種別を消す）と C-04（その種別に変える）を同時に何度も動かしても、デッドロックにならない。結果は「C-04 が先」か「K-04 が先」のどちらかだけ</h1>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="" href="#">summary</a>
+</li>
+<li>
+<a class="" href="#">standard output</a>
+</li>
+</ul>
+<div class="tab">
+<h2>summary</h2>
+<div>
+<div class="summary">
+<table>
+<tr>
+<td>
+<div class="summaryGroup">
+<table>
+<tr>
+<td>
+<div class="infoBox">
+<div class="counter">1</div>
+<p>tests</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>failures</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>skipped</p>
+</div>
+</td>
+<td>
+<div class="infoBox duration">
+<div class="counter">0.673s</div>
+<p>duration</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</td>
+<td>
+<div class="infoBox success successRate">
+<div class="percent">100%</div>
+<p>successful</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="tab">
+<h2>standard output</h2>
+<span class="code">
+<div class="clipboard-copy-btn-container">
+<button class="clipboard-copy-btn" aria-label="Copy to clipboard" data-copy-element-id="root-0-test-stdout-noDeadlockWhenRacingWithCategoryDelete()">Copy</button>
+</div>
+<pre id="root-0-test-stdout-noDeadlockWhenRacingWithCategoryDelete()">2026-12-13T04:06:46.901+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.c.d.i.s.EquipmentCategoryDeleteItemServiceImpl - 種別を削除しました（id=3, name=マウス）
+2026-12-13T04:06:46.917+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:46.934+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.c.d.i.s.EquipmentCategoryDeleteItemServiceImpl - 種別を削除しました（id=3, name=マウス）
+2026-12-13T04:06:46.949+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:46.964+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.c.d.i.s.EquipmentCategoryDeleteItemServiceImpl - 種別を削除しました（id=3, name=マウス）
+2026-12-13T04:06:46.980+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.c.d.i.s.EquipmentCategoryDeleteItemServiceImpl - 種別を削除しました（id=3, name=マウス）
+2026-12-13T04:06:46.995+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.010+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.c.d.i.s.EquipmentCategoryDeleteItemServiceImpl - 種別を削除しました（id=3, name=マウス）
+2026-12-13T04:06:47.026+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.043+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.057+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.073+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.089+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.104+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.120+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.135+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.153+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.169+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.184+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.202+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.218+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.237+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.253+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.271+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.290+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.306+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.c.d.i.s.EquipmentCategoryDeleteItemServiceImpl - 種別を削除しました（id=3, name=マウス）
+2026-12-13T04:06:47.324+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.340+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.356+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.373+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.395+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.412+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.430+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.447+09:00 INFO  userId=- [pool-19-thread-1] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.464+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.c.d.i.s.EquipmentCategoryDeleteItemServiceImpl - 種別を削除しました（id=3, name=マウス）
+2026-12-13T04:06:47.479+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.498+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.514+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.532+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+2026-12-13T04:06:47.547+09:00 INFO  userId=- [pool-19-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=286, managementNo=LOCK401, status=MANAGED）
+</pre>
+</span>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<p>
+<div>
+<label class="hidden" id="label-for-line-wrapping-toggle" for="line-wrapping-toggle">Wrap lines
+<input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
+</label>
+</div>Generated by 
+<a href="https://www.gradle.org">Gradle 9.8.2</a> at 2026/12/13 4:07:13</p>
+</div>
+</div>
+</body>
+</html>

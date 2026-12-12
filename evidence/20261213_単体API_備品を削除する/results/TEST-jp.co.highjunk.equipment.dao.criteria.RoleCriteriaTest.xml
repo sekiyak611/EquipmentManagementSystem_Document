@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="RoleCriteria" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-12T19:07:10.684Z" hostname="DESKTOP-32H5PQ0" time="0.022">
+  <properties/>
+  <testcase name="listByIdsIncludingDeleted：削除済みも返す。ないIDは出ない。空なら空" classname="jp.co.highjunk.equipment.dao.criteria.RoleCriteriaTest" time="0.005"/>
+  <testcase name="existsById：削除されていない権限だけ true。削除済み・ないIDは false" classname="jp.co.highjunk.equipment.dao.criteria.RoleCriteriaTest" time="0.008"/>
+  <testcase name="findByIdIncludingDeleted：削除済みの権限も返す。ない行は null" classname="jp.co.highjunk.equipment.dao.criteria.RoleCriteriaTest" time="0.006"/>
+  <system-out><![CDATA[2026-12-13T04:07:10.684+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.dao.criteria.RoleCriteriaTest]: RoleCriteriaTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:07:10.685+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.dao.criteria.RoleCriteriaTest
+2026-12-13T04:07:10.685+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.dao.criteria.RoleCriteriaTest]: RoleCriteriaTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:07:10.685+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.testsupport.CriteriaTestBase]: CriteriaTestBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:07:10.685+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.dao.criteria.RoleCriteriaTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

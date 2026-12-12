@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="デッドロックのとき、MyBatis から DeadlockLoserDataAccessException が出る" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-12T19:07:03.231Z" hostname="DESKTOP-32H5PQ0" time="0.067">
+  <properties/>
+  <testcase name="2つのまとまりが種別の行を逆の順に押さえると、片方が DeadlockLoserDataAccessException になり、もう片方は成功する" classname="jp.co.highjunk.equipment.common.error.DeadlockTranslationTest" time="0.005"/>
+  <system-out><![CDATA[2026-12-13T04:07:03.232+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.common.error.DeadlockTranslationTest]: DeadlockTranslationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:07:03.291+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.common.error.DeadlockTranslationTest
+2026-12-13T04:07:03.291+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.common.error.DeadlockTranslationTest]: DeadlockTranslationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:07:03.293+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.common.error.DeadlockTranslationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

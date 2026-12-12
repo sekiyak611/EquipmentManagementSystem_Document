@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="G-01 ユーザを探す" tests="36" skipped="0" failures="0" errors="0" timestamp="2026-12-12T19:07:01.776Z" hostname="DESKTOP-32H5PQ0" time="0.522">
+  <properties/>
+  <testcase name="USER_VIEW を持つ権限（総務）なら 200（USER_VIEW だけを持つ権限でも 200）" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.018"/>
+  <testcase name="ログインしていない：401「ログインしてください。」。data・errors は null" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.006"/>
+  <testcase name="ユーザが指す権限が削除済みでも、権限の名前を返す（詳細設計 12章 No.7）" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.009"/>
+  <testcase name="エラーの順番：ログインしていなければ、型に直せない条件・page が 0 でも 401（ログインの確認が先。4章の手順1）" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.007"/>
+  <testcase name="削除されたユーザは出さず、totalCount にも数えない" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.013"/>
+  <testcase name="50件ずつ：51人なら2ページ。1ページ目は50件、2ページ目は1件、最後のページより後ろは空（誤りにしない）" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.033"/>
+  <testcase name="読むだけ：呼んでも、ユーザ・貸出履歴は変わらない" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.013"/>
+  <testcase name="権限項目が1つもない権限の人も 403（USER_VIEW がないため）" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.008"/>
+  <testcase name="ちょうど50人なら1ページだけ（totalPages は 1）。page=2 は空" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.027"/>
+  <testcase name="roleId・locked・keyword を組み合わせると、すべてに合う人だけ（かつ）" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.011"/>
+  <testcase name="権限の名前（roleName）は、そのユーザの権限の名前。権限が違う人が同じページに出ても、混ざらない" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.01"/>
+  <testcase name="USER_VIEW がない（一般社員）：403「この操作を行う権限がありません。」。data・errors は null" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.009"/>
+  <testcase name="locked は、Spring が真偽として読める値（True・1 など）も受ける" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.014"/>
+  <testcase name="0件：200。items は空の配列、totalCount・totalPages は 0" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.008"/>
+  <testcase name="氏名の昇順。同じ氏名のときは ID の昇順" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.01"/>
+  <testcase name="条件なし：200「処理が正常に完了しました。」。data は items・page・size・totalCount・totalPages の5項目、page は 1、size は 50" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.01"/>
+  <testcase name="locked は、false になる読み方（0・off・no・False）も受ける。ロックの状態で絞らない" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.011"/>
+  <testcase name="page が int の最大値（2147483647）でも、桁あふれせず 200 で空（詳細設計 12章 No.10）" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.008"/>
+  <testcase name="エラーの順番：roleId・locked・page が型に直せないときは、USER_VIEW がない人にも 400（型の変換が権限の確認より先）" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.01"/>
+  <testcase name="roleId：その権限のユーザだけ。ない権限・削除された権限の ID でも誤りにせず 0件" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.015"/>
+  <testcase name="エラーの順番：keyword が101文字・page が 0 のときは、USER_VIEW がない人には 403（権限の確認が of の確認より先）" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.007"/>
+  <testcase name="ユーザは、権限の種類・ロック・パスワード未設定・自分自身を問わず対象にする。自分（総務）も出る" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.011"/>
+  <testcase name="items の1件は id・name・email・roleName・loanCount・locked の6項目だけ（パスワードのハッシュ・失敗の回数・version などは返さない）" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.009"/>
+  <testcase name="locked=true：ロック中（locked_at が空でない）のユーザだけ。locked=false・指定なしは、ロックの状態で絞らない" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.012"/>
+  <testcase name="借りている備品の数：返却日が空で取り消されていない貸出だけ数える。返却済み・取り消し・ほかの人の貸出は数えない。借りていなければ 0" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.014"/>
+  <testcase name="借りている備品の数は、ページに出る人だけでなく、その人の貸出を数える（ほかのページの人の貸出が混ざらない）" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.031"/>
+  <testcase name="[1] query = &quot;roleId=abc&quot;" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.009"/>
+  <testcase name="[2] query = &quot;roleId=1.5&quot;" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.007"/>
+  <testcase name="[3] query = &quot;roleId=99999999999999999999&quot;" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.007"/>
+  <testcase name="[4] query = &quot;locked=abc&quot;" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.007"/>
+  <testcase name="[5] query = &quot;locked=2&quot;" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.008"/>
+  <testcase name="[6] query = &quot;page=abc&quot;" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.007"/>
+  <testcase name="[7] query = &quot;page=1.5&quot;" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.008"/>
+  <testcase name="[8] query = &quot;page=2147483648&quot;" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.01"/>
+  <testcase name="[9] query = &quot;page=0&quot;" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.007"/>
+  <testcase name="[10] query = &quot;page=-1&quot;" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest" time="0.008"/>
+  <system-out><![CDATA[2026-12-13T04:07:01.778+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest]: UserSearchItemApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:07:01.872+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest
+2026-12-13T04:07:01.872+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest]: UserSearchItemApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:07:01.873+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest
+2026-12-13T04:07:02.300+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest$Keyword]: Keyword does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:07:02.301+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest$Keyword
+2026-12-13T04:07:02.301+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest$Keyword]: Keyword does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:07:02.301+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest]: UserSearchItemApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:07:02.302+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest$Keyword
+2026-12-13T04:07:02.378+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest$SpecialCharacters]: SpecialCharacters does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:07:02.381+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest$SpecialCharacters
+2026-12-13T04:07:02.381+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest$SpecialCharacters]: SpecialCharacters does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:07:02.381+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest]: UserSearchItemApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:07:02.381+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest$SpecialCharacters
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

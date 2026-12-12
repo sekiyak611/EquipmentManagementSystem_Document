@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="keyword" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-12T19:07:02.298Z" hostname="DESKTOP-32H5PQ0" time="0.079">
+  <properties/>
+  <testcase name="100文字ちょうどは 200、前後の空白を取り除いた後が100文字でも 200、101文字は 400" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest$Keyword" time="0.012"/>
+  <testcase name="氏名に含まれていれば出る（部分一致）。メールアドレスに含まれていても出る（どちらか）" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest$Keyword" time="0.015"/>
+  <testcase name="前後の空白（全角も）を取り除いて探す。空白だけ・空は、条件にしない（誤りにしない）" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest$Keyword" time="0.016"/>
+  <testcase name="大文字・小文字を区別しない（氏名もメールアドレスも）" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest$Keyword" time="0.014"/>
+  <testcase name="合う人がいなければ 200 で 0件" classname="jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest$Keyword" time="0.009"/>
+  <system-out><![CDATA[2026-12-13T04:07:02.300+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest$Keyword]: Keyword does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:07:02.301+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest$Keyword
+2026-12-13T04:07:02.301+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest$Keyword]: Keyword does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:07:02.301+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest]: UserSearchItemApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:07:02.302+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.user.search.item.UserSearchItemApiTest$Keyword
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

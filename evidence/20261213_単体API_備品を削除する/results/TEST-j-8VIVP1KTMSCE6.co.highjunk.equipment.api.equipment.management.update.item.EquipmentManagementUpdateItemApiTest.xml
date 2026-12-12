@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="C-04 備品を変える" tests="46" skipped="0" failures="0" errors="0" timestamp="2026-12-12T19:06:43.078Z" hostname="DESKTOP-32H5PQ0" time="0.685">
+  <properties/>
+  <testcase name="ログインしていない：401" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.008"/>
+  <testcase name="廃棄日：購入日と同じ日は保存でき、前の日は「廃棄日は購入日以降の日付を入力してください」。購入日がなければ確かめない" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.029"/>
+  <testcase name="廃棄日：今日は保存でき、明日は「廃棄日は今日以前の日付を入力してください」" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.015"/>
+  <testcase name="保存のたびに version を1増やす。同じ version でもう一度送ると 409、新しい version なら保存できる" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.019"/>
+  <testcase name="version が今と違う（先に保存されていた）：409 の文。変えない。今より大きい version も 409" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.013"/>
+  <testcase name="形式の誤り（400）は、権限の確かめより先に返る：権限がない人が上限を超えて送っても 400" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.008"/>
+  <testcase name="パスの ID が数でない：400、errors は null" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.009"/>
+  <testcase name="CSRF の合言葉がない：403。変えない" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.007"/>
+  <testcase name="廃棄にするとき、廃棄日がなければ「廃棄日を入力してください」" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.009"/>
+  <testcase name="管理番号・最終確認日・作った日時・作った人は変えない。送られた managementNo・lastConfirmedOn・知らない項目は使わない" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.012"/>
+  <testcase name="すべての項目：200。data は C-01 の1件と同じ10項目。種別・項目が変わり、version が1増え、更新者・更新日時が入る" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.011"/>
+  <testcase name="今の種別が削除されていても、有効な種別に変えれば保存できる。種別を変えないで、削除された種別のままなら 400" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.012"/>
+  <testcase name="送られなかった任意の項目は空（null）に変わる（PUT は、変えられる項目をすべて送り直す形）" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.015"/>
+  <testcase name="廃棄以外の管理状態では、送られた廃棄日を使わず、空にして保存する（廃棄日の誤りも確かめない）。廃棄から戻すと廃棄日が空になる" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.022"/>
+  <testcase name="DB との整合性の誤り（種別）が先。それが直ってから日付の誤り（購入日・保証期日・廃棄日の順にまとめて）を返す" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.014"/>
+  <testcase name="version 違い（409）は、種別・貸出中の廃棄の誤り（400）より先に返す" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.013"/>
+  <testcase name="ない種別・削除された種別：400、categoryId の欄に「種別を選んでください」。変えない" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.015"/>
+  <testcase name="文字の項目は前後の空白（全角も）を取り除き、空・空白だけなら null にする" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.011"/>
+  <testcase name="貸出中の備品を保存すると、data は貸出中（LENT）と借用者の氏名。貸出履歴は変えない" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.014"/>
+  <testcase name="入力欄の誤り（形式）があれば、DB のチェックはしない：備品がなくても、version が違っても、400 で形式の誤りだけを返す" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.01"/>
+  <testcase name="購入日：今日は保存でき、明日は「購入日は今日以前の日付を入力してください」" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.015"/>
+  <testcase name="不明（MISSING）から管理中に戻しても、最終確認日はそのまま（確認したことにはならない）。廃棄日は空のまま" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.012"/>
+  <testcase name="備品がない（404）は、version 違いや種別の誤りより先に返す" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.01"/>
+  <testcase name="文字数の上限ちょうどは保存できる" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.013"/>
+  <testcase name="EQUIPMENT_UPDATE がない（一般社員）：403。変えない" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.014"/>
+  <testcase name="備品がない・削除済み：404「対象が見つかりません。」" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.013"/>
+  <testcase name="&quot;status がない&quot;" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.009"/>
+  <testcase name="&quot;status が null&quot;" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.01"/>
+  <testcase name="&quot;status が3つ以外&quot;" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.008"/>
+  <testcase name="&quot;version がない&quot;" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.009"/>
+  <testcase name="&quot;version が null&quot;" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.007"/>
+  <testcase name="&quot;日付の形でない&quot;" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.008"/>
+  <testcase name="&quot;真偽でない&quot;" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.009"/>
+  <testcase name="&quot;JSON が壊れている&quot;" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.007"/>
+  <testcase name="貸出中の備品を廃棄にする：400、status の欄に「貸出中の備品は廃棄にできません。先に返却を登録してください」。変えない" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.012"/>
+  <testcase name="貸出中でも、不明（MISSING）にはできる。返却済み・取り消された貸出履歴だけなら、廃棄にできる" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.022"/>
+  <testcase name="&quot;種別がない&quot;" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.008"/>
+  <testcase name="&quot;メーカーが51文字&quot;" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.01"/>
+  <testcase name="&quot;モデルが101文字&quot;" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.009"/>
+  <testcase name="&quot;シリアルNoが101文字&quot;" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.009"/>
+  <testcase name="&quot;サイズが21文字&quot;" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.009"/>
+  <testcase name="&quot;解像度が21文字&quot;" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.009"/>
+  <testcase name="&quot;備考が501文字&quot;" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.01"/>
+  <testcase name="廃棄日の誤りは1つだけ返す：購入日が今日より先で、廃棄日がそれより前の今日より先でも、廃棄日の誤りは「今日以前」の1つだけ（購入日以降の文は出ない）" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.01"/>
+  <testcase name="種別と貸出中の廃棄の誤りが重なると、まとめて返す（categoryId、status の順）" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.012"/>
+  <testcase name="保証期日：購入日と同じ日は保存でき、前の日は「保証期日は購入日以降の日付を入力してください」。購入日がなければ確かめない" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest" time="0.018"/>
+  <system-out><![CDATA[2026-12-13T04:06:43.079+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest]: EquipmentManagementUpdateItemApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:06:43.192+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest
+2026-12-13T04:06:43.192+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest]: EquipmentManagementUpdateItemApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:06:43.192+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.testsupport.EquipmentCategoryApiTestBase]: EquipmentCategoryApiTestBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:06:43.194+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemApiTest
+2026-12-13T04:06:43.219+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=238, managementNo=E001, status=DISPOSED）
+2026-12-13T04:06:43.226+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=238, managementNo=E001, status=DISPOSED）
+2026-12-13T04:06:43.239+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=239, managementNo=E001, status=DISPOSED）
+2026-12-13T04:06:43.254+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=240, managementNo=E001, status=MANAGED）
+2026-12-13T04:06:43.262+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=240, managementNo=E001, status=MANAGED）
+2026-12-13T04:06:43.319+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=246, managementNo=E001, status=MANAGED）
+2026-12-13T04:06:43.331+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=247, managementNo=E001, status=MANAGED）
+2026-12-13T04:06:43.344+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=248, managementNo=E001, status=MANAGED）
+2026-12-13T04:06:43.356+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=249, managementNo=E001, status=MANAGED）
+2026-12-13T04:06:43.372+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=250, managementNo=E001, status=MANAGED）
+2026-12-13T04:06:43.377+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=250, managementNo=E001, status=DISPOSED）
+2026-12-13T04:06:43.382+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=250, managementNo=E001, status=MISSING）
+2026-12-13T04:06:43.434+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=254, managementNo=E001, status=MANAGED）
+2026-12-13T04:06:43.448+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=255, managementNo=E001, status=MANAGED）
+2026-12-13T04:06:43.471+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=257, managementNo=E001, status=MANAGED）
+2026-12-13T04:06:43.486+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=258, managementNo=E001, status=MANAGED）
+2026-12-13T04:06:43.509+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=260, managementNo=E001, status=MANAGED）
+2026-12-13T04:06:43.636+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=272, managementNo=E001, status=MISSING）
+2026-12-13T04:06:43.642+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=272, managementNo=E001, status=DISPOSED）
+2026-12-13T04:06:43.647+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=272, managementNo=E001, status=DISPOSED）
+2026-12-13T04:06:43.752+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=282, managementNo=E001, status=MANAGED）
+2026-12-13T04:06:43.758+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.u.i.s.EquipmentManagementUpdateItemServiceImpl - 備品を変えました（id=282, managementNo=E001, status=MANAGED）
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

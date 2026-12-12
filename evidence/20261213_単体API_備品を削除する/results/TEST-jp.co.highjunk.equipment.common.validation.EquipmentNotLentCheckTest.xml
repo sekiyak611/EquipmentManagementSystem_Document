@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="EquipmentNotLentCheck（備品が貸出中でないか）" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-12T19:07:09.571Z" hostname="DESKTOP-32H5PQ0" time="0.125">
+  <properties/>
+  <testcase name="アノテーションの message の最初の値は E00022（貸出中の備品は削除できません。のコード）" classname="jp.co.highjunk.equipment.common.validation.EquipmentNotLentCheckTest" time="0.0"/>
+  <testcase name="ID が null：数えずに、守れている扱い（対象があるかは別のチェックが見る）" classname="jp.co.highjunk.equipment.common.validation.EquipmentNotLentCheckTest" time="0.0"/>
+  <testcase name="貸出中の履歴が 1 件" classname="jp.co.highjunk.equipment.common.validation.EquipmentNotLentCheckTest" time="0.001"/>
+  <testcase name="貸出中の履歴が 2 件" classname="jp.co.highjunk.equipment.common.validation.EquipmentNotLentCheckTest" time="0.0"/>
+  <testcase name="貸出中の履歴が 100 件" classname="jp.co.highjunk.equipment.common.validation.EquipmentNotLentCheckTest" time="0.0"/>
+  <testcase name="貸出中の履歴が0件：守れている（その備品の ID で数える）" classname="jp.co.highjunk.equipment.common.validation.EquipmentNotLentCheckTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

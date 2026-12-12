@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="C-02 備品1件と貸出履歴（最新5件）を返す" tests="34" skipped="0" failures="0" errors="0" timestamp="2026-12-12T19:06:42.359Z" hostname="DESKTOP-32H5PQ0" time="0.496">
+  <properties/>
+  <testcase name="削除された備品（deleted_at に値がある）：404「対象が見つかりません。」。貸出履歴が残っていても返さない" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.012"/>
+  <testcase name="ログインしていない：401「ログインしてください。」。data・errors は null（9章 No.2）" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.005"/>
+  <testcase name="返却予定日・メモのない履歴：dueOn・memo が null で返る（貸出中のとき returnedOn も null）" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.012"/>
+  <testcase name="総務と一般社員で、同じ備品なら、まったく同じ内容が返る（権限で、見える項目・履歴が変わらない）" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.013"/>
+  <testcase name="成功：200「処理が正常に完了しました。」。備品のすべての項目（機能一覧 13章）と、C-01 の10項目・categoryId・version が、そのまま返る" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.01"/>
+  <testcase name="id が &quot;0&quot; のとき 404" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.005"/>
+  <testcase name="id が &quot;-1&quot; のとき 404" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.005"/>
+  <testcase name="id が &quot;-9223372036854775808&quot; のとき 404" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.005"/>
+  <testcase name="ログインしていない人が、数でない id で呼んでも、401（ログインの確認が先。4章の1）" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.002"/>
+  <testcase name="借用者が削除済みのユーザでも、今の借用者・履歴の氏名を返す" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.015"/>
+  <testcase name="読むだけ：呼んでも、備品・貸出履歴の行も、version も変わらない" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.014"/>
+  <testcase name="権限項目が1つもない権限の人でも、ログインしていれば 200（403 にならない）" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.01"/>
+  <testcase name="取り消された貸出履歴（deleted_at に値がある）は、履歴にも、今の貸出にも出ない。取り消しを除いてから5件にする（取り消し分が枠を取らない）" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.014"/>
+  <testcase name="値のない項目は null（昇降・ピボットは、あり＝true・なし＝false・未記入＝null）。履歴は空の配列。保証切れは false" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.009"/>
+  <testcase name="ちょうど5件なら5件、4件なら4件。履歴がなければ空の配列" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.019"/>
+  <testcase name="貸出中：loanStatus が LENT で、borrowerName に借用者の氏名。履歴の先頭は、返却日が空の今の貸出（貸出日・返却予定日つき）" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.011"/>
+  <testcase name="今の貸出が、最新5件に入らない並びのデータでも、貸出状態は貸出中で、借用者の氏名が返る（今の貸出は、履歴とは別に読む。12章 No.9）" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.013"/>
+  <testcase name="存在しない id：404「対象が見つかりません。」。data・errors は null（9章 No.4）" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.005"/>
+  <testcase name="id が &quot;abc&quot; のとき 400" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.004"/>
+  <testcase name="id が &quot;1.5&quot; のとき 400" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.003"/>
+  <testcase name="id が &quot;99999999999999999999&quot; のとき 400" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.003"/>
+  <testcase name="id が &quot;9223372036854775808&quot; のとき 400" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.004"/>
+  <testcase name="昇降・ピボットの、なし（false）と あり（true）が、そのまま返る" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.008"/>
+  <testcase name="権限項目がない一般社員でも、ログインしていれば 200（403 にならない。借用者の氏名と履歴のメモも返す。10章）" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.012"/>
+  <testcase name="貸出履歴は、貸出日の新しい順に、最新5件まで。6件以上あっても、いちばん古い分は返らない" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.013"/>
+  <testcase name="返却済みだけの備品：loanStatus が IN_STOCK で、borrowerName は null。履歴には、返却日とメモが入って返る" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.01"/>
+  <testcase name="管理状態が不明で、貸出の記録が残っている備品：API は貸出の事実どおり LENT と借用者を返す（「―」にするかは画面が決める。C-01 と同じ）" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.011"/>
+  <testcase name="今月確認済みか：最終確認日が今月なら true、先月なら false、未記入なら false" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.017"/>
+  <testcase name="種別の名前が返る。種別が削除済みでも、備品が指していれば名前を返す" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.013"/>
+  <testcase name="ほかの備品の貸出履歴は混ざらない" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.013"/>
+  <testcase name="返す値に、パスワードのハッシュなど、返してはいけない項目が入らない（ユーザの氏名だけ）" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.013"/>
+  <testcase name="同じ日の貸出（貸出・返却・再貸出）は、貸出履歴の id の大きい順（新しいものが先）" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.012"/>
+  <testcase name="管理状態が廃棄の備品：status と廃棄日が返る。不明の備品：status が MISSING。どちらも 200" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.014"/>
+  <testcase name="保証切れ：保証期日が昨日なら true。当日・明日・期日なしは false（当日は、まだ保証内）" classname="jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest" time="0.02"/>
+  <system-out><![CDATA[2026-12-13T04:06:42.361+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest]: EquipmentManagementSearchItemDetailsApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:06:42.492+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest
+2026-12-13T04:06:42.493+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest]: EquipmentManagementSearchItemDetailsApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T04:06:42.493+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.management.search.itemdetails.EquipmentManagementSearchItemDetailsApiTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
