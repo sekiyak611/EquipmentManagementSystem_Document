@@ -1,10 +1,9 @@
 # 決まりのファイルの変更には、リーダーの承認が要る（CLAUDE.md 12.3・12.5）。
 # GitHub のブランチ保護（release/main）で「コードオーナーのレビューを必須にする」を、リーダーが設定する。
-# ★ @LEADER_GITHUB_ID を、リーダーの GitHub のユーザー名に直す（このままでは、承認の人が決まらない）。
-/internaldesign/CLAUDE.md @LEADER_GITHUB_ID
-/internaldesign/決まり/ @LEADER_GITHUB_ID
-/internaldesign/settings.json @LEADER_GITHUB_ID
-/internaldesign/詳細設計/common.md @LEADER_GITHUB_ID
-/.claude/ @LEADER_GITHUB_ID
-/tools/ @LEADER_GITHUB_ID
-/.github/ @LEADER_GITHUB_ID
+/internaldesign/CLAUDE.md @sekiyak611
+/internaldesign/決まり/ @sekiyak611
+/internaldesign/settings.json @sekiyak611
+/internaldesign/詳細設計/common.md @sekiyak611
+/.claude/ @sekiyak611
+/tools/ @sekiyak611
+/.github/ @sekiyak611
