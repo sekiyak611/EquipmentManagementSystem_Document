@@ -131,7 +131,7 @@ C-05 で作成済みの4つ（`findById`・`findByIdForUpdate`・`existsById`・
 | `insert(Equipment row)` | EquipmentMapper#insertSelective（version は入れず初期値 0）。DuplicateKeyException はそのまま通す | 件数（`row` に id が入る） | C-03 ServiceImpl |
 | `updateByIdAndVersion(long id, int version, Equipment row)` | EquipmentMapper#updateByExample（生成列 management_no_active 以外の全部の列。`row` は、読んだ行の、変える列だけを書き換えたもの）。条件 `andIdEqualTo(id).andVersionEqualTo(version).andDeletedAtIsNull()`（楽観ロック）。DuplicateKeyException はそのまま通す。version は、呼ぶ側が足した新しい値を `row` に入れる（2章 No.5）。**C-04 の実装 MR で足す**（まだコードにない。CategoryCriteria#updateByIdAndVersion と同じ作り。`row` には id も入れておく（生成された SQL が `id = #{row.id}` を SET に含むため。読んだ行を使えば入っている）。C-04 は管理番号を変えない（同じ値を書くだけ）ので、DuplicateKeyException は起きない） | 件数（0 なら、呼ぶ側が 409） | C-04 ServiceImpl |
 | `countByCategoryId(long categoryId)` | EquipmentMapper#countByExample：`andCategoryIdEqualTo(categoryId).andDeletedAtIsNull()`（押さえない普通の読み方） | long | K-03 ServiceImpl、CategoryNotInUseCheck（K-04 v2.3 で、`countByCategoryIdForShare` から直す） |
-| `countByCategoryIdForShare(long categoryId)` | EquipmentCustomMapper#countByCategoryIdForShare（`deleted_at IS NULL`、FOR SHARE） | long | CategoryNotInUseCheck（K-04）。**K-04 を普通の読み方に直すとき（K-04 v2.3。common.md 3.23 の4）、使わなくなる**。直しは別の作業（K-04 は `countByCategoryId` を使い、このメソッドと `EquipmentCustomMapper#countByCategoryIdForShare` を消す） |
+| `countByCategoryIdForShare(long categoryId)` | EquipmentCustomMapper#countByCategoryIdForShare（`deleted_at IS NULL`、FOR SHARE） | long | CategoryNotInUseCheck（K-04）。**K-04 を普通の読み方に直すとき（K-04 v2.3。common.md 3.23 の4）、使わなくなる**。直しはServer の MR #63（Draft）（K-04 は `countByCategoryId` を使い、このメソッドと `EquipmentCustomMapper#countByCategoryIdForShare` を消す） |
 | `countGroupByCategoryId()` | EquipmentCustomMapper#countGroupByCategoryId | List&lt;CategoryEquipmentCount&gt; | K-01 ServiceImpl |
 | `listManagedByIds(Collection<Long> ids)` | EquipmentMapper#selectByExample：`andIdIn(ids).andStatusEqualTo("MANAGED").andDeletedAtIsNull()`（管理中の備品だけ） | List&lt;Equipment&gt;。空なら SQL を出さず空 | MyLoanListAssembler |
 | `listByIdsForUpdate(List<Long> ids)` | EquipmentCustomMapper#selectByIdsForUpdate（主キーの順に、まとめて FOR UPDATE。B-04 の8章。**このまとまりの最初の読みにする**） | List&lt;Equipment&gt; | B-04 ServiceImpl |
@@ -193,7 +193,7 @@ C-05 で作成済みの1つ（`countLentByEquipmentId`）は、そのまま。�
 | AuthMeServiceImpl | UserCriteria#findById（null なら 401。今の「いなければ 401」と同じ） | A-03 |
 | AuthPasswordResetRequestsServiceImpl | UserCriteria#findByEmail | A-04 |
 | AuthPasswordResetRequestsLinkIssuer | UserCriteria#findIdByIdForUpdateIncludingDeleted（先に行を押さえる）→ PasswordTokenCriteria#existsCreatedAfter | A-04 |
-| AuthPasswordTokensUsePasswordSetter | UserCriteria#findIdByIdForUpdateIncludingDeleted（先に行を押さえる。A-06 v1.2 で足す。直しは別の作業）→ PasswordTokenCriteria#markUsed → UserCriteria#updatePassword | A-06 |
+| AuthPasswordTokensUsePasswordSetter | UserCriteria#findIdByIdForUpdateIncludingDeleted（先に行を押さえる。A-06 v1.2 で足す。直しはServer の MR #63（Draft））→ PasswordTokenCriteria#markUsed → UserCriteria#updatePassword | A-06 |
 | AuthUpdatePasswordServiceImpl | UserCriteria#findById（null なら 401。今の「null または削除済みなら 401」と同じ）、UserCriteria#changePassword | A-07 |
 | EquipmentCategorySearchItemServiceImpl | CategoryCriteria#listAllOrdered、EquipmentCriteria#countGroupByCategoryId | K-01 |
 | EquipmentCategoryEntryItemServiceImpl | CategoryCriteria#insert（DuplicateKeyException は今のとおり受ける） | K-02 |
@@ -217,7 +217,7 @@ C-05 で作成済みの1つ（`countLentByEquipmentId`）は、そのまま。�
 | CategoryExistsCheck | CategoryCriteria#findByIdForUpdate・findByIdForShare・existsById（今の3つの読み方を、そのまま） |
 | CategoryInitialNotDuplicatedCheck | CategoryCriteria#existsByInitial（`target.getId()` を `excludeId` に渡す） |
 | CategoryNameNotDuplicatedCheck | CategoryCriteria#existsByName |
-| CategoryNotInUseCheck | EquipmentCriteria#countByCategoryIdForShare（K-04 v2.3 で、`EquipmentCriteria#countByCategoryId` に直す。直しは別の作業） |
+| CategoryNotInUseCheck | EquipmentCriteria#countByCategoryIdForShare（K-04 v2.3 で、`EquipmentCriteria#countByCategoryId` に直す。直しはServer の MR #63（Draft）） |
 | CategoryVersionMatchesCheck | CategoryCriteria#findById（null なら、今のとおり「守れている」＝true） |
 | EquipmentManagedCheck | EquipmentCriteria#findById（null なら true） |
 | EquipmentManagementNoNotDuplicatedCheck | EquipmentCriteria#existsByManagementNo |
@@ -260,7 +260,7 @@ C-05 で直した EquipmentExistsCheck・EquipmentNotLentCheck は、対象外�
 | 場所 | 決まり |
 |---|---|
 | B-04（EquipmentMineUpdateItemServiceImpl） | 備品を `listByIdsForUpdate` で押さえるのが、このまとまりの最初の読み。普通の SELECT を前に挟まない（障害 ZPOP-434。B-04 の8章） |
-| K-04 | 種別を `findByIdForUpdate` で押さえてから、備品の数を普通の読み方（`countByCategoryId`。K-04 v2.3 で直す。今のコードは `countByCategoryIdForShare` で、直しは別の作業）で数える（K-04 の8章。common.md 3.23 の4） |
+| K-04 | 種別を `findByIdForUpdate` で押さえてから、備品の数を普通の読み方（`countByCategoryId`。K-04 v2.3 で直す。今のコードは `countByCategoryIdForShare` で、直しはServer の MR #63（Draft））で数える（K-04 の8章。common.md 3.23 の4） |
 | C-03 | 種別を `findByIdForShare` で押さえてから、備品を `insert` する（C-03 の8章。数えない） |
 | C-04 | 種別（送られた categoryId。同じでも）を `findByIdForShare` で押さえる（この transaction の最初の読み）→ 備品を `findByIdForUpdate` → 備品を `updateByIdAndVersion`（C-04 の8章。common.md 3.23） |
 | C-05・A-04・A-07・LoginFailureRecorder・PasswordLinkIssuer | 今の呼ぶ順番のまま（5章の矢印）。ユーザの行 → パスワード設定用のリンクの行の順（common.md 3.23 の1） |
@@ -329,4 +329,4 @@ C-05 で直した EquipmentExistsCheck・EquipmentNotLentCheck は、対象外�
 | v1.0 | 2026-12-07 | 初版（ZPOP-452）。Criteria クラス11個とメソッドの一覧、直す44クラスの対応表を書いた。独立レビュー（design-review）の指摘を直した：削除済みの扱いの例外の表（3章）、version と空のリストの例外（2章）、2人で相談が必要な変更（8章）、ZPOP-454 の観点（6章）、判断 No.3・7〜10 |
 | v1.1 | 2026-12-07 | 人の確認が済んだものを「済」にした：判断 No.1（7章を書き直さず criteria.md を正本にする）、No.9（deleteAll を縛らない）、No.10（common・dao.criteria・api をまとめて変える）、No.8（3.22 にない動詞の名前）、No.2（HealthCriteria を作る）。No.3〜7 は、まだ（MR の「とくに確認してほしい点」に書く） |
 | v1.2 | 2026-12-07 | 人の確認が済んだものを「済」にした：判断 No.3・4（`findById` は削除済みを「ない」として扱う。`LoginRememberMe`・`LoginFailureRecorder` もそのまま）、No.5（新しいテストは実装の MR に入れず、単体テストで書く。ZPOP-454 で65件を書いた）、No.6（空のリストの確認が、呼ぶ側と二重でも残してよい）、No.7（`lockAccount`・`resetFailedLoginCount` に `IncludingDeleted` を付けない）。この資料の判断 No.1〜10 は、これで全部「済」（common.md 10章 No.30・31 の人の確認は、別） |
-| v1.3 | 2026-12-12 | C-04（ZPOP-71。ZPOP-193）で、EquipmentCriteria に updateByIdAndVersion を足した（4.4）。A-06 の順番（ユーザの行を先に）・K-04 の備品を数える読み（普通の読み方）を、デッドロックを許さない決まり（common.md 3.23）に合わせて直した（5章・6章。コードの直しは別の作業）。ほかは変えていない |
+| v1.3 | 2026-12-12 | C-04（ZPOP-71。ZPOP-193）で、EquipmentCriteria に updateByIdAndVersion を足した（4.4）。A-06 の順番（ユーザの行を先に）・K-04 の備品を数える読み（普通の読み方）を、デッドロックを許さない決まり（common.md 3.23）に合わせて直した（5章・6章。コードの直しはServer の MR #63（Draft））。ほかは変えていない |
