@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="LoginRememberMe#remember" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-12T12:03:24.237Z" hostname="DESKTOP-32H5PQ0" time="0.018">
+  <properties/>
+  <testcase name="削除されていないユーザなら、クッキーを渡し、persistent_logins に1行作る" classname="jp.co.highjunk.equipment.common.security.LoginRememberMeTest" time="0.007"/>
+  <testcase name="ないユーザIDなら、何もしない" classname="jp.co.highjunk.equipment.common.security.LoginRememberMeTest" time="0.002"/>
+  <testcase name="削除済みのユーザなら、何もしない（クッキーを渡さず、persistent_logins に行を作らない）" classname="jp.co.highjunk.equipment.common.security.LoginRememberMeTest" time="0.005"/>
+  <system-out><![CDATA[2026-12-12T21:03:24.239+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.common.security.LoginRememberMeTest]: LoginRememberMeTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T21:03:24.240+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.common.security.LoginRememberMeTest
+2026-12-12T21:03:24.240+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.common.security.LoginRememberMeTest]: LoginRememberMeTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T21:03:24.240+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.testsupport.CriteriaTestBase]: CriteriaTestBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T21:03:24.240+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.common.security.LoginRememberMeTest
+2026-12-12T21:03:24.244+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=8）
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="LoanCriteria" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-12T12:03:29.241Z" hostname="DESKTOP-32H5PQ0" time="0.075">
+  <properties/>
+  <testcase name="listLentByUserId・listLentByUserIds：その人の貸出中だけ。返却済み・取り消し済みは出ない。空なら空" classname="jp.co.highjunk.equipment.dao.criteria.LoanCriteriaTest" time="0.011"/>
+  <testcase name="listLentByEquipmentIds：送った備品の貸出中だけ。返却済み・取り消し済みは出ない。空なら SQL を出さず空（criteria.md 6章 No.3）" classname="jp.co.highjunk.equipment.dao.criteria.LoanCriteriaTest" time="0.009"/>
+  <testcase name="findById・findByIdForUpdate・existsById：取り消されていない貸出履歴だけを見つける。取り消し済み・ないIDは null・false" classname="jp.co.highjunk.equipment.dao.criteria.LoanCriteriaTest" time="0.008"/>
+  <testcase name="listLatestByEquipmentId：貸出日の新しい順（同じなら ID の新しい順）に、limit 件まで。取り消し済みは出ない" classname="jp.co.highjunk.equipment.dao.criteria.LoanCriteriaTest" time="0.008"/>
+  <testcase name="listLent：貸出中の全部。返却済み・取り消し済みは出ない" classname="jp.co.highjunk.equipment.dao.criteria.LoanCriteriaTest" time="0.008"/>
+  <testcase name="countLentByEquipmentId・listLentByEquipmentId：貸出中だけ。返却済み・取り消し済みは数えず、出さない" classname="jp.co.highjunk.equipment.dao.criteria.LoanCriteriaTest" time="0.008"/>
+  <testcase name="markReturned：メモを渡すと書き換える。返すと、その備品の貸出中が 0 件になり、また借りられる" classname="jp.co.highjunk.equipment.dao.criteria.LoanCriteriaTest" time="0.009"/>
+  <testcase name="markReturned：返却日・メモ・version・更新者を書き換えて 1 を返す。memo が null ならメモは変えない。取り消し済み・ないIDは 0" classname="jp.co.highjunk.equipment.dao.criteria.LoanCriteriaTest" time="0.01"/>
+  <system-out><![CDATA[2026-12-12T21:03:29.240+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.dao.criteria.LoanCriteriaTest]: LoanCriteriaTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T21:03:29.242+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.dao.criteria.LoanCriteriaTest
+2026-12-12T21:03:29.242+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.dao.criteria.LoanCriteriaTest]: LoanCriteriaTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T21:03:29.242+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.testsupport.CriteriaTestBase]: CriteriaTestBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T21:03:29.242+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.dao.criteria.LoanCriteriaTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

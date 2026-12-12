@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta http-equiv="x-ua-compatible" content="IE=edge"/>
+<title>Test results - jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest</title>
+<link href="../css/base-style.css" rel="stylesheet" type="text/css"/>
+<link href="../css/style.css" rel="stylesheet" type="text/css"/>
+<script src="../js/report.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="content">
+<div class="breadcrumbs">
+<a class="breadcrumb" href="../index.html">all</a> &gt; 
+<span class="breadcrumb">jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest</span>
+</div>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="successGroup" href="#">Gradle Test Run :test</a>
+</li>
+</ul>
+<div class="tab">
+<h2>Gradle Test Run :test</h2>
+<h1>C-04 備品を変える：同時に操作されたとき</h1>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="" href="#">summary</a>
+</li>
+<li>
+<a class="" href="#">standard output</a>
+</li>
+</ul>
+<div class="tab">
+<h2>summary</h2>
+<div>
+<div class="summary">
+<table>
+<tr>
+<td>
+<div class="summaryGroup">
+<table>
+<tr>
+<td>
+<div class="infoBox">
+<div class="counter">8</div>
+<p>tests</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>failures</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>skipped</p>
+</div>
+</td>
+<td>
+<div class="infoBox duration">
+<div class="counter">10.317s</div>
+<p>duration</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</td>
+<td>
+<div class="infoBox success successRate">
+<div class="percent">100%</div>
+<p>successful</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<table class="test-results sortable">
+<thead>
+<tr>
+<th>Child</th>
+<th>Name</th>
+<th data-sort-default="desc">Tests</th>
+<th data-sort-default="desc">Failures</th>
+<th data-sort-default="desc">Skipped</th>
+<th data-sort-default="desc">Duration</th>
+<th>Success rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="success">
+<a href="categoryDeleteWaitsForUpdate().html">C-04 が種別を押さえている間、K-04 は待たされ、C-04 が確定したあとで備品を数えて 400（消さない）。待ち合ってデッドロックにならない</a>
+</td>
+<td class="path">categoryDeleteWaitsForUpdate()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="1054">1.054s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">貸出を足す側が備品の行を押さえている間、廃棄にする C-04 は待たされ、貸出が確定したのを見て 400（status 欄。貸出中の備品は廃棄にできません）。備品は変えない</td>
+<td class="path">disposeWaitsForLoanInsert()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="1048">1.048s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="loanInsertWaitsForDispose().html">廃棄にする C-04 が備品の行を押さえている間、貸出を足す側は待たされ、C-04 が確定したあとで進む（備品は廃棄になる）</a>
+</td>
+<td class="path">loanInsertWaitsForDispose()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="1043">1.043s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="mineConfirmWaitsForUpdate().html">C-04 が備品の行を押さえている間、備品を押さえる別の操作（B-04 確認した）は待たされ、C-04 が不明にしたあとは 400（管理中でない備品）</a>
+</td>
+<td class="path">mineConfirmWaitsForUpdate()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="1057">1.057s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="noDeadlockWhenRacingWithCategoryDelete().html">K-04（種別を消す）と C-04（その種別に変える）を同時に何度も動かしても、デッドロックにならない。結果は「C-04 が先」か「K-04 が先」のどちらかだけ</a>
+</td>
+<td class="path">noDeadlockWhenRacingWithCategoryDelete()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="789">0.789s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="sameEquipmentTwice().html">同じ備品を2人が同じ version で保存：あとの人は備品の行で待たされ、先の人が確定すると version が増えたのを見て 409。先の人の内容が残る</a>
+</td>
+<td class="path">sameEquipmentTwice()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="1041">1.041s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">種別を消すまとまり（K-04）が種別の行を押さえている間、C-04 は待たされ、消されたのを見て 400（種別を選んでください）。備品は変えない</td>
+<td class="path">updateWaitsForCategoryDelete()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="1042">1.042s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="updateWithSameCategoryAlsoWaits().html">種別を変えなくても（同じ種別を送っても）、C-04 は種別の行を先に押さえるので、種別を消すまとまりが持つ間は待たされる</a>
+</td>
+<td class="path">updateWithSameCategoryAlsoWaits()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="1050">1.050s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="tab">
+<h2>standard output</h2>
+<span class="code">
+<div class="clipboard-copy-btn-container">
+<button class="clipboard-copy-btn" aria-label="Copy to clipboard" data-copy-element-id="root-0-test-stdout-jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest">Copy</button>
+</div>
+<pre id="root-0-test-stdout-jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest">2026-12-12T21:02:21.978+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest]: EquipmentManagementUpdateItemLockTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T21:02:21.980+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest
+2026-12-12T21:02:21.981+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest]: EquipmentManagementUpdateItemLockTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T21:02:21.981+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.management.update.item.EquipmentManagementUpdateItemLockTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-12T21:02:22.018+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.u.i.EquipmentManagementUpdateItemLockTest - Starting EquipmentManagementUpdateItemLockTest using Java 21.0.1 with PID 28532 (started by kaito in F:\development\workspace\EquipmentManagementSystem_Server)
+2026-12-12T21:02:22.018+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.u.i.EquipmentManagementUpdateItemLockTest - The following 1 profile is active: &quot;test&quot;
+2026-12-12T21:02:22.518+09:00 INFO  userId=- [Test worker] com.zaxxer.hikari.HikariDataSource - HikariPool-2 - Starting...
+2026-12-12T21:02:22.527+09:00 INFO  userId=- [Test worker] com.zaxxer.hikari.pool.HikariPool - HikariPool-2 - Added connection com.mysql.cj.jdbc.ConnectionImpl@25fa5c0c
+2026-12-12T21:02:22.527+09:00 INFO  userId=- [Test worker] com.zaxxer.hikari.HikariDataSource - HikariPool-2 - Start completed.
+2026-12-12T21:02:22.528+09:00 INFO  userId=- [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:mysql://localhost:3306/equipment_test?connectionTimeZone=%2B09:00&amp;forceConnectionTimeZoneToSession=true&amp;characterEncoding=UTF-8 (MySQL 8.4)
+2026-12-12T21:02:22.542+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully dropped pre-schema database level objects (execution time 00:00.000s)
+2026-12-12T21:02:22.942+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully cleaned schema `equipment_test` (execution time 00:00.399s)
+2026-12-12T21:02:22.945+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully cleaned schema `equipment_test` (execution time 00:00.002s)
+2026-12-12T21:02:22.946+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully dropped post-schema database level objects (execution time 00:00.000s)
+2026-12-12T21:02:22.947+09:00 INFO  userId=- [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:mysql://localhost:3306/equipment_test?connectionTimeZone=%2B09:00&amp;forceConnectionTimeZoneToSession=true&amp;characterEncoding=UTF-8 (MySQL 8.4)
+2026-12-12T21:02:22.960+09:00 INFO  userId=- [Test worker] o.f.c.i.s.JdbcTableSchemaHistory - Schema history table `equipment_test`.`flyway_schema_history` does not exist yet
+2026-12-12T21:02:22.960+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbValidate - Successfully validated 4 migrations (execution time 00:00.004s)
+2026-12-12T21:02:22.964+09:00 INFO  userId=- [Test worker] o.f.c.i.s.JdbcTableSchemaHistory - Creating Schema History table `equipment_test`.`flyway_schema_history` ...
+2026-12-12T21:02:23.028+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Current version of schema `equipment_test`: &lt;&lt; Empty Schema &gt;&gt;
+2026-12-12T21:02:23.034+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` to version &quot;1 - create tables&quot;
+2026-12-12T21:02:23.665+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` to version &quot;2 - insert initial data&quot;
+2026-12-12T21:02:23.689+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` to version &quot;3 - insert holidays&quot;
+2026-12-12T21:02:23.719+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` with repeatable migration &quot;dev users&quot;
+2026-12-12T21:02:23.732+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Successfully applied 4 migrations to schema `equipment_test`, now at version v3 (execution time 00:00.640s)
+2026-12-12T21:02:24.022+09:00 INFO  userId=- [Test worker] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name rememberMeUserDetailsService
+2026-12-12T21:02:24.050+09:00 INFO  userId=- [Test worker] o.s.b.w.a.WelcomePageHandlerMapping - Adding welcome page: class path resource [static/index.html]
+2026-12-12T21:02:24.165+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.u.i.EquipmentManagementUpdateItemLockTest - Started EquipmentManagementUpdateItemLockTest in 2.179 seconds (process running for 12.39)
+</pre>
+</span>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<p>
+<div>
+<label class="hidden" id="label-for-line-wrapping-toggle" for="line-wrapping-toggle">Wrap lines
+<input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
+</label>
+</div>Generated by 
+<a href="https://www.gradle.org">Gradle 9.8.2</a> at 2026/12/12 21:03:31</p>
+</div>
+</div>
+</body>
+</html>

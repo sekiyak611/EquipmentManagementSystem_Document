@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="EquipmentManagementUpdateItemValidator（購入日・保証期日・廃棄日）" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-12T12:02:32.294Z" hostname="DESKTOP-32H5PQ0" time="0.016">
+  <properties/>
+  <testcase name="廃棄日：購入日と同じ日は守れ、購入日の前日は「廃棄日は購入日以降の日付を入力してください」。購入日がなければ確かめない" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.validator.EquipmentManagementUpdateItemValidatorTest" time="0.008"/>
+  <testcase name="購入日が明日で廃棄日が今日：購入日の誤りと、廃棄日「購入日以降」の誤りが、購入日・廃棄日の順に1つずつ" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.validator.EquipmentManagementUpdateItemValidatorTest" time="0.001"/>
+  <testcase name="保証期日は、今日より先でもよい（今日以前の決まりは購入日だけ）" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.validator.EquipmentManagementUpdateItemValidatorTest" time="0.0"/>
+  <testcase name="廃棄日の誤りは1つだけ返す：今日より後で、かつ購入日より前でも、「今日以前」の1つだけ（購入日以降の文は出ない）" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.validator.EquipmentManagementUpdateItemValidatorTest" time="0.001"/>
+  <testcase name="廃棄にするとき、廃棄日が空：「廃棄日を入力してください」" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.validator.EquipmentManagementUpdateItemValidatorTest" time="0.0"/>
+  <testcase name="保証期日：購入日と同じ日と翌日は守れ、購入日の前日は「保証期日は購入日以降の日付を入力してください」。購入日がなければ確かめない" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.validator.EquipmentManagementUpdateItemValidatorTest" time="0.001"/>
+  <testcase name="購入日：今日（ちょうど）と前日は守れ、翌日は「購入日は今日以前の日付を入力してください」" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.validator.EquipmentManagementUpdateItemValidatorTest" time="0.001"/>
+  <testcase name="廃棄以外の管理状態：廃棄日は確かめない（未来でも、購入日より前でも、空でも）" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.validator.EquipmentManagementUpdateItemValidatorTest" time="0.001"/>
+  <testcase name="誤りが重なると、購入日・保証期日・廃棄日の順にまとめて返す" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.validator.EquipmentManagementUpdateItemValidatorTest" time="0.001"/>
+  <testcase name="廃棄日：今日（ちょうど）と前日は守れ、翌日は「廃棄日は今日以前の日付を入力してください」" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.validator.EquipmentManagementUpdateItemValidatorTest" time="0.001"/>
+  <testcase name="日付がすべて空・管理中：何も起きない" classname="jp.co.highjunk.equipment.api.equipment.management.update.item.validator.EquipmentManagementUpdateItemValidatorTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

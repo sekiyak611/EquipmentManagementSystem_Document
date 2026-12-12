@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="A-01 ログイン" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-12T12:02:36.063Z" hostname="DESKTOP-32H5PQ0" time="0.961">
+  <properties/>
+  <testcase name="パスワードがまだない人（最初の総務の担当者）：401。同じ文" classname="jp.co.highjunk.equipment.api.auth.login.AuthLoginApiTest" time="0.092"/>
+  <testcase name="メールアドレスの大文字・小文字は区別しない" classname="jp.co.highjunk.equipment.api.auth.login.AuthLoginApiTest" time="0.078"/>
+  <testcase name="登録のないメールアドレス：401。パスワードが違うときと同じ文" classname="jp.co.highjunk.equipment.api.auth.login.AuthLoginApiTest" time="0.061"/>
+  <testcase name="削除されたユーザ：正しいパスワードでも 401。同じ文" classname="jp.co.highjunk.equipment.api.auth.login.AuthLoginApiTest" time="0.066"/>
+  <testcase name="パスワードが違う：401。ログインできない" classname="jp.co.highjunk.equipment.api.auth.login.AuthLoginApiTest" time="0.071"/>
+  <testcase name="ログインすると、ログイン状態がセッションに入り、セッションの番号が変わり、XSRF-TOKEN が作り直される" classname="jp.co.highjunk.equipment.api.auth.login.AuthLoginApiTest" time="0.073"/>
+  <testcase name="入力の誤り：メールアドレス・パスワードが空なら 400。入力欄ごとに画面設計の文" classname="jp.co.highjunk.equipment.api.auth.login.AuthLoginApiTest" time="0.023"/>
+  <testcase name="一般社員：権限項目は LOAN_SELF・CONFIRM_SELF の順、最初の画面は自分の備品（MY_EQUIPMENT）" classname="jp.co.highjunk.equipment.api.auth.login.AuthLoginApiTest" time="0.066"/>
+  <testcase name="総務：200。data に氏名・権限・18個の権限項目（並び順どおり）、最初の画面は備品一覧（EQUIPMENT_LIST）" classname="jp.co.highjunk.equipment.api.auth.login.AuthLoginApiTest" time="0.066"/>
+  <testcase name="入力の誤り：メールアドレスの形でなければ 400" classname="jp.co.highjunk.equipment.api.auth.login.AuthLoginApiTest" time="0.007"/>
+  <testcase name="ロック中のユーザ：正しいパスワードでも 401。同じ文（画面設計 2.1）" classname="jp.co.highjunk.equipment.api.auth.login.AuthLoginApiTest" time="0.065"/>
+  <testcase name="メールアドレスは254文字まで。254文字は入力の誤りにならず（登録がないので 401）、255文字は 400" classname="jp.co.highjunk.equipment.api.auth.login.AuthLoginApiTest" time="0.062"/>
+  <testcase name="ログインしたままにする（rememberMe）を送っても、今はふつうにログインする（ZPOP-125 で作る）" classname="jp.co.highjunk.equipment.api.auth.login.AuthLoginApiTest" time="0.078"/>
+  <system-out><![CDATA[2026-12-12T21:02:36.066+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.auth.login.AuthLoginApiTest]: AuthLoginApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T21:02:36.203+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.auth.login.AuthLoginApiTest
+2026-12-12T21:02:36.203+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.auth.login.AuthLoginApiTest]: AuthLoginApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T21:02:36.203+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.testsupport.AuthApiTestBase]: AuthApiTestBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T21:02:36.207+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.auth.login.AuthLoginApiTest
+2026-12-12T21:02:36.300+09:00 WARN  userId=- [Test worker] j.c.h.e.a.a.l.v.AuthLoginValidator - ログインできませんでした（パスワードがまだない userId=1）
+2026-12-12T21:02:36.361+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=2）
+2026-12-12T21:02:36.440+09:00 WARN  userId=- [Test worker] j.c.h.e.a.a.l.v.AuthLoginValidator - ログインできませんでした（登録のないメールアドレス）
+2026-12-12T21:02:36.503+09:00 WARN  userId=- [Test worker] j.c.h.e.a.a.l.v.AuthLoginValidator - ログインできませんでした（登録のないメールアドレス）
+2026-12-12T21:02:36.570+09:00 WARN  userId=- [Test worker] j.c.h.e.a.a.l.v.AuthLoginValidator - ログインできませんでした（パスワードの誤り userId=2）
+2026-12-12T21:02:36.642+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=2）
+2026-12-12T21:02:36.736+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=3）
+2026-12-12T21:02:36.801+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=2）
+2026-12-12T21:02:36.879+09:00 WARN  userId=- [Test worker] j.c.h.e.a.a.l.v.AuthLoginValidator - ログインできませんでした（ロック中 userId=3）
+2026-12-12T21:02:36.940+09:00 WARN  userId=- [Test worker] j.c.h.e.a.a.l.v.AuthLoginValidator - ログインできませんでした（登録のないメールアドレス）
+2026-12-12T21:02:37.005+09:00 INFO  userId=- [Test worker] j.c.h.e.a.a.l.s.AuthLoginServiceImpl - ログインしました（userId=2）
+2026-12-12T21:02:37.019+09:00 INFO  userId=- [Test worker] j.c.h.e.c.security.LoginRememberMe - ログインしたままにしました（userId=2）
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
