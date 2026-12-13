@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.39 2026-12-12 |
+| 版 | v1.40 2026-12-13 |
 | Jira | ZPOP-193（3.23）、ZPOP-21（雛形：サーバー）、ZPOP-22（雛形：画面）、ZPOP-122（テーブルと最初のデータ）、ZPOP-55・56・57・103（ログインの最小限）、ZPOP-121（S-19 エラー）、ZPOP-123（Slack送信の部品）、ZPOP-124（アカウントロック。common.passwordlink）、ZPOP-72・ZPOP-197（C-05。警告・親の ServiceInDto・メッセージのコード。3.21）、ZPOP-447・ZPOP-448（ユーザID）、ZPOP-198（Criteria クラス。3.22） |
 | もとにした設計書 | internaldesign/API設計.md v1.1 の2章・6章・7章、externaldesign/基本設計書.md v1.5 の4・5・6・9章、externaldesign/画面設計.md 1章・9章、externaldesign/画面一覧.md 7章、CLAUDE.md 3〜5章 |
 
@@ -686,6 +686,32 @@ common には mapper（データベースを読み書きする部品）はない
 - ユーザID（user_code）は、開発とテストのためだけの値（上の表。2026-12-06 に決めた）。同じメールアドレスの行があれば、パスワードと権限とユーザIDを上書きする（何回当てても同じになる）。
 - 念のための守り：本番では Flyway の置き場所に db/devdata が入らない（DevDataProfileTest で確かめる）。それに加えて、起動の設定（`SPRING_PROFILES_ACTIVE=prod`）を付け忘れたときのために、SQL の中で、データベースの名前が equipment_dev・equipment_test のときだけ入れる。**本番のデータベースには、この2つの名前を使わない**（ZPOP-48 の手順書にも書く）。
 
+**開発用の備品**（R__dev_equipment.sql。開発（dev）だけ。ZPOP-456）
+
+備品を登録する画面がまだなく、借りる画面（S-06）・自分の備品（S-05）・備品の一覧（S-07）などを、本物のサーバーで試せないため、開発用のデータベース（equipment_dev）に、備品の見本を入れる。
+
+| 項目 | 内容 |
+|---|---|
+| 置き場所 | `classpath:db/devdata-equipment`（Server の `src/main/resources/db/devdata-equipment/R__dev_equipment.sql`）。`application-dev.yml` の `spring.flyway.locations` にだけ足す |
+| 入る環境 | 開発（dev）だけ。**テスト（test）には入れない**（API のテストは、備品が空のデータベースから始める前提のため。`application-test.yml`・`application-prod.yml`・`application.yml` は変えない）。念のための守りとして、SQL の中で、データベースの名前が `equipment_dev` のときだけ入れる（`equipment_test` でも入れない） |
+| 入れ方 | 管理番号が同じで削除されていない備品が、まだなければ入れる。あれば、何もしない（**上書きしない**。画面で借りた・直した結果を、起動のたびに消さないため）。何回当てても、足りない行が入るだけ |
+| 備品の数 | 26件：管理中25件、廃棄1件。種別は、最初のデータの6種類（種別のIDは、最初のデータのとおり） |
+| 貸出 | 入れない（貸出は、画面で借りて試す） |
+
+| 管理番号 | 種別 | 数 | 試すこと |
+|---|---|---|---|
+| PC-001〜PC-008 | PC | 8 | 一覧が20件を超える（S-06 の「さらに表示」。管理中は全部で25件）。メーカー・モデルを入れ、サイズ・解像度・昇降・ピボットは null |
+| MON-001〜MON-008 | モニター | 8 | サイズ・解像度・昇降・ピボットが入っている（true・false の両方） |
+| MOU-001〜MOU-004 | マウス | 4 | 種別で絞る・キーワードで探す |
+| HS-001・HS-002 | ヘッドセット | 2 | 同上 |
+| CAM-001 | カメラ | 1 | 同上 |
+| ADP-001・ADP-002 | アダプタ | 2 | メーカー・モデルが null のものを1件含む |
+| PC-900 | PC | 1 | 廃棄（`DISPOSED`、廃棄日あり）。S-06 の一覧に出ないこと |
+
+- 最終確認日（last_confirmed_on）は入れない（空）。購入日・保証期限・シリアルNo・メモも入れない。
+- 作成者・更新者（created_by・updated_by）は入れない（空）。
+- 本番では入らない：`application.yml` の置き場所は、今までどおり `classpath:db/migration` だけ。`DevDataProfileTest` に、「`db/devdata-equipment` は、`application-dev.yml` だけにある」ことの確かめを足す（実装の MR）。
+
 ## 5. 入力チェック
 
 確かめることは3つに分ける（CLAUDE.md 5章。2026-11-15 に変えた。お手本は api.equipment.category）。
@@ -1095,3 +1121,4 @@ EquipmentManagementSystem_Client/
 | v1.37 | 2026-12-07 | ZPOP-198：3.22（DB の読み書きは Criteria クラス（dao.criteria）に書く）を足した。2.3 に dao.criteria の行、10章に No.29・30 を足した。人が決めた（C-05 の実装 #58 のあと）。C-05 の設計は同じ日に直した。独立レビューの指摘を直した：3.21 の EquipmentNotLent・5章の2段目の書き方、3.22 の「返す形」「deleted_at の条件」「markDeleted の version」「Server の決まりに足すこと」、10章 No.29 の言い方と No.31（AI の案）を足した |
 | v1.38 | 2026-12-07 | ZPOP-452（ZPOP-451）：3.22 の「すでにある API・部品」を、実際の数（44クラス）に直し、criteria.md（Criteria クラスのメソッドの一覧と、44クラスの対応表）へのリンクを足した。10章に No.32〜34 を足した。詳細設計だけの変更で、common の部品は変えていない |
 | v1.39 | 2026-12-12 | ZPOP-193：3.23（デッドロックは許さない：行を押さえる順番の決まり）を足した。3.20 の「行を押さえる順」に、B-02 の例外を書き足した。10章に No.35 を足した。3.6 に、デッドロックのときの返し方（503）を足した。C-04 の詳細設計と同じ MR で出す |
+| v1.40 | 2026-12-13 | ZPOP-456：4章に、開発用の備品（R__dev_equipment.sql。開発（dev）だけ。26件）を足した。テスト・本番には入れない。API・画面の動きは変えていない |
