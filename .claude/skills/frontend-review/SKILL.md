@@ -41,7 +41,7 @@ Client のフォルダ（`EquipmentManagementSystem_Client`）と Document の�
 - [ ] そのまとまりの詳細設計 `internaldesign/詳細設計/<まとまりのフォルダ>/`（まとまり全体と、変わった画面の画面詳細）と、`common.md` 11章
 - [ ] `externaldesign/画面設計.md` の1章と、その画面の章。`externaldesign/画面一覧.md`（スマートフォン優先かどうか）
 - [ ] 画面が呼ぶ API の章（`internaldesign/API設計.md`）
-- [ ] `internaldesign/テスト方針.md` 5章と、Document の evidence のテスト結果.md、Client の `playwright-report/`（あれば）
+- [ ] `internaldesign/テスト方針.md` 5章と、Document の evidence のテスト結果.md、Client の `test-results/`（あれば）
 - [ ] 心得：`.claude/skills/implementation-guidelines/SKILL.md`（6・8章）
 
 ## 3. 確かめること
