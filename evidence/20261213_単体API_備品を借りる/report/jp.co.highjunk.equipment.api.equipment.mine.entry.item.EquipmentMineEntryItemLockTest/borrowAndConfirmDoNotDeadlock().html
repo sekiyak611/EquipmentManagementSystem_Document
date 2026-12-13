@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta http-equiv="x-ua-compatible" content="IE=edge"/>
+<title>Test results - borrowAndConfirmDoNotDeadlock()</title>
+<link href="../css/base-style.css" rel="stylesheet" type="text/css"/>
+<link href="../css/style.css" rel="stylesheet" type="text/css"/>
+<script src="../js/report.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="content">
+<div class="breadcrumbs">
+<a class="breadcrumb" href="../index.html">all</a> &gt; 
+<a class="breadcrumb" href="index.html">jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemLockTest</a> &gt; 
+<span class="breadcrumb">borrowAndConfirmDoNotDeadlock()</span>
+</div>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="successGroup" href="#">Gradle Test Run :test</a>
+</li>
+</ul>
+<div class="tab">
+<h2>Gradle Test Run :test</h2>
+<h1>借りる（B-02）と、同じ人の確認した（B-04）を、同じ備品に、何度同時に動かしても、デッドロック・500 にならない。B-04 が先なら 403（まだ借りていない）、B-02 が先なら両方成功</h1>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="" href="#">summary</a>
+</li>
+<li>
+<a class="" href="#">standard output</a>
+</li>
+</ul>
+<div class="tab">
+<h2>summary</h2>
+<div>
+<div class="summary">
+<table>
+<tr>
+<td>
+<div class="summaryGroup">
+<table>
+<tr>
+<td>
+<div class="infoBox">
+<div class="counter">1</div>
+<p>tests</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>failures</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>skipped</p>
+</div>
+</td>
+<td>
+<div class="infoBox duration">
+<div class="counter">0.660s</div>
+<p>duration</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</td>
+<td>
+<div class="infoBox success successRate">
+<div class="percent">100%</div>
+<p>successful</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="tab">
+<h2>standard output</h2>
+<span class="code">
+<div class="clipboard-copy-btn-container">
+<button class="clipboard-copy-btn" aria-label="Copy to clipboard" data-copy-element-id="root-0-test-stdout-borrowAndConfirmDoNotDeadlock()">Copy</button>
+</div>
+<pre id="root-0-test-stdout-borrowAndConfirmDoNotDeadlock()">2026-12-13T18:15:36.115+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=47, managementNo=ELOCK0）
+2026-12-13T18:15:36.134+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=48, managementNo=ELOCKC0）
+2026-12-13T18:15:36.157+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC0]）
+2026-12-13T18:15:36.176+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=49, managementNo=ELOCKC1）
+2026-12-13T18:15:36.186+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC1]）
+2026-12-13T18:15:36.206+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=50, managementNo=ELOCKC2）
+2026-12-13T18:15:36.217+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC2]）
+2026-12-13T18:15:36.238+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=51, managementNo=ELOCKC3）
+2026-12-13T18:15:36.247+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC3]）
+2026-12-13T18:15:36.269+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=52, managementNo=ELOCKC4）
+2026-12-13T18:15:36.279+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC4]）
+2026-12-13T18:15:36.298+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=53, managementNo=ELOCKC5）
+2026-12-13T18:15:36.308+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC5]）
+2026-12-13T18:15:36.325+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=54, managementNo=ELOCKC6）
+2026-12-13T18:15:36.337+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC6]）
+2026-12-13T18:15:36.355+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=55, managementNo=ELOCKC7）
+2026-12-13T18:15:36.368+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC7]）
+2026-12-13T18:15:36.388+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=56, managementNo=ELOCKC8）
+2026-12-13T18:15:36.399+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC8]）
+2026-12-13T18:15:36.419+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=57, managementNo=ELOCKC9）
+2026-12-13T18:15:36.429+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC9]）
+2026-12-13T18:15:36.449+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=58, managementNo=ELOCKC10）
+2026-12-13T18:15:36.460+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC10]）
+2026-12-13T18:15:36.485+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=59, managementNo=ELOCKC11）
+2026-12-13T18:15:36.496+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC11]）
+2026-12-13T18:15:36.518+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=60, managementNo=ELOCKC12）
+2026-12-13T18:15:36.528+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC12]）
+2026-12-13T18:15:36.547+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=61, managementNo=ELOCKC13）
+2026-12-13T18:15:36.558+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC13]）
+2026-12-13T18:15:36.575+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=62, managementNo=ELOCKC14）
+2026-12-13T18:15:36.585+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC14]）
+2026-12-13T18:15:36.605+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=63, managementNo=ELOCKC15）
+2026-12-13T18:15:36.615+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC15]）
+2026-12-13T18:15:36.635+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=64, managementNo=ELOCKC16）
+2026-12-13T18:15:36.645+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC16]）
+2026-12-13T18:15:36.664+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=65, managementNo=ELOCKC17）
+2026-12-13T18:15:36.676+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC17]）
+2026-12-13T18:15:36.696+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=66, managementNo=ELOCKC18）
+2026-12-13T18:15:36.707+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC18]）
+2026-12-13T18:15:36.730+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=67, managementNo=ELOCKC19）
+2026-12-13T18:15:36.739+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC19]）
+</pre>
+</span>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<p>
+<div>
+<label class="hidden" id="label-for-line-wrapping-toggle" for="line-wrapping-toggle">Wrap lines
+<input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
+</label>
+</div>Generated by 
+<a href="https://www.gradle.org">Gradle 9.8.2</a> at 2026/12/13 18:16:59</p>
+</div>
+</div>
+</body>
+</html>

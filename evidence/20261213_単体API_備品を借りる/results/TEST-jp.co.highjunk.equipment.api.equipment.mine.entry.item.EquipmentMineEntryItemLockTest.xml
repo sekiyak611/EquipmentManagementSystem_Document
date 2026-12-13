@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="B-02 備品を借りる：同時に操作されたとき" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-13T09:15:26.136Z" hostname="DESKTOP-32H5PQ0" time="15.574">
+  <properties/>
+  <testcase name="同じ備品を、2人が同時に借りる：どちらか1人だけが成功し、もう1人は 409。貸出中の行は1つだけ。何度やっても、デッドロック・500 にならない" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemLockTest" time="1.162"/>
+  <testcase name="返す人（B-03）が、貸出履歴の行だけを押さえて、備品の行はまだ：B-02 は貸出履歴の行を待たず、10秒以内に、まだ貸出中として 409。返却が確定する前の見え方" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemLockTest" time="0.067"/>
+  <testcase name="先の人が、備品の行を押さえて貸出を足し、確定する前：B-02 は備品の行で待たされ、確定したあとで確定済みの貸出を見て 409（返却予定日が昨日でも、409 が先）。貸出履歴は増えない。備品を先に押さえ、そのあとで貸出中を読む順を、ここで確かめる" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemLockTest" time="1.065"/>
+  <testcase name="借りる（B-02）と返す（B-03）を、同じ備品に、何度同時に動かしても、デッドロック・500・二重貸出にならない。返しが先に確定していれば借りられ、まだなら 409" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemLockTest" time="0.666"/>
+  <testcase name="借りる（B-02）と、同じ人の確認した（B-04）を、同じ備品に、何度同時に動かしても、デッドロック・500 にならない。B-04 が先なら 403（まだ借りていない）、B-02 が先なら両方成功" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemLockTest" time="0.66"/>
+  <testcase name="備品の行を、別の人（備品の編集など）が押さえている間：B-02 は待たされ、空いたら借りられる" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemLockTest" time="1.06"/>
+  <testcase name="返す人（B-03）が、貸出履歴 → 備品の行を押さえて、返却日を入れた、確定する前：B-02 は備品の行で待たされ、返却が確定したあとで、借りられる（貸出中の行は新しい1つだけ。備品の version は、返却と借りるの2つ分）" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemLockTest" time="1.074"/>
+  <testcase name="借りる（B-02）と、備品の管理状態の変更が同時：先の人が備品の行を押さえて、管理中でなくし、確定する前。B-02 は待たされ、確定したあとで最新の状態を読んで 400（この備品は借りられません）。貸出履歴は増えない（備品を FOR UPDATE で押さえている証拠）" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemLockTest" time="1.06"/>
+  <testcase name="別々の備品（ID が隣り合う3つ）を、B-02・B-03・B-02 で、何十回も同時に動かしても、500・デッドロックの例外が出ない（貸出履歴の一意索引への INSERT が、近い値のあいだに共有のロックを残して、別々の備品の操作を待たせない）" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemLockTest" time="1.751"/>
+  <system-out><![CDATA[18:15:26.328 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemLockTest]: EquipmentMineEntryItemLockTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:15:26.563 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemLockTest
+18:15:26.637 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemLockTest]: EquipmentMineEntryItemLockTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:15:26.637 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [jp.co.highjunk.equipment.testsupport.EquipmentMineLockTestBase]: EquipmentMineLockTestBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:15:26.639 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemLockTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-13T18:15:27.033+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.e.i.EquipmentMineEntryItemLockTest - Starting EquipmentMineEntryItemLockTest using Java 21.0.1 with PID 26260 (started by kaito in F:\development\workspace\wt-srv-b02-ut)
+2026-12-13T18:15:27.034+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.e.i.EquipmentMineEntryItemLockTest - The following 1 profile is active: "test"
+2026-12-13T18:15:27.253+09:00 INFO  userId=- [background-preinit] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 9.1.5.Final
+2026-12-13T18:15:29.057+09:00 INFO  userId=- [Test worker] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-12-13T18:15:29.360+09:00 INFO  userId=- [Test worker] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@2699b656
+2026-12-13T18:15:29.363+09:00 INFO  userId=- [Test worker] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-12-13T18:15:29.395+09:00 INFO  userId=- [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:mysql://localhost:3306/equipment_test?connectionTimeZone=%2B09:00&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8 (MySQL 8.4)
+2026-12-13T18:15:29.928+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully dropped pre-schema database level objects (execution time 00:00.001s)
+2026-12-13T18:15:30.357+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully cleaned schema `equipment_test` (execution time 00:00.426s)
+2026-12-13T18:15:30.362+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully cleaned schema `equipment_test` (execution time 00:00.004s)
+2026-12-13T18:15:30.363+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully dropped post-schema database level objects (execution time 00:00.000s)
+2026-12-13T18:15:30.369+09:00 INFO  userId=- [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:mysql://localhost:3306/equipment_test?connectionTimeZone=%2B09:00&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8 (MySQL 8.4)
+2026-12-13T18:15:30.398+09:00 INFO  userId=- [Test worker] o.f.c.i.s.JdbcTableSchemaHistory - Schema history table `equipment_test`.`flyway_schema_history` does not exist yet
+2026-12-13T18:15:30.402+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbValidate - Successfully validated 4 migrations (execution time 00:00.018s)
+2026-12-13T18:15:30.411+09:00 INFO  userId=- [Test worker] o.f.c.i.s.JdbcTableSchemaHistory - Creating Schema History table `equipment_test`.`flyway_schema_history` ...
+2026-12-13T18:15:30.492+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Current version of schema `equipment_test`: << Empty Schema >>
+2026-12-13T18:15:30.509+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` to version "1 - create tables"
+2026-12-13T18:15:31.168+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` to version "2 - insert initial data"
+2026-12-13T18:15:31.200+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` to version "3 - insert holidays"
+2026-12-13T18:15:31.234+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` with repeatable migration "dev users"
+2026-12-13T18:15:31.254+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Successfully applied 4 migrations to schema `equipment_test`, now at version v3 (execution time 00:00.662s)
+2026-12-13T18:15:32.267+09:00 INFO  userId=- [Test worker] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name rememberMeUserDetailsService
+2026-12-13T18:15:32.548+09:00 INFO  userId=- [Test worker] o.s.b.w.a.WelcomePageHandlerMapping - Adding welcome page: class path resource [static/index.html]
+2026-12-13T18:15:33.121+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.e.i.EquipmentMineEntryItemLockTest - Started EquipmentMineEntryItemLockTest in 6.421 seconds (process running for 8.334)
+2026-12-13T18:15:33.704+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=1, managementNo=ELOCK0）
+2026-12-13T18:15:33.757+09:00 INFO  userId=- [pool-2-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=2, managementNo=ELOCKS0）
+2026-12-13T18:15:33.831+09:00 INFO  userId=- [pool-2-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=3, managementNo=ELOCKS1）
+2026-12-13T18:15:33.858+09:00 INFO  userId=- [pool-2-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=4, managementNo=ELOCKS2）
+2026-12-13T18:15:33.883+09:00 INFO  userId=- [pool-2-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=5, managementNo=ELOCKS3）
+2026-12-13T18:15:33.907+09:00 INFO  userId=- [pool-2-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=6, managementNo=ELOCKS4）
+2026-12-13T18:15:33.930+09:00 INFO  userId=- [pool-2-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=7, managementNo=ELOCKS5）
+2026-12-13T18:15:33.957+09:00 INFO  userId=- [pool-2-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=8, managementNo=ELOCKS6）
+2026-12-13T18:15:33.984+09:00 INFO  userId=- [pool-2-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=9, managementNo=ELOCKS7）
+2026-12-13T18:15:34.006+09:00 INFO  userId=- [pool-2-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=10, managementNo=ELOCKS8）
+2026-12-13T18:15:34.030+09:00 INFO  userId=- [pool-2-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=11, managementNo=ELOCKS9）
+2026-12-13T18:15:34.054+09:00 INFO  userId=- [pool-2-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=12, managementNo=ELOCKS10）
+2026-12-13T18:15:34.075+09:00 INFO  userId=- [pool-2-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=13, managementNo=ELOCKS11）
+2026-12-13T18:15:34.098+09:00 INFO  userId=- [pool-2-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=14, managementNo=ELOCKS12）
+2026-12-13T18:15:34.121+09:00 INFO  userId=- [pool-2-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=15, managementNo=ELOCKS13）
+2026-12-13T18:15:34.145+09:00 INFO  userId=- [pool-2-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=16, managementNo=ELOCKS14）
+2026-12-13T18:15:34.168+09:00 INFO  userId=- [pool-2-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=17, managementNo=ELOCKS15）
+2026-12-13T18:15:34.191+09:00 INFO  userId=- [pool-2-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=18, managementNo=ELOCKS16）
+2026-12-13T18:15:34.217+09:00 INFO  userId=- [pool-2-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=19, managementNo=ELOCKS17）
+2026-12-13T18:15:34.241+09:00 INFO  userId=- [pool-2-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=20, managementNo=ELOCKS18）
+2026-12-13T18:15:34.265+09:00 INFO  userId=- [pool-2-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=21, managementNo=ELOCKS19）
+2026-12-13T18:15:34.318+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=22, managementNo=ELOCK0）
+2026-12-13T18:15:34.385+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=24, managementNo=ELOCK0）
+2026-12-13T18:15:35.448+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=26, managementNo=ELOCK0）
+2026-12-13T18:15:35.486+09:00 INFO  userId=- [pool-5-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=27, managementNo=ELOCKR0）
+2026-12-13T18:15:35.516+09:00 INFO  userId=- [pool-5-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=28, managementNo=ELOCKR1）
+2026-12-13T18:15:35.545+09:00 INFO  userId=- [pool-5-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=29, managementNo=ELOCKR2）
+2026-12-13T18:15:35.574+09:00 INFO  userId=- [pool-5-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=30, managementNo=ELOCKR3）
+2026-12-13T18:15:35.608+09:00 INFO  userId=- [pool-5-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=31, managementNo=ELOCKR4）
+2026-12-13T18:15:35.639+09:00 INFO  userId=- [pool-5-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=32, managementNo=ELOCKR5）
+2026-12-13T18:15:35.667+09:00 INFO  userId=- [pool-5-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=33, managementNo=ELOCKR6）
+2026-12-13T18:15:35.698+09:00 INFO  userId=- [pool-5-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=34, managementNo=ELOCKR7）
+2026-12-13T18:15:35.730+09:00 INFO  userId=- [pool-5-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=35, managementNo=ELOCKR8）
+2026-12-13T18:15:35.761+09:00 INFO  userId=- [pool-5-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=36, managementNo=ELOCKR9）
+2026-12-13T18:15:35.792+09:00 INFO  userId=- [pool-5-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=37, managementNo=ELOCKR10）
+2026-12-13T18:15:35.822+09:00 INFO  userId=- [pool-5-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=38, managementNo=ELOCKR11）
+2026-12-13T18:15:35.852+09:00 INFO  userId=- [pool-5-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=39, managementNo=ELOCKR12）
+2026-12-13T18:15:35.886+09:00 INFO  userId=- [pool-5-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=40, managementNo=ELOCKR13）
+2026-12-13T18:15:35.931+09:00 INFO  userId=- [pool-5-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=41, managementNo=ELOCKR14）
+2026-12-13T18:15:35.963+09:00 INFO  userId=- [pool-5-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=42, managementNo=ELOCKR15）
+2026-12-13T18:15:35.992+09:00 INFO  userId=- [pool-5-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=43, managementNo=ELOCKR16）
+2026-12-13T18:15:36.020+09:00 INFO  userId=- [pool-5-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=44, managementNo=ELOCKR17）
+2026-12-13T18:15:36.047+09:00 INFO  userId=- [pool-5-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=45, managementNo=ELOCKR18）
+2026-12-13T18:15:36.076+09:00 INFO  userId=- [pool-5-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=46, managementNo=ELOCKR19）
+2026-12-13T18:15:36.115+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=47, managementNo=ELOCK0）
+2026-12-13T18:15:36.134+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=48, managementNo=ELOCKC0）
+2026-12-13T18:15:36.157+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC0]）
+2026-12-13T18:15:36.176+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=49, managementNo=ELOCKC1）
+2026-12-13T18:15:36.186+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC1]）
+2026-12-13T18:15:36.206+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=50, managementNo=ELOCKC2）
+2026-12-13T18:15:36.217+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC2]）
+2026-12-13T18:15:36.238+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=51, managementNo=ELOCKC3）
+2026-12-13T18:15:36.247+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC3]）
+2026-12-13T18:15:36.269+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=52, managementNo=ELOCKC4）
+2026-12-13T18:15:36.279+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC4]）
+2026-12-13T18:15:36.298+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=53, managementNo=ELOCKC5）
+2026-12-13T18:15:36.308+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC5]）
+2026-12-13T18:15:36.325+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=54, managementNo=ELOCKC6）
+2026-12-13T18:15:36.337+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC6]）
+2026-12-13T18:15:36.355+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=55, managementNo=ELOCKC7）
+2026-12-13T18:15:36.368+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC7]）
+2026-12-13T18:15:36.388+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=56, managementNo=ELOCKC8）
+2026-12-13T18:15:36.399+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC8]）
+2026-12-13T18:15:36.419+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=57, managementNo=ELOCKC9）
+2026-12-13T18:15:36.429+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC9]）
+2026-12-13T18:15:36.449+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=58, managementNo=ELOCKC10）
+2026-12-13T18:15:36.460+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC10]）
+2026-12-13T18:15:36.485+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=59, managementNo=ELOCKC11）
+2026-12-13T18:15:36.496+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC11]）
+2026-12-13T18:15:36.518+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=60, managementNo=ELOCKC12）
+2026-12-13T18:15:36.528+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC12]）
+2026-12-13T18:15:36.547+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=61, managementNo=ELOCKC13）
+2026-12-13T18:15:36.558+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC13]）
+2026-12-13T18:15:36.575+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=62, managementNo=ELOCKC14）
+2026-12-13T18:15:36.585+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC14]）
+2026-12-13T18:15:36.605+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=63, managementNo=ELOCKC15）
+2026-12-13T18:15:36.615+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC15]）
+2026-12-13T18:15:36.635+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=64, managementNo=ELOCKC16）
+2026-12-13T18:15:36.645+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC16]）
+2026-12-13T18:15:36.664+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=65, managementNo=ELOCKC17）
+2026-12-13T18:15:36.676+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC17]）
+2026-12-13T18:15:36.696+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=66, managementNo=ELOCKC18）
+2026-12-13T18:15:36.707+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC18]）
+2026-12-13T18:15:36.730+09:00 INFO  userId=- [pool-6-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=67, managementNo=ELOCKC19）
+2026-12-13T18:15:36.739+09:00 INFO  userId=- [pool-6-thread-2] j.c.h.e.a.e.m.u.i.s.EquipmentMineUpdateItemServiceImpl - 備品を確認しました（managementNo=[ELOCKC19]）
+2026-12-13T18:15:36.776+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=68, managementNo=ELOCK0）
+2026-12-13T18:15:37.801+09:00 INFO  userId=- [pool-7-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=69, managementNo=ELOCK2）
+2026-12-13T18:15:37.835+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=70, managementNo=ELOCK0）
+2026-12-13T18:15:38.874+09:00 INFO  userId=- [pool-8-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=72, managementNo=ELOCK5）
+2026-12-13T18:15:38.909+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=73, managementNo=ELOCK0）
+2026-12-13T18:15:39.969+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=74, managementNo=ELOCK0）
+2026-12-13T18:15:40.007+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=76, managementNo=ELOCKA0）
+2026-12-13T18:15:40.007+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=77, managementNo=ELOCKC0）
+2026-12-13T18:15:40.008+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=75, managementNo=ELOCKB0）
+2026-12-13T18:15:40.050+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=80, managementNo=ELOCKC1）
+2026-12-13T18:15:40.050+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=79, managementNo=ELOCKA1）
+2026-12-13T18:15:40.051+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=78, managementNo=ELOCKB1）
+2026-12-13T18:15:40.095+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=82, managementNo=ELOCKC2）
+2026-12-13T18:15:40.095+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=83, managementNo=ELOCKA2）
+2026-12-13T18:15:40.096+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=81, managementNo=ELOCKB2）
+2026-12-13T18:15:40.139+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=86, managementNo=ELOCKA3）
+2026-12-13T18:15:40.139+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=85, managementNo=ELOCKC3）
+2026-12-13T18:15:40.139+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=84, managementNo=ELOCKB3）
+2026-12-13T18:15:40.186+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=88, managementNo=ELOCKA4）
+2026-12-13T18:15:40.186+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=89, managementNo=ELOCKC4）
+2026-12-13T18:15:40.187+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=87, managementNo=ELOCKB4）
+2026-12-13T18:15:40.229+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=92, managementNo=ELOCKC5）
+2026-12-13T18:15:40.229+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=91, managementNo=ELOCKA5）
+2026-12-13T18:15:40.229+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=90, managementNo=ELOCKB5）
+2026-12-13T18:15:40.270+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=94, managementNo=ELOCKA6）
+2026-12-13T18:15:40.270+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=95, managementNo=ELOCKC6）
+2026-12-13T18:15:40.270+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=93, managementNo=ELOCKB6）
+2026-12-13T18:15:40.311+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=98, managementNo=ELOCKC7）
+2026-12-13T18:15:40.311+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=97, managementNo=ELOCKA7）
+2026-12-13T18:15:40.312+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=96, managementNo=ELOCKB7）
+2026-12-13T18:15:40.355+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=100, managementNo=ELOCKC8）
+2026-12-13T18:15:40.355+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=101, managementNo=ELOCKA8）
+2026-12-13T18:15:40.356+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=99, managementNo=ELOCKB8）
+2026-12-13T18:15:40.402+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=103, managementNo=ELOCKC9）
+2026-12-13T18:15:40.402+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=104, managementNo=ELOCKA9）
+2026-12-13T18:15:40.402+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=102, managementNo=ELOCKB9）
+2026-12-13T18:15:40.445+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=106, managementNo=ELOCKC10）
+2026-12-13T18:15:40.445+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=107, managementNo=ELOCKA10）
+2026-12-13T18:15:40.447+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=105, managementNo=ELOCKB10）
+2026-12-13T18:15:40.488+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=109, managementNo=ELOCKC11）
+2026-12-13T18:15:40.488+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=110, managementNo=ELOCKA11）
+2026-12-13T18:15:40.488+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=108, managementNo=ELOCKB11）
+2026-12-13T18:15:40.528+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=113, managementNo=ELOCKA12）
+2026-12-13T18:15:40.528+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=112, managementNo=ELOCKC12）
+2026-12-13T18:15:40.528+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=111, managementNo=ELOCKB12）
+2026-12-13T18:15:40.571+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=115, managementNo=ELOCKA13）
+2026-12-13T18:15:40.571+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=116, managementNo=ELOCKC13）
+2026-12-13T18:15:40.572+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=114, managementNo=ELOCKB13）
+2026-12-13T18:15:40.611+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=118, managementNo=ELOCKA14）
+2026-12-13T18:15:40.611+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=119, managementNo=ELOCKC14）
+2026-12-13T18:15:40.611+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=117, managementNo=ELOCKB14）
+2026-12-13T18:15:40.653+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=122, managementNo=ELOCKA15）
+2026-12-13T18:15:40.653+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=121, managementNo=ELOCKC15）
+2026-12-13T18:15:40.653+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=120, managementNo=ELOCKB15）
+2026-12-13T18:15:40.697+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=124, managementNo=ELOCKC16）
+2026-12-13T18:15:40.697+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=125, managementNo=ELOCKA16）
+2026-12-13T18:15:40.698+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=123, managementNo=ELOCKB16）
+2026-12-13T18:15:40.743+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=128, managementNo=ELOCKC17）
+2026-12-13T18:15:40.743+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=127, managementNo=ELOCKA17）
+2026-12-13T18:15:40.743+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=126, managementNo=ELOCKB17）
+2026-12-13T18:15:40.787+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=130, managementNo=ELOCKA18）
+2026-12-13T18:15:40.787+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=131, managementNo=ELOCKC18）
+2026-12-13T18:15:40.790+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=129, managementNo=ELOCKB18）
+2026-12-13T18:15:40.828+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=134, managementNo=ELOCKC19）
+2026-12-13T18:15:40.828+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=133, managementNo=ELOCKA19）
+2026-12-13T18:15:40.829+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=132, managementNo=ELOCKB19）
+2026-12-13T18:15:40.873+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=136, managementNo=ELOCKA20）
+2026-12-13T18:15:40.873+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=137, managementNo=ELOCKC20）
+2026-12-13T18:15:40.873+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=135, managementNo=ELOCKB20）
+2026-12-13T18:15:40.914+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=140, managementNo=ELOCKC21）
+2026-12-13T18:15:40.914+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=139, managementNo=ELOCKA21）
+2026-12-13T18:15:40.914+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=138, managementNo=ELOCKB21）
+2026-12-13T18:15:40.956+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=142, managementNo=ELOCKC22）
+2026-12-13T18:15:40.956+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=143, managementNo=ELOCKA22）
+2026-12-13T18:15:40.957+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=141, managementNo=ELOCKB22）
+2026-12-13T18:15:40.996+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=145, managementNo=ELOCKA23）
+2026-12-13T18:15:40.996+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=146, managementNo=ELOCKC23）
+2026-12-13T18:15:40.996+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=144, managementNo=ELOCKB23）
+2026-12-13T18:15:41.038+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=149, managementNo=ELOCKA24）
+2026-12-13T18:15:41.038+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=148, managementNo=ELOCKC24）
+2026-12-13T18:15:41.039+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=147, managementNo=ELOCKB24）
+2026-12-13T18:15:41.078+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=151, managementNo=ELOCKA25）
+2026-12-13T18:15:41.078+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=152, managementNo=ELOCKC25）
+2026-12-13T18:15:41.079+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=150, managementNo=ELOCKB25）
+2026-12-13T18:15:41.118+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=155, managementNo=ELOCKA26）
+2026-12-13T18:15:41.118+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=154, managementNo=ELOCKC26）
+2026-12-13T18:15:41.118+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=153, managementNo=ELOCKB26）
+2026-12-13T18:15:41.168+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=158, managementNo=ELOCKA27）
+2026-12-13T18:15:41.168+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=157, managementNo=ELOCKC27）
+2026-12-13T18:15:41.169+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=156, managementNo=ELOCKB27）
+2026-12-13T18:15:41.210+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=160, managementNo=ELOCKA28）
+2026-12-13T18:15:41.210+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=161, managementNo=ELOCKC28）
+2026-12-13T18:15:41.210+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=159, managementNo=ELOCKB28）
+2026-12-13T18:15:41.251+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=164, managementNo=ELOCKA29）
+2026-12-13T18:15:41.251+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=163, managementNo=ELOCKC29）
+2026-12-13T18:15:41.252+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=162, managementNo=ELOCKB29）
+2026-12-13T18:15:41.291+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=167, managementNo=ELOCKA30）
+2026-12-13T18:15:41.291+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=166, managementNo=ELOCKC30）
+2026-12-13T18:15:41.293+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=165, managementNo=ELOCKB30）
+2026-12-13T18:15:41.334+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=170, managementNo=ELOCKA31）
+2026-12-13T18:15:41.334+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=169, managementNo=ELOCKC31）
+2026-12-13T18:15:41.336+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=168, managementNo=ELOCKB31）
+2026-12-13T18:15:41.379+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=172, managementNo=ELOCKC32）
+2026-12-13T18:15:41.379+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=173, managementNo=ELOCKA32）
+2026-12-13T18:15:41.379+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=171, managementNo=ELOCKB32）
+2026-12-13T18:15:41.418+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=175, managementNo=ELOCKA33）
+2026-12-13T18:15:41.418+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=176, managementNo=ELOCKC33）
+2026-12-13T18:15:41.420+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=174, managementNo=ELOCKB33）
+2026-12-13T18:15:41.466+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=178, managementNo=ELOCKC34）
+2026-12-13T18:15:41.466+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=179, managementNo=ELOCKA34）
+2026-12-13T18:15:41.466+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=177, managementNo=ELOCKB34）
+2026-12-13T18:15:41.505+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=182, managementNo=ELOCKC35）
+2026-12-13T18:15:41.505+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=181, managementNo=ELOCKA35）
+2026-12-13T18:15:41.505+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=180, managementNo=ELOCKB35）
+2026-12-13T18:15:41.549+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=185, managementNo=ELOCKC36）
+2026-12-13T18:15:41.549+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=184, managementNo=ELOCKA36）
+2026-12-13T18:15:41.550+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=183, managementNo=ELOCKB36）
+2026-12-13T18:15:41.592+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=187, managementNo=ELOCKC37）
+2026-12-13T18:15:41.592+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=188, managementNo=ELOCKA37）
+2026-12-13T18:15:41.593+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=186, managementNo=ELOCKB37）
+2026-12-13T18:15:41.633+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=191, managementNo=ELOCKC38）
+2026-12-13T18:15:41.633+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=190, managementNo=ELOCKA38）
+2026-12-13T18:15:41.634+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=189, managementNo=ELOCKB38）
+2026-12-13T18:15:41.677+09:00 INFO  userId=- [pool-10-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=193, managementNo=ELOCKA39）
+2026-12-13T18:15:41.678+09:00 INFO  userId=- [pool-10-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=194, managementNo=ELOCKC39）
+2026-12-13T18:15:41.678+09:00 INFO  userId=- [pool-10-thread-3] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=192, managementNo=ELOCKB39）
+]]></system-out>
+  <system-err><![CDATA[Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\kaito\.gradle\caches\modules-2\files-2.1\net.bytebuddy\byte-buddy-agent\1.18.15\de6980bb799c25bb1fe9e6c434201299cb5e694e\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+]]></system-err>
+</testsuite>

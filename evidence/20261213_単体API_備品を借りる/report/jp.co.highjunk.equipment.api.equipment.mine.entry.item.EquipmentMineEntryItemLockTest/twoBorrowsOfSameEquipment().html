@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta http-equiv="x-ua-compatible" content="IE=edge"/>
+<title>Test results - twoBorrowsOfSameEquipment()</title>
+<link href="../css/base-style.css" rel="stylesheet" type="text/css"/>
+<link href="../css/style.css" rel="stylesheet" type="text/css"/>
+<script src="../js/report.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="content">
+<div class="breadcrumbs">
+<a class="breadcrumb" href="../index.html">all</a> &gt; 
+<a class="breadcrumb" href="index.html">jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemLockTest</a> &gt; 
+<span class="breadcrumb">twoBorrowsOfSameEquipment()</span>
+</div>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="successGroup" href="#">Gradle Test Run :test</a>
+</li>
+</ul>
+<div class="tab">
+<h2>Gradle Test Run :test</h2>
+<h1>同じ備品を、2人が同時に借りる：どちらか1人だけが成功し、もう1人は 409。貸出中の行は1つだけ。何度やっても、デッドロック・500 にならない</h1>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="" href="#">summary</a>
+</li>
+<li>
+<a class="" href="#">standard output</a>
+</li>
+<li>
+<a class="" href="#">error output</a>
+</li>
+</ul>
+<div class="tab">
+<h2>summary</h2>
+<div>
+<div class="summary">
+<table>
+<tr>
+<td>
+<div class="summaryGroup">
+<table>
+<tr>
+<td>
+<div class="infoBox">
+<div class="counter">1</div>
+<p>tests</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>failures</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>skipped</p>
+</div>
+</td>
+<td>
+<div class="infoBox duration">
+<div class="counter">1.162s</div>
+<p>duration</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</td>
+<td>
+<div class="infoBox success successRate">
+<div class="percent">100%</div>
+<p>successful</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="tab">
+<h2>standard output</h2>
+<span class="code">
+<div class="clipboard-copy-btn-container">
+<button class="clipboard-copy-btn" aria-label="Copy to clipboard" data-copy-element-id="root-0-test-stdout-twoBorrowsOfSameEquipment()">Copy</button>
+</div>
+<pre id="root-0-test-stdout-twoBorrowsOfSameEquipment()">2026-12-13T18:15:33.704+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=1, managementNo=ELOCK0）
+2026-12-13T18:15:33.757+09:00 INFO  userId=- [pool-2-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=2, managementNo=ELOCKS0）
+2026-12-13T18:15:33.831+09:00 INFO  userId=- [pool-2-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=3, managementNo=ELOCKS1）
+2026-12-13T18:15:33.858+09:00 INFO  userId=- [pool-2-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=4, managementNo=ELOCKS2）
+2026-12-13T18:15:33.883+09:00 INFO  userId=- [pool-2-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=5, managementNo=ELOCKS3）
+2026-12-13T18:15:33.907+09:00 INFO  userId=- [pool-2-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=6, managementNo=ELOCKS4）
+2026-12-13T18:15:33.930+09:00 INFO  userId=- [pool-2-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=7, managementNo=ELOCKS5）
+2026-12-13T18:15:33.957+09:00 INFO  userId=- [pool-2-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=8, managementNo=ELOCKS6）
+2026-12-13T18:15:33.984+09:00 INFO  userId=- [pool-2-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=9, managementNo=ELOCKS7）
+2026-12-13T18:15:34.006+09:00 INFO  userId=- [pool-2-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=10, managementNo=ELOCKS8）
+2026-12-13T18:15:34.030+09:00 INFO  userId=- [pool-2-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=11, managementNo=ELOCKS9）
+2026-12-13T18:15:34.054+09:00 INFO  userId=- [pool-2-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=12, managementNo=ELOCKS10）
+2026-12-13T18:15:34.075+09:00 INFO  userId=- [pool-2-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=13, managementNo=ELOCKS11）
+2026-12-13T18:15:34.098+09:00 INFO  userId=- [pool-2-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=14, managementNo=ELOCKS12）
+2026-12-13T18:15:34.121+09:00 INFO  userId=- [pool-2-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=15, managementNo=ELOCKS13）
+2026-12-13T18:15:34.145+09:00 INFO  userId=- [pool-2-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=16, managementNo=ELOCKS14）
+2026-12-13T18:15:34.168+09:00 INFO  userId=- [pool-2-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=17, managementNo=ELOCKS15）
+2026-12-13T18:15:34.191+09:00 INFO  userId=- [pool-2-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=18, managementNo=ELOCKS16）
+2026-12-13T18:15:34.217+09:00 INFO  userId=- [pool-2-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=19, managementNo=ELOCKS17）
+2026-12-13T18:15:34.241+09:00 INFO  userId=- [pool-2-thread-2] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=20, managementNo=ELOCKS18）
+2026-12-13T18:15:34.265+09:00 INFO  userId=- [pool-2-thread-1] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=21, managementNo=ELOCKS19）
+</pre>
+</span>
+</div>
+<div class="tab">
+<h2>error output</h2>
+<span class="code">
+<div class="clipboard-copy-btn-container">
+<button class="clipboard-copy-btn" aria-label="Copy to clipboard" data-copy-element-id="root-0-test-stderr-twoBorrowsOfSameEquipment()">Copy</button>
+</div>
+<pre id="root-0-test-stderr-twoBorrowsOfSameEquipment()">Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\kaito\.gradle\caches\modules-2\files-2.1\net.bytebuddy\byte-buddy-agent\1.18.15\de6980bb799c25bb1fe9e6c434201299cb5e694e\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+</pre>
+</span>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<p>
+<div>
+<label class="hidden" id="label-for-line-wrapping-toggle" for="line-wrapping-toggle">Wrap lines
+<input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
+</label>
+</div>Generated by 
+<a href="https://www.gradle.org">Gradle 9.8.2</a> at 2026/12/13 18:16:59</p>
+</div>
+</div>
+</body>
+</html>

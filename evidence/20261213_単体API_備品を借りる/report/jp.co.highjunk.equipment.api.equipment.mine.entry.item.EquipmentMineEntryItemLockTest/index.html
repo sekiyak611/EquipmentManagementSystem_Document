@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta http-equiv="x-ua-compatible" content="IE=edge"/>
+<title>Test results - jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemLockTest</title>
+<link href="../css/base-style.css" rel="stylesheet" type="text/css"/>
+<link href="../css/style.css" rel="stylesheet" type="text/css"/>
+<script src="../js/report.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="content">
+<div class="breadcrumbs">
+<a class="breadcrumb" href="../index.html">all</a> &gt; 
+<span class="breadcrumb">jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemLockTest</span>
+</div>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="successGroup" href="#">Gradle Test Run :test</a>
+</li>
+</ul>
+<div class="tab">
+<h2>Gradle Test Run :test</h2>
+<h1>B-02 備品を借りる：同時に操作されたとき</h1>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="" href="#">summary</a>
+</li>
+<li>
+<a class="" href="#">standard output</a>
+</li>
+</ul>
+<div class="tab">
+<h2>summary</h2>
+<div>
+<div class="summary">
+<table>
+<tr>
+<td>
+<div class="summaryGroup">
+<table>
+<tr>
+<td>
+<div class="infoBox">
+<div class="counter">9</div>
+<p>tests</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>failures</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>skipped</p>
+</div>
+</td>
+<td>
+<div class="infoBox duration">
+<div class="counter">15.578s</div>
+<p>duration</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</td>
+<td>
+<div class="infoBox success successRate">
+<div class="percent">100%</div>
+<p>successful</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<table class="test-results sortable">
+<thead>
+<tr>
+<th>Child</th>
+<th>Name</th>
+<th data-sort-default="desc">Tests</th>
+<th data-sort-default="desc">Failures</th>
+<th data-sort-default="desc">Skipped</th>
+<th data-sort-default="desc">Duration</th>
+<th>Success rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="success">
+<a href="adjacentEquipmentsDoNotDeadlock().html">別々の備品（ID が隣り合う3つ）を、B-02・B-03・B-02 で、何十回も同時に動かしても、500・デッドロックの例外が出ない（貸出履歴の一意索引への INSERT が、近い値のあいだに共有のロックを残して、別々の備品の操作を待たせない）</a>
+</td>
+<td class="path">adjacentEquipmentsDoNotDeadlock()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="1751">1.751s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="borrowAndConfirmDoNotDeadlock().html">借りる（B-02）と、同じ人の確認した（B-04）を、同じ備品に、何度同時に動かしても、デッドロック・500 にならない。B-04 が先なら 403（まだ借りていない）、B-02 が先なら両方成功</a>
+</td>
+<td class="path">borrowAndConfirmDoNotDeadlock()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="660">0.660s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="borrowAndReturnDoNotDeadlock().html">借りる（B-02）と返す（B-03）を、同じ備品に、何度同時に動かしても、デッドロック・500・二重貸出にならない。返しが先に確定していれば借りられ、まだなら 409</a>
+</td>
+<td class="path">borrowAndReturnDoNotDeadlock()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="666">0.666s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="borrowsAfterReturnCommitted().html">返す人（B-03）が、貸出履歴 → 備品の行を押さえて、返却日を入れた、確定する前：B-02 は備品の行で待たされ、返却が確定したあとで、借りられる（貸出中の行は新しい1つだけ。備品の version は、返却と借りるの2つ分）</a>
+</td>
+<td class="path">borrowsAfterReturnCommitted()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="1074">1.074s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="doesNotWaitForLoanRowOfReturning().html">返す人（B-03）が、貸出履歴の行だけを押さえて、備品の行はまだ：B-02 は貸出履歴の行を待たず、10秒以内に、まだ貸出中として 409。返却が確定する前の見え方</a>
+</td>
+<td class="path">doesNotWaitForLoanRowOfReturning()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="67">0.067s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="twoBorrowsOfSameEquipment().html">同じ備品を、2人が同時に借りる：どちらか1人だけが成功し、もう1人は 409。貸出中の行は1つだけ。何度やっても、デッドロック・500 にならない</a>
+</td>
+<td class="path">twoBorrowsOfSameEquipment()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="1162">1.162s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="waitsForEquipmentLockThenBorrows().html">備品の行を、別の人（備品の編集など）が押さえている間：B-02 は待たされ、空いたら借りられる</a>
+</td>
+<td class="path">waitsForEquipmentLockThenBorrows()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="1060">1.060s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="waitsForOtherBorrowAndGetsConflict().html">先の人が、備品の行を押さえて貸出を足し、確定する前：B-02 は備品の行で待たされ、確定したあとで確定済みの貸出を見て 409（返却予定日が昨日でも、409 が先）。貸出履歴は増えない。備品を先に押さえ、そのあとで貸出中を読む順を、ここで確かめる</a>
+</td>
+<td class="path">waitsForOtherBorrowAndGetsConflict()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="1065">1.065s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="waitsForStatusChangeAndGetsNotBorrowable().html">借りる（B-02）と、備品の管理状態の変更が同時：先の人が備品の行を押さえて、管理中でなくし、確定する前。B-02 は待たされ、確定したあとで最新の状態を読んで 400（この備品は借りられません）。貸出履歴は増えない（備品を FOR UPDATE で押さえている証拠）</a>
+</td>
+<td class="path">waitsForStatusChangeAndGetsNotBorrowable()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="1060">1.060s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="tab">
+<h2>standard output</h2>
+<span class="code">
+<div class="clipboard-copy-btn-container">
+<button class="clipboard-copy-btn" aria-label="Copy to clipboard" data-copy-element-id="root-0-test-stdout-jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemLockTest">Copy</button>
+</div>
+<pre id="root-0-test-stdout-jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemLockTest">18:15:26.328 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemLockTest]: EquipmentMineEntryItemLockTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:15:26.563 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemLockTest
+18:15:26.637 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemLockTest]: EquipmentMineEntryItemLockTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:15:26.637 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [jp.co.highjunk.equipment.testsupport.EquipmentMineLockTestBase]: EquipmentMineLockTestBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:15:26.639 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemLockTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-13T18:15:27.033+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.e.i.EquipmentMineEntryItemLockTest - Starting EquipmentMineEntryItemLockTest using Java 21.0.1 with PID 26260 (started by kaito in F:\development\workspace\wt-srv-b02-ut)
+2026-12-13T18:15:27.034+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.e.i.EquipmentMineEntryItemLockTest - The following 1 profile is active: &quot;test&quot;
+2026-12-13T18:15:27.253+09:00 INFO  userId=- [background-preinit] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 9.1.5.Final
+2026-12-13T18:15:29.057+09:00 INFO  userId=- [Test worker] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-12-13T18:15:29.360+09:00 INFO  userId=- [Test worker] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@2699b656
+2026-12-13T18:15:29.363+09:00 INFO  userId=- [Test worker] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-12-13T18:15:29.395+09:00 INFO  userId=- [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:mysql://localhost:3306/equipment_test?connectionTimeZone=%2B09:00&amp;forceConnectionTimeZoneToSession=true&amp;characterEncoding=UTF-8 (MySQL 8.4)
+2026-12-13T18:15:29.928+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully dropped pre-schema database level objects (execution time 00:00.001s)
+2026-12-13T18:15:30.357+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully cleaned schema `equipment_test` (execution time 00:00.426s)
+2026-12-13T18:15:30.362+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully cleaned schema `equipment_test` (execution time 00:00.004s)
+2026-12-13T18:15:30.363+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully dropped post-schema database level objects (execution time 00:00.000s)
+2026-12-13T18:15:30.369+09:00 INFO  userId=- [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:mysql://localhost:3306/equipment_test?connectionTimeZone=%2B09:00&amp;forceConnectionTimeZoneToSession=true&amp;characterEncoding=UTF-8 (MySQL 8.4)
+2026-12-13T18:15:30.398+09:00 INFO  userId=- [Test worker] o.f.c.i.s.JdbcTableSchemaHistory - Schema history table `equipment_test`.`flyway_schema_history` does not exist yet
+2026-12-13T18:15:30.402+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbValidate - Successfully validated 4 migrations (execution time 00:00.018s)
+2026-12-13T18:15:30.411+09:00 INFO  userId=- [Test worker] o.f.c.i.s.JdbcTableSchemaHistory - Creating Schema History table `equipment_test`.`flyway_schema_history` ...
+2026-12-13T18:15:30.492+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Current version of schema `equipment_test`: &lt;&lt; Empty Schema &gt;&gt;
+2026-12-13T18:15:30.509+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` to version &quot;1 - create tables&quot;
+2026-12-13T18:15:31.168+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` to version &quot;2 - insert initial data&quot;
+2026-12-13T18:15:31.200+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` to version &quot;3 - insert holidays&quot;
+2026-12-13T18:15:31.234+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` with repeatable migration &quot;dev users&quot;
+2026-12-13T18:15:31.254+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Successfully applied 4 migrations to schema `equipment_test`, now at version v3 (execution time 00:00.662s)
+2026-12-13T18:15:32.267+09:00 INFO  userId=- [Test worker] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name rememberMeUserDetailsService
+2026-12-13T18:15:32.548+09:00 INFO  userId=- [Test worker] o.s.b.w.a.WelcomePageHandlerMapping - Adding welcome page: class path resource [static/index.html]
+2026-12-13T18:15:33.121+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.e.i.EquipmentMineEntryItemLockTest - Started EquipmentMineEntryItemLockTest in 6.421 seconds (process running for 8.334)
+</pre>
+</span>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<p>
+<div>
+<label class="hidden" id="label-for-line-wrapping-toggle" for="line-wrapping-toggle">Wrap lines
+<input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
+</label>
+</div>Generated by 
+<a href="https://www.gradle.org">Gradle 9.8.2</a> at 2026/12/13 18:16:59</p>
+</div>
+</div>
+</body>
+</html>

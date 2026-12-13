@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="B-02 の業務チェック（EquipmentMineEntryItemValidator）" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-13T09:16:38.714Z" hostname="DESKTOP-32H5PQ0" time="0.002">
+  <properties/>
+  <testcase name="管理中で、貸出中でなく、返却予定日がない・今日以降：何も投げない（返却予定日が今日の日は境界で、通る）" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemValidatorTest" time="0.001"/>
+  <testcase name="守れないものが2つ以上：管理中でない → 貸出中 → 返却予定日の順に、先のもの1つ" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemValidatorTest" time="0.0"/>
+  <testcase name="備品がない（null）・管理中でない（廃棄・不明）：BusinessRuleException（この備品は借りられません）" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemValidatorTest" time="0.0"/>
+  <testcase name="貸出中：ConflictException（この備品はすでに貸し出されています）" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemValidatorTest" time="0.0"/>
+  <testcase name="返却予定日が今日より前（昨日が境界）：FieldErrorException。入力欄は dueOn、文は画面設計のとおり" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemValidatorTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
