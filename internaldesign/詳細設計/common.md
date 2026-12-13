@@ -2,8 +2,8 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.40 2026-12-13 |
-| Jira | ZPOP-193（3.23）、ZPOP-21（雛形：サーバー）、ZPOP-22（雛形：画面）、ZPOP-122（テーブルと最初のデータ）、ZPOP-55・56・57・103（ログインの最小限）、ZPOP-121（S-19 エラー）、ZPOP-123（Slack送信の部品）、ZPOP-124（アカウントロック。common.passwordlink）、ZPOP-72・ZPOP-197（C-05。警告・親の ServiceInDto・メッセージのコード。3.21）、ZPOP-447・ZPOP-448（ユーザID）、ZPOP-198（Criteria クラス。3.22） |
+| 版 | v1.41 2026-12-13 |
+| Jira | ZPOP-193（3.23）、ZPOP-21（雛形：サーバー）、ZPOP-22（雛形：画面）、ZPOP-122（テーブルと最初のデータ）、ZPOP-55・56・57・103（ログインの最小限）、ZPOP-121（S-19 エラー）、ZPOP-123（Slack送信の部品）、ZPOP-124（アカウントロック。common.passwordlink）、ZPOP-72・ZPOP-197（C-05。警告・親の ServiceInDto・メッセージのコード。3.21）、ZPOP-447・ZPOP-448（ユーザID）、ZPOP-456（開発用の備品。4章）、ZPOP-198（Criteria クラス。3.22） |
 | もとにした設計書 | internaldesign/API設計.md v1.1 の2章・6章・7章、externaldesign/基本設計書.md v1.5 の4・5・6・9章、externaldesign/画面設計.md 1章・9章、externaldesign/画面一覧.md 7章、CLAUDE.md 3〜5章 |
 
 ## 1. 概要
@@ -674,6 +674,7 @@ common には mapper（データベースを読み書きする部品）はない
 | テーブルを作るSQLの置き場所 | `classpath:db/migration`（src/main/resources/db/migration） | ZPOP-122 で作った（V1：テーブル、V2：最初のデータ）。作りは詳細設計 [テーブル.md](テーブル.md) |
 | テストのときのテーブル | TestFlywayConfig が、テストを始める前に Flyway で消して（clean）作り直す（migrate） | テスト方針 4章。消すことは test プロファイルだけ許す（`spring.flyway.clean-disabled: false`） |
 | 開発用のユーザ（dev・test だけ） | `classpath:db/devdata` の R__dev_users.sql を、dev と test の設定のときだけ Flyway の場所に足す（`spring.flyway.locations`）。prod では入らない | 最初の総務の担当者はパスワードが空で、パスワード再設定ができるまで画面からログインできないため（auth.md 4章の No.1。2026-11-08 に決めた） |
+| 開発用の備品（dev だけ） | `classpath:db/devdata-equipment` の R__dev_equipment.sql を、dev の設定のときだけ Flyway の場所に足す（`application-dev.yml`）。test・prod には入らない | 備品を登録する画面がまだないため、借りる画面などを試せるようにする（ZPOP-456）。下の「開発用の備品」 |
 
 **開発用のユーザ**（R__dev_users.sql。R__ で始まるファイルは、Flyway が版のファイルのあとに当て、中身が変わったら当て直す）
 
@@ -692,25 +693,31 @@ common には mapper（データベースを読み書きする部品）はない
 
 | 項目 | 内容 |
 |---|---|
-| 置き場所 | `classpath:db/devdata-equipment`（Server の `src/main/resources/db/devdata-equipment/R__dev_equipment.sql`）。`application-dev.yml` の `spring.flyway.locations` にだけ足す |
-| 入る環境 | 開発（dev）だけ。**テスト（test）には入れない**（API のテストは、備品が空のデータベースから始める前提のため。`application-test.yml`・`application-prod.yml`・`application.yml` は変えない）。念のための守りとして、SQL の中で、データベースの名前が `equipment_dev` のときだけ入れる（`equipment_test` でも入れない） |
-| 入れ方 | 管理番号が同じで削除されていない備品が、まだなければ入れる。あれば、何もしない（**上書きしない**。画面で借りた・直した結果を、起動のたびに消さないため）。何回当てても、足りない行が入るだけ |
+| 置き場所 | `classpath:db/devdata-equipment`（Server の `src/main/resources/db/devdata-equipment/R__dev_equipment.sql`）。`application-dev.yml` の `spring.flyway.locations` にだけ足す（`classpath:db/migration,classpath:db/devdata,classpath:db/devdata-equipment`） |
+| 入る環境 | 開発（dev）だけ。**テスト（test）には入れない**（API のテストは、備品が空のデータベースから始める前提のため。`application-test.yml`・`application-prod.yml`・`application.yml` は変えない）。念のための守りとして、SQL の中で、データベースの名前が `equipment_dev` のときだけ入れる（`equipment_test` でも入れない）。`DevDataProfileTest` を直す：dev の置き場所の期待値を上の文字列にし、test は今のまま（`db/devdata` だけ）、`application.yml` と prod には `devdata-equipment` がないことを確かめる |
+| 入れ方 | 管理番号が同じで削除されていない備品が、まだなければ入れる。あれば、何もしない（**上書きしない**）。種別は、種別のIDが同じで削除されていない行があるときだけ入れる（画面で種別を消したあとに、消えた種別に備品がつかないため。なければ、その備品は入れない） |
+| いつ動くか | R__ のファイルは、起動のたびではなく、初めて当てるとき（このファイルが入ったあとの最初の起動）と、ファイルの中身が変わったときだけ動く。そのため、画面で借りた・直した結果が、起動のたびに消えることはない。ファイルを書き換えて当て直すと、足りない行だけ入る（画面で消した備品は、削除されているので、同じ管理番号でまた入る） |
+| SQL の書き方 | 入れる列は、管理番号・種別のID・メーカー・モデル・サイズ・解像度・昇降・ピボット・管理状態・廃棄日・作成日時・更新日時（`R__dev_users.sql` と同じ `@now`）。version は初期値（0）のまま。`management_no_active` は生成列なので入れない。管理番号を比べるとき、文字の比べ方（照合順序）が違うと「Illegal mix of collations」になるので、`COLLATE utf8mb4_ja_0900_as_cs_ks` を付ける。実際に2回当てて、2回目に増えないことを確かめる（実装の MR） |
 | 備品の数 | 26件：管理中25件、廃棄1件。種別は、最初のデータの6種類（種別のIDは、最初のデータのとおり） |
 | 貸出 | 入れない（貸出は、画面で借りて試す） |
 
+管理番号は、画面設計（備品の入力）のとおり、頭文字を種別の頭文字（最初のデータ：PC=A、ヘッドセット=B、マウス=C、カメラ=D、モニター=E、アダプタ=F）にそろえる（画面で登録するときに、種別が自動で選ばれる形と同じ）。
+
 | 管理番号 | 種別 | 数 | 試すこと |
 |---|---|---|---|
-| PC-001〜PC-008 | PC | 8 | 一覧が20件を超える（S-06 の「さらに表示」。管理中は全部で25件）。メーカー・モデルを入れ、サイズ・解像度・昇降・ピボットは null |
-| MON-001〜MON-008 | モニター | 8 | サイズ・解像度・昇降・ピボットが入っている（true・false の両方） |
-| MOU-001〜MOU-004 | マウス | 4 | 種別で絞る・キーワードで探す |
-| HS-001・HS-002 | ヘッドセット | 2 | 同上 |
-| CAM-001 | カメラ | 1 | 同上 |
-| ADP-001・ADP-002 | アダプタ | 2 | メーカー・モデルが null のものを1件含む |
-| PC-900 | PC | 1 | 廃棄（`DISPOSED`、廃棄日あり）。S-06 の一覧に出ないこと |
+| A001〜A008 | PC | 8 | メーカー・モデルを入れ、サイズ・解像度・昇降・ピボットは null |
+| E001〜E008 | モニター | 8 | サイズ（例：24インチ）・解像度（例：1920×1200）・昇降・ピボットを入れる（true・false の両方） |
+| C001〜C004 | マウス | 4 | メーカー・モデルを入れ、そのほかは null |
+| B001・B002 | ヘッドセット | 2 | 同上 |
+| D001 | カメラ | 1 | 同上 |
+| F001・F002 | アダプタ | 2 | F002 は、メーカー・モデルが null |
+| A009 | PC | 1 | 廃棄（`DISPOSED`。廃棄日は固定の日付（2026-10-31））。S-06 の一覧に出ないこと |
 
+- 管理中は全部で25件なので、S-06 の「さらに表示」（20件を超える）を試せる。種別の絞り込み・キーワード（管理番号・メーカー・モデル）も試せる。
 - 最終確認日（last_confirmed_on）は入れない（空）。購入日・保証期限・シリアルNo・メモも入れない。
 - 作成者・更新者（created_by・updated_by）は入れない（空）。
-- 本番では入らない：`application.yml` の置き場所は、今までどおり `classpath:db/migration` だけ。`DevDataProfileTest` に、「`db/devdata-equipment` は、`application-dev.yml` だけにある」ことの確かめを足す（実装の MR）。
+- 本番では入らない：`application.yml` の置き場所は、今までどおり `classpath:db/migration` だけ。
+- 次の文書にも、備品が入ることを足す：`はじめての環境構築ガイド.md` の「テーブルと開発用のユーザが自動で作られる」の所（実装の MR で）。
 
 ## 5. 入力チェック
 
@@ -1122,3 +1129,4 @@ EquipmentManagementSystem_Client/
 | v1.38 | 2026-12-07 | ZPOP-452（ZPOP-451）：3.22 の「すでにある API・部品」を、実際の数（44クラス）に直し、criteria.md（Criteria クラスのメソッドの一覧と、44クラスの対応表）へのリンクを足した。10章に No.32〜34 を足した。詳細設計だけの変更で、common の部品は変えていない |
 | v1.39 | 2026-12-12 | ZPOP-193：3.23（デッドロックは許さない：行を押さえる順番の決まり）を足した。3.20 の「行を押さえる順」に、B-02 の例外を書き足した。10章に No.35 を足した。3.6 に、デッドロックのときの返し方（503）を足した。C-04 の詳細設計と同じ MR で出す |
 | v1.40 | 2026-12-13 | ZPOP-456：4章に、開発用の備品（R__dev_equipment.sql。開発（dev）だけ。26件）を足した。テスト・本番には入れない。API・画面の動きは変えていない |
+| v1.41 | 2026-12-13 | ZPOP-456：開発用の備品の設計を、独立レビューの指摘で直した（管理番号を、画面設計のとおり、種別の頭文字に合わせた A001 などの形にした。R__ が動くのは「起動のたび」ではなく「初めてと中身が変わったとき」に直した。消された種別には備品を入れない。照合順序（COLLATE）・DevDataProfileTest の直し方・SQL の列を書いた。表の「試すこと」を直した）。設定の表に行、Jira 欄に ZPOP-456 を足した |
