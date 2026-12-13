@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="H-06 権限項目の一覧" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-13T08:39:55.360Z" hostname="DESKTOP-32H5PQ0" time="0.134">
+  <properties/>
+  <testcase name="返す件数は、データベースの権限項目の件数（18件）と同じ" classname="jp.co.highjunk.equipment.api.role.search.itemlist.RoleSearchItemListApiTest" time="0.004"/>
+  <testcase name="成功：200。data は権限項目の配列で18件。コード・名前・区分が、データ設計 5.3 の表の上から順どおり" classname="jp.co.highjunk.equipment.api.role.search.itemlist.RoleSearchItemListApiTest" time="0.004"/>
+  <testcase name="ログインしていなければ 401（ログインしてください。）。data・errors は null" classname="jp.co.highjunk.equipment.api.role.search.itemlist.RoleSearchItemListApiTest" time="0.002"/>
+  <testcase name="PERMISSION_VIEW だけを持つ人：200" classname="jp.co.highjunk.equipment.api.role.search.itemlist.RoleSearchItemListApiTest" time="0.002"/>
+  <testcase name="読むだけ：呼んでも、権限項目・権限・権限と項目の対応の中身は変わらない" classname="jp.co.highjunk.equipment.api.role.search.itemlist.RoleSearchItemListApiTest" time="0.003"/>
+  <testcase name="並びは、コードの順や入れた順ではなく、並び順（sort_order）：sort_order を入れ替えると、返す順も変わる" classname="jp.co.highjunk.equipment.api.role.search.itemlist.RoleSearchItemListApiTest" time="0.007"/>
+  <testcase name="PERMISSION_MANAGE だけを持つ人：200（どちらか1つあれば呼べる）" classname="jp.co.highjunk.equipment.api.role.search.itemlist.RoleSearchItemListApiTest" time="0.003"/>
+  <testcase name="両方を持つ人：200" classname="jp.co.highjunk.equipment.api.role.search.itemlist.RoleSearchItemListApiTest" time="0.003"/>
+  <testcase name="1件の項目は code・name・group の3つだけ（sortOrder など、決めていない項目を返さない）" classname="jp.co.highjunk.equipment.api.role.search.itemlist.RoleSearchItemListApiTest" time="0.003"/>
+  <testcase name="ROLE_ を付けた名前（ROLE_PERMISSION_VIEW）は、権限項目 PERMISSION_VIEW とは別のもの：403（データ設計 5.3 の注）" classname="jp.co.highjunk.equipment.api.role.search.itemlist.RoleSearchItemListApiTest" time="0.002"/>
+  <testcase name="PERMISSION_VIEW・PERMISSION_MANAGE のどちらもない人：403（この操作を行う権限がありません。）。data・errors は null" classname="jp.co.highjunk.equipment.api.role.search.itemlist.RoleSearchItemListApiTest" time="0.002"/>
+  <testcase name="data は配列そのまま。page・size を付けても、ページ分けをせず18件すべてを返す" classname="jp.co.highjunk.equipment.api.role.search.itemlist.RoleSearchItemListApiTest" time="0.003"/>
+  <testcase name="権限項目を1つも持たない人（ROLE_USER だけ）：403（ログインはしているので 401 ではない）" classname="jp.co.highjunk.equipment.api.role.search.itemlist.RoleSearchItemListApiTest" time="0.002"/>
+  <system-out><![CDATA[2026-12-13T17:39:55.362+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.role.search.itemlist.RoleSearchItemListApiTest]: RoleSearchItemListApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T17:39:55.448+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.role.search.itemlist.RoleSearchItemListApiTest
+2026-12-13T17:39:55.449+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.role.search.itemlist.RoleSearchItemListApiTest]: RoleSearchItemListApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T17:39:55.450+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.role.search.itemlist.RoleSearchItemListApiTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
