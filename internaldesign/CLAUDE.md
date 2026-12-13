@@ -42,7 +42,7 @@ Claude Code が毎回読む決まり。人が読んでも分かるように書�
 
 - 使わないもの：Docker、AI機能、メール送信（お知らせはすべてSlackのDM）。
 - ライブラリの版は build.gradle・package.json のとおり。勝手に上げ下げしない。**新しく足すときは、人に確かめる。** Spring Security は 6.4.4・6.3.8 以降。
-- 使ってよいライブラリ。サーバー：Spring Boot（Web・Security・Validation）、MyBatis、Flyway、MySQL Connector/J、Slack Java SDK、Lombok、MyBatis Generator、ArchUnit（構造のテスト用）。画面：Vite、React Router、MUI、Playwright。TanStack Query と React Hook Form は使わない。
+- 使ってよいライブラリ。サーバー：Spring Boot（Web・Security・Validation）、MyBatis、Flyway、MySQL Connector/J、Slack Java SDK、Lombok、MyBatis Generator、ArchUnit（構造のテスト用）、JaCoCo（カバレッジ率を測る。Gradle の jacoco プラグイン。2026-12-13 に人が足した。ZPOP-457）。画面：Vite、React Router、MUI、Playwright。TanStack Query と React Hook Form は使わない。
 - Java の `record` は使わない。値の入れ物は、普通のクラスに Lombok（`@Getter`・`@AllArgsConstructor` など）を付ける。Lombok は、読みやすくなるなら、どのクラスでも使ってよい。Eclipse には各自 Lombok を入れる（環境構築手順書.md）。
 
 ## 4. リポジトリとフォルダの構成
