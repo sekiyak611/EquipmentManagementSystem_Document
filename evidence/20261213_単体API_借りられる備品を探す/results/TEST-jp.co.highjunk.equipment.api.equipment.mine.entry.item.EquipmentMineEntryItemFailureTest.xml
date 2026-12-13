@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="B-02 備品を借りる：途中で失敗したとき" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-13T09:51:44.646Z" hostname="DESKTOP-32H5PQ0" time="2.383">
+  <properties/>
+  <testcase name="貸出履歴を足すとき、重複禁止（uk_loans_active_equipment_id）に当たった：409（この備品はすでに貸し出されています）。貸出履歴も備品も、何も変わらない" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemFailureTest" time="0.032"/>
+  <testcase name="貸出履歴を足すとき、別の重複禁止に当たった：409 にせず、DuplicateKeyException のまま通す（500 になる）。何も変わらない" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemFailureTest" time="0.016"/>
+  <testcase name="貸出履歴を足したあと、備品の更新で失敗した：足した貸出履歴も元に戻る（1つのまとまり）" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemFailureTest" time="0.02"/>
+  <testcase name="作った貸出履歴が、最新の一覧に見つからない（起きないはず）：IllegalStateException（500）。足した貸出履歴も、備品の更新も、元に戻る" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemFailureTest" time="0.027"/>
+  <system-out><![CDATA[2026-12-13T18:51:44.646+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemFailureTest]: EquipmentMineEntryItemFailureTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T18:51:44.648+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemFailureTest
+2026-12-13T18:51:44.648+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemFailureTest]: EquipmentMineEntryItemFailureTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T18:51:44.648+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.testsupport.EquipmentMineLockTestBase]: EquipmentMineLockTestBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T18:51:44.649+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemFailureTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-13T18:51:44.665+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.e.i.EquipmentMineEntryItemFailureTest - Starting EquipmentMineEntryItemFailureTest using Java 21.0.1 with PID 16840 (started by kaito in F:\development\workspace\wt-srv-b05-ut)
+2026-12-13T18:51:44.665+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.e.i.EquipmentMineEntryItemFailureTest - The following 1 profile is active: "test"
+2026-12-13T18:51:45.137+09:00 INFO  userId=- [Test worker] com.zaxxer.hikari.HikariDataSource - HikariPool-6 - Starting...
+2026-12-13T18:51:45.146+09:00 INFO  userId=- [Test worker] com.zaxxer.hikari.pool.HikariPool - HikariPool-6 - Added connection com.mysql.cj.jdbc.ConnectionImpl@3b9f1481
+2026-12-13T18:51:45.146+09:00 INFO  userId=- [Test worker] com.zaxxer.hikari.HikariDataSource - HikariPool-6 - Start completed.
+2026-12-13T18:51:45.146+09:00 INFO  userId=- [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:mysql://localhost:3306/equipment_test?connectionTimeZone=%2B09:00&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8 (MySQL 8.4)
+2026-12-13T18:51:45.156+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully dropped pre-schema database level objects (execution time 00:00.000s)
+2026-12-13T18:51:45.601+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully cleaned schema `equipment_test` (execution time 00:00.443s)
+2026-12-13T18:51:45.604+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully cleaned schema `equipment_test` (execution time 00:00.002s)
+2026-12-13T18:51:45.605+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully dropped post-schema database level objects (execution time 00:00.000s)
+2026-12-13T18:51:45.606+09:00 INFO  userId=- [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:mysql://localhost:3306/equipment_test?connectionTimeZone=%2B09:00&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8 (MySQL 8.4)
+2026-12-13T18:51:45.618+09:00 INFO  userId=- [Test worker] o.f.c.i.s.JdbcTableSchemaHistory - Schema history table `equipment_test`.`flyway_schema_history` does not exist yet
+2026-12-13T18:51:45.619+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbValidate - Successfully validated 4 migrations (execution time 00:00.004s)
+2026-12-13T18:51:45.624+09:00 INFO  userId=- [Test worker] o.f.c.i.s.JdbcTableSchemaHistory - Creating Schema History table `equipment_test`.`flyway_schema_history` ...
+2026-12-13T18:51:45.686+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Current version of schema `equipment_test`: << Empty Schema >>
+2026-12-13T18:51:45.689+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` to version "1 - create tables"
+2026-12-13T18:51:46.311+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` to version "2 - insert initial data"
+2026-12-13T18:51:46.334+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` to version "3 - insert holidays"
+2026-12-13T18:51:46.362+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` with repeatable migration "dev users"
+2026-12-13T18:51:46.374+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Successfully applied 4 migrations to schema `equipment_test`, now at version v3 (execution time 00:00.630s)
+2026-12-13T18:51:46.833+09:00 INFO  userId=- [Test worker] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name rememberMeUserDetailsService
+2026-12-13T18:51:46.858+09:00 INFO  userId=- [Test worker] o.s.b.w.a.WelcomePageHandlerMapping - Adding welcome page: class path resource [static/index.html]
+2026-12-13T18:51:46.932+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.e.i.EquipmentMineEntryItemFailureTest - Started EquipmentMineEntryItemFailureTest in 2.282 seconds (process running for 68.554)
+2026-12-13T18:51:47.017+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=2, managementNo=EFAIL4）
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

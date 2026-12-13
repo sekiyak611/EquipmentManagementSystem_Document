@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta http-equiv="x-ua-compatible" content="IE=edge"/>
+<title>Test results - jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest</title>
+<link href="../css/base-style.css" rel="stylesheet" type="text/css"/>
+<link href="../css/style.css" rel="stylesheet" type="text/css"/>
+<script src="../js/report.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="content">
+<div class="breadcrumbs">
+<a class="breadcrumb" href="../index.html">all</a> &gt; 
+<span class="breadcrumb">jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest</span>
+</div>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="successGroup" href="#">Gradle Test Run :test</a>
+</li>
+</ul>
+<div class="tab">
+<h2>Gradle Test Run :test</h2>
+<h1>B-02 備品を借りる</h1>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="" href="#">summary</a>
+</li>
+<li>
+<a class="" href="#">standard output</a>
+</li>
+</ul>
+<div class="tab">
+<h2>summary</h2>
+<div>
+<div class="summary">
+<table>
+<tr>
+<td>
+<div class="summaryGroup">
+<table>
+<tr>
+<td>
+<div class="infoBox">
+<div class="counter">15</div>
+<p>tests</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>failures</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>skipped</p>
+</div>
+</td>
+<td>
+<div class="infoBox duration">
+<div class="counter">0.351s</div>
+<p>duration</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</td>
+<td>
+<div class="infoBox success successRate">
+<div class="percent">100%</div>
+<p>successful</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<table class="test-results sortable">
+<thead>
+<tr>
+<th>Child</th>
+<th>Name</th>
+<th data-sort-default="desc">Tests</th>
+<th data-sort-default="desc">Failures</th>
+<th data-sort-default="desc">Skipped</th>
+<th data-sort-default="desc">Duration</th>
+<th>Success rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="success">すでに貸し出されている：409（この備品はすでに貸し出されています）。ほかの人が借りていても、自分が借りていても同じ。何も変わらない</td>
+<td class="path">alreadyLent()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="12">0.012s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">equipmentId がない・null・数でない、日付の形が違う、JSON が壊れている、本文がない：errors なしの 400（入力内容に誤りがあります）。何も変わらない</td>
+<td class="path">badShape()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="16">0.016s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="borrow().html">借りる：201。借用者はログインしている人、貸出日は今日、返却予定日はそのまま。備品の最終確認日が今日・version+1・更新日時・更新者。data は B-01 の items の1件と同じ形</a>
+</td>
+<td class="path">borrow()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="15">0.015s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="borrowAgain().html">返済済みの備品・取り消された貸出履歴のある備品は、また借りられる。前の貸出履歴は変わらず、新しい行が増える</a>
+</td>
+<td class="path">borrowAgain()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="21">0.021s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="borrowWithoutDueOn().html">返却予定日は、なくても借りられる（項目なし・null）。null で返り、貸出履歴の due_on も空</a>
+</td>
+<td class="path">borrowWithoutDueOn()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="23">0.023s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">返却予定日が今日より前：400。errors に入力欄 dueOn の文。何も変わらない</td>
+<td class="path">dueOnBeforeToday()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="8">0.008s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="dueOnToday().html">返却予定日が今日なら借りられる（境界）。overdue は false</a>
+</td>
+<td class="path">dueOnToday()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="10">0.010s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="ignoresLentOnAndUser().html">貸出日・借用者は受け取らない：送っても使わず、貸出日は今日、借用者はログインしている人</a>
+</td>
+<td class="path">ignoresLentOnAndUser()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="18">0.018s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="loanIdMatchesAndNullable().html">返した loanId は、作った貸出履歴の ID。メーカー・モデルがない備品は null で返る</a>
+</td>
+<td class="path">loanIdMatchesAndNullable()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="12">0.012s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">CSRF の合言葉がない：403（権限がない文）。備品も貸出履歴も変わらない</td>
+<td class="path">noCsrfToken()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="10">0.010s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">LOAN_SELF がない：403（権限がない文）。備品も貸出履歴も変わらない</td>
+<td class="path">noPermission()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="9">0.009s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">管理中でない（廃棄・不明）・削除された・ない備品：400（この備品は借りられません）。貸出履歴は増えない</td>
+<td class="path">notBorrowable()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="18">0.018s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">ログインしていない：401（ログインしてください）</td>
+<td class="path">notLoggedIn()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="3">0.003s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">守れないものが2つ以上あるとき、先のものを返す：管理中でない → 貸出中 → 返却予定日</td>
+<td class="path">order()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="15">0.015s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="soumuBorrowsOwn().html">総務も、この API では自分の分だけ借りる（借用者は総務本人）</a>
+</td>
+<td class="path">soumuBorrowsOwn()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="11">0.011s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="tab">
+<h2>standard output</h2>
+<span class="code">
+<div class="clipboard-copy-btn-container">
+<button class="clipboard-copy-btn" aria-label="Copy to clipboard" data-copy-element-id="root-0-test-stdout-jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest">Copy</button>
+</div>
+<pre id="root-0-test-stdout-jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest">2026-12-13T18:51:44.294+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest]: EquipmentMineEntryItemApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T18:51:44.440+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest
+2026-12-13T18:51:44.440+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest]: EquipmentMineEntryItemApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T18:51:44.440+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.testsupport.EquipmentMineApiTestBase]: EquipmentMineApiTestBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T18:51:44.441+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest
+</pre>
+</span>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<p>
+<div>
+<label class="hidden" id="label-for-line-wrapping-toggle" for="line-wrapping-toggle">Wrap lines
+<input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
+</label>
+</div>Generated by 
+<a href="https://www.gradle.org">Gradle 9.8.2</a> at 2026/12/13 18:52:17</p>
+</div>
+</div>
+</body>
+</html>

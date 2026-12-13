@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="B-05 借りられる備品を探す：読まなくてよいときは読まない" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-13T09:51:54.505Z" hostname="DESKTOP-32H5PQ0" time="2.058">
+  <properties/>
+  <testcase name="借りられる備品が0件：備品も種別も読まない" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemSkipReadApiTest" time="0.016"/>
+  <testcase name="このページに備品がある：備品を読み、種別の名前は1回でまとめて読む" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemSkipReadApiTest" time="0.01"/>
+  <testcase name="最後のページより後ろ：数だけ読み、備品も種別も読まない。page が int の最大でも同じ" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemSkipReadApiTest" time="0.01"/>
+  <system-out><![CDATA[2026-12-13T18:51:54.507+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemSkipReadApiTest]: EquipmentMineSearchAvailableItemSkipReadApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T18:51:54.508+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemSkipReadApiTest
+2026-12-13T18:51:54.509+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemSkipReadApiTest]: EquipmentMineSearchAvailableItemSkipReadApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T18:51:54.509+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.testsupport.EquipmentMineApiTestBase]: EquipmentMineApiTestBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T18:51:54.509+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemSkipReadApiTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-13T18:51:54.526+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.s.a.EquipmentMineSearchAvailableItemSkipReadApiTest - Starting EquipmentMineSearchAvailableItemSkipReadApiTest using Java 21.0.1 with PID 16840 (started by kaito in F:\development\workspace\wt-srv-b05-ut)
+2026-12-13T18:51:54.526+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.s.a.EquipmentMineSearchAvailableItemSkipReadApiTest - The following 1 profile is active: "test"
+2026-12-13T18:51:54.966+09:00 INFO  userId=- [Test worker] com.zaxxer.hikari.HikariDataSource - HikariPool-7 - Starting...
+2026-12-13T18:51:54.975+09:00 INFO  userId=- [Test worker] com.zaxxer.hikari.pool.HikariPool - HikariPool-7 - Added connection com.mysql.cj.jdbc.ConnectionImpl@779d773a
+2026-12-13T18:51:54.975+09:00 INFO  userId=- [Test worker] com.zaxxer.hikari.HikariDataSource - HikariPool-7 - Start completed.
+2026-12-13T18:51:54.975+09:00 INFO  userId=- [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:mysql://localhost:3306/equipment_test?connectionTimeZone=%2B09:00&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8 (MySQL 8.4)
+2026-12-13T18:51:54.985+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully dropped pre-schema database level objects (execution time 00:00.000s)
+2026-12-13T18:51:55.452+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully cleaned schema `equipment_test` (execution time 00:00.465s)
+2026-12-13T18:51:55.454+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully cleaned schema `equipment_test` (execution time 00:00.002s)
+2026-12-13T18:51:55.455+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully dropped post-schema database level objects (execution time 00:00.000s)
+2026-12-13T18:51:55.456+09:00 INFO  userId=- [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:mysql://localhost:3306/equipment_test?connectionTimeZone=%2B09:00&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8 (MySQL 8.4)
+2026-12-13T18:51:55.465+09:00 INFO  userId=- [Test worker] o.f.c.i.s.JdbcTableSchemaHistory - Schema history table `equipment_test`.`flyway_schema_history` does not exist yet
+2026-12-13T18:51:55.465+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbValidate - Successfully validated 4 migrations (execution time 00:00.003s)
+2026-12-13T18:51:55.469+09:00 INFO  userId=- [Test worker] o.f.c.i.s.JdbcTableSchemaHistory - Creating Schema History table `equipment_test`.`flyway_schema_history` ...
+2026-12-13T18:51:55.529+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Current version of schema `equipment_test`: << Empty Schema >>
+2026-12-13T18:51:55.532+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` to version "1 - create tables"
+2026-12-13T18:51:56.097+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` to version "2 - insert initial data"
+2026-12-13T18:51:56.115+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` to version "3 - insert holidays"
+2026-12-13T18:51:56.148+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` with repeatable migration "dev users"
+2026-12-13T18:51:56.160+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Successfully applied 4 migrations to schema `equipment_test`, now at version v3 (execution time 00:00.576s)
+2026-12-13T18:51:56.424+09:00 INFO  userId=- [Test worker] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name rememberMeUserDetailsService
+2026-12-13T18:51:56.449+09:00 INFO  userId=- [Test worker] o.s.b.w.a.WelcomePageHandlerMapping - Adding welcome page: class path resource [static/index.html]
+2026-12-13T18:51:56.488+09:00 INFO  userId=- [Test worker] o.s.b.t.m.w.SpringBootMockServletContext - Initializing Spring TestDispatcherServlet ''
+2026-12-13T18:51:56.488+09:00 INFO  userId=- [Test worker] o.s.t.w.s.TestDispatcherServlet - Initializing Servlet ''
+2026-12-13T18:51:56.489+09:00 INFO  userId=- [Test worker] o.s.t.w.s.TestDispatcherServlet - Completed initialization in 1 ms
+2026-12-13T18:51:56.525+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.s.a.EquipmentMineSearchAvailableItemSkipReadApiTest - Started EquipmentMineSearchAvailableItemSkipReadApiTest in 2.014 seconds (process running for 78.146)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

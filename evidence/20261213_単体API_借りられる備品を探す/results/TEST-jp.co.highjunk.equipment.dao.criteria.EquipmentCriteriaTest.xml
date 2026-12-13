@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="EquipmentCriteria" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-13T09:52:15.162Z" hostname="DESKTOP-32H5PQ0" time="0.169">
+  <properties/>
+  <testcase name="listAvailableBySearch：管理番号の順に、offset 件を飛ばして limit 件読む。借りる画面で選ぶ列だけ読む（シリアルNo・購入日などは入らない）" classname="jp.co.highjunk.equipment.dao.criteria.EquipmentCriteriaTest" time="0.009"/>
+  <testcase name="countAvailableBySearch：キーワードの ESCAPE の ! は、管理番号・メーカー・モデルのどの列でも効く（% を文字として探せる）" classname="jp.co.highjunk.equipment.dao.criteria.EquipmentCriteriaTest" time="0.008"/>
+  <testcase name="countAvailableBySearch・listAvailableBySearch：管理中で削除されていない備品だけ。廃棄・不明・削除済みは数えず、出さない。種別で絞れる（B-05 の7章）" classname="jp.co.highjunk.equipment.dao.criteria.EquipmentCriteriaTest" time="0.01"/>
+  <testcase name="insert：1 を返し、作った id が row に入る。同じ管理番号は DuplicateKeyException がそのまま通る" classname="jp.co.highjunk.equipment.dao.criteria.EquipmentCriteriaTest" time="0.008"/>
+  <testcase name="listManagedByIds：管理中で削除されていない備品だけ返す。管理中でないもの・削除済み・ないIDは出ない。空なら空" classname="jp.co.highjunk.equipment.dao.criteria.EquipmentCriteriaTest" time="0.008"/>
+  <testcase name="listByIdsForUpdate：削除されていない備品を、ID の昇順で返す。空なら空" classname="jp.co.highjunk.equipment.dao.criteria.EquipmentCriteriaTest" time="0.007"/>
+  <testcase name="updateByIdAndVersion：id と version が合う行だけ、全部の列を書き換えて 1 を返す。version が違う・削除済み・ないIDは 0（例外にしない）。生成列（管理番号の重複防止）は書き換えない" classname="jp.co.highjunk.equipment.dao.criteria.EquipmentCriteriaTest" time="0.01"/>
+  <testcase name="findById・findByIdForUpdate・existsById：削除されていない備品だけを見つける。削除済み・ないIDは null・false" classname="jp.co.highjunk.equipment.dao.criteria.EquipmentCriteriaTest" time="0.007"/>
+  <testcase name="countBySearch・listBySearch：lentEquipmentIds が null なら貸出で絞らない。削除済みは数えず、出さない" classname="jp.co.highjunk.equipment.dao.criteria.EquipmentCriteriaTest" time="0.007"/>
+  <testcase name="listAvailableBySearch：offset が int を超えても（long で渡す）、エラーにならず空を返す" classname="jp.co.highjunk.equipment.dao.criteria.EquipmentCriteriaTest" time="0.005"/>
+  <testcase name="countAvailableBySearch・listAvailableBySearch：貸出中の備品の ID を除く。null・空なら除かない（空でも SQL が壊れない）" classname="jp.co.highjunk.equipment.dao.criteria.EquipmentCriteriaTest" time="0.008"/>
+  <testcase name="markDeleted：1 を返して論理削除する。すでに削除済み・ないIDは 0（例外にしない）" classname="jp.co.highjunk.equipment.dao.criteria.EquipmentCriteriaTest" time="0.007"/>
+  <testcase name="markConfirmed：確認日・version・更新者を書き換えて 1 を返す。削除済み・ないIDは 0（例外にしない）" classname="jp.co.highjunk.equipment.dao.criteria.EquipmentCriteriaTest" time="0.008"/>
+  <testcase name="countAvailableBySearch・listAvailableBySearch：キーワード（LIKE の形）は、管理番号・メーカー・モデルを小文字にそろえて比べる。シリアルNo・メモには当たらない。ESCAPE の ! が効く" classname="jp.co.highjunk.equipment.dao.criteria.EquipmentCriteriaTest" time="0.01"/>
+  <testcase name="countGroupByCategoryId：種別ごとの、削除されていない備品の数。削除済みは数えない" classname="jp.co.highjunk.equipment.dao.criteria.EquipmentCriteriaTest" time="0.009"/>
+  <testcase name="countByCategoryId：その種別の、削除されていない備品の数。削除済みは数えない" classname="jp.co.highjunk.equipment.dao.criteria.EquipmentCriteriaTest" time="0.007"/>
+  <testcase name="countBySearch・listBySearch：貸出中の備品の ID（lentEquipmentIds）が空なら、SQL を出さず 0・空を返す（criteria.md 6章 No.3）" classname="jp.co.highjunk.equipment.dao.criteria.EquipmentCriteriaTest" time="0.005"/>
+  <testcase name="markConfirmedByIds：送った備品だけ、SQL の中で version を 1 増やして書き換え、件数を返す。削除済みは書き換えない。空なら 0" classname="jp.co.highjunk.equipment.dao.criteria.EquipmentCriteriaTest" time="0.019"/>
+  <testcase name="existsByManagementNo：削除されていない備品の管理番号だけ true。削除済みの管理番号は false" classname="jp.co.highjunk.equipment.dao.criteria.EquipmentCriteriaTest" time="0.008"/>
+  <system-out><![CDATA[2026-12-13T18:52:15.163+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.dao.criteria.EquipmentCriteriaTest]: EquipmentCriteriaTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T18:52:15.163+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.dao.criteria.EquipmentCriteriaTest
+2026-12-13T18:52:15.164+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.dao.criteria.EquipmentCriteriaTest]: EquipmentCriteriaTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T18:52:15.164+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.testsupport.CriteriaTestBase]: CriteriaTestBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T18:52:15.164+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.dao.criteria.EquipmentCriteriaTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
