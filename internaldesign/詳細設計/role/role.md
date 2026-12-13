@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.1 2026-11-28 |
+| 版 | v1.2 2026-12-13 |
 | Jira | ZPOP-95（H-02）、ZPOP-99（H-06） |
 | 状態 | 作成中（H-02・H-06 の分だけ。ほかの API・画面は、それぞれの詳細設計の工程で足す） |
 | もとにした設計書 | 機能一覧.md v1.2 の4章（F-14・F-15）・8章、API設計.md v1.5 の3.8、データ設計.md v1.0 の2章・5.2〜5.4、権限の対応表.md v1.1 の6章 |
@@ -75,7 +75,8 @@ API ごとのパッケージ（api.role の下。その中を controller・servi
 |---|---|---|---|
 | dao.mapper | RoleMapper（XML は src/main/resources/jp/co/highjunk/equipment/dao/mapper/） | roles を読む | H-02 |
 | dao.mapper | RolePermissionMapper | role_permissions を読む | H-02 |
-| dao.mapper | PermissionMapper | permissions を読む（H-02 は並び順のため。H-06 は一覧そのもの） | H-02、H-06 |
+| dao.mapper | PermissionMapper | permissions を読む（H-02 は並び順のため。H-06 は一覧そのもの）。ServiceImpl は直接使わず、PermissionCriteria の中で使う | H-02、H-06 |
+| dao.criteria | PermissionCriteria | ServiceImpl が、権限項目を読むために呼ぶ。H-02 は `listByCodesOrdered`（コードで絞って並び順で）、H-06 は `listAllOrdered`（全件を並び順で。ZPOP-306 で足した。criteria.md 4.6） | H-02、H-06 |
 | dao.entity | Role、RoleExample、RolePermission、RolePermissionExample、Permission、PermissionExample | テーブルの1行の形と、取得の条件 | H-02、H-06 |
 | dao.mapper.custom | なし | | |
 
@@ -122,3 +123,4 @@ API ごとのパッケージ（api.role の下。その中を controller・servi
 |---|---|---|
 | v1.0 | 2026-11-28 | 初版（ZPOP-95。H-02 の分） |
 | v1.1 | 2026-11-28 | H-06 の分を足した（ZPOP-99。版・Jira・状態、1.1・1.2・1.3、2章の頭の文・2.1・2.2、3章、4章） |
+| v1.2 | 2026-12-13 | ZPOP-306：H-06 の実装で、使う dao の表（2.1）に、dao.criteria の PermissionCriteria の行を足した（H-02 の分も含む）。ほかの Mapper の行（RoleMapper・RolePermissionMapper）は、直していない |
