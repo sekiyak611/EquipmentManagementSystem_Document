@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.3 2026-12-12 |
+| 版 | v1.4 2026-12-13 |
 | Jira | ZPOP-451（子：ZPOP-452 詳細設計、ZPOP-453 実装、ZPOP-454 単体テスト） |
 | 状態 | 作成中 |
 | もとにした設計書 | common.md v1.37 の3.22（決まり）と10章 No.29〜31、CLAUDE.md 4.1・5章（`.claude/rules/java.md`）。この資料は、設計書の「何を作るか」を変えない（API の返す値・メッセージ・状態コードは変えない） |
@@ -167,6 +167,7 @@ C-05 で作成済みの1つ（`countLentByEquipmentId`）は、そのまま。�
 | `RoleCriteria#existsById(long id)` | RoleMapper#countByExample：`andIdEqualTo(id).andDeletedAtIsNull()` が 1 以上 | boolean | RoleExistsCheck |
 | `RoleCriteria#listByIdsIncludingDeleted(Collection<Long> ids)` | RoleMapper#selectByExample：`andIdIn(ids)`（削除済みも読む。G-01 の7章 No.3） | List&lt;Role&gt;。空なら SQL を出さず空 | G-01 ServiceImpl |
 | `PermissionCriteria#listByCodesOrdered(Collection<String> codes)` | PermissionMapper#selectByExample：`andCodeIn(codes)`、並び `sort_order`（権限項目の並び順。今の ORDER_BY を移す） | List&lt;Permission&gt;。空なら SQL を出さず空 | H-02 ServiceImpl、LoginUserInfoAssembler |
+| `PermissionCriteria#listAllOrdered()` | PermissionMapper#selectByExample：条件なし（permissions に deleted_at はない）、並び `sort_order`（`listByCodesOrdered` と同じ ORDER_BY の文字を使う） | List&lt;Permission&gt;（18件） | H-06 ServiceImpl（RoleSearchItemListServiceImpl。新しい API なので、5章の「直す44クラス」には入れない） |
 | `RolePermissionCriteria#listPermissionCodesByRoleId(long roleId)` | RolePermissionMapper#selectByExample：`andRoleIdEqualTo(roleId)`。コードだけを取り出す | List&lt;String&gt; | H-02 ServiceImpl、LoginUserInfoAssembler、LoginUserRefresherImpl |
 
 ### 4.7 HolidayCriteria・PersistentLoginCriteria・HealthCriteria
@@ -290,7 +291,7 @@ C-05 で直した EquipmentExistsCheck・EquipmentNotLentCheck は、対象外�
 | common.md 10章 | この MR | No.32〜34 を足す（9章） |
 | 各 API の詳細設計の7章（A-01〜A-07・A-08・K-01〜K-04・C-01・C-02・C-03・C-06・B-03・B-04・G-01・G-07・H-02） | この MR | 7章の最初に、「Mapper のメソッドの列は、Criteria クラスの中で呼ぶもの。Criteria クラスのメソッドは criteria.md が正本」の注を足す（表は書き直さない。9章 No.1） |
 | 詳細設計/README.md | この MR | 2章の構成図に criteria.md を足す |
-| まだ実装がない API の詳細設計（B-01・B-02・B-05・H-06）の7章 | この MR（注）と、それぞれの実装の工程 | 注を足す（読み替えは同じ）。実装のときは、Criteria クラスで書く（4章のメソッドを使い、足りなければ足して、この資料も直す）。そのとき、7章の表を、Criteria クラスのメソッドの形に直してよい |
+| まだ実装がない API の詳細設計（B-01・B-02・B-05）の7章 | この MR（注）と、それぞれの実装の工程 | 注を足す（読み替えは同じ）。実装のときは、Criteria クラスで書く（4章のメソッドを使い、足りなければ足して、この資料も直す）。そのとき、7章の表を、Criteria クラスのメソッドの形に直してよい。H-06 は、実装した（ZPOP-306。v1.4）ので、`listAllOrdered` を足し、7章の表を Criteria の形に直した |
 | common.md の3.10〜3.20 に残る Mapper の名前（LoginUserRefresher・passwordlink・HolidayCalendar・チェック用アノテーションなど） | この MR | 3.22 に「同じ読み替え」を1行足した。書き直さない（実装のあと、コードと突き合わせるときに、必要な所だけ直す） |
 | `.claude/rules/java.md` | 実装の MR（ZPOP-453） | ①「今ある API は、別の作業で直す（直すまで、ArchitectureTest の例外の一覧に入れている）」を、「すべて Criteria クラス経由。例外は MyBatisConfig だけ」に直す。②名前の付け方（5章）の動詞に、`mark…`（`markDeleted`・`markConfirmed`・`markReturned`・`markUsed`）・`lock…`・`increment…`・`reset…`・`change…`・`revoke…`・`delete…` を足し、`HealthCriteria`（テーブルなしの例外）を足す。③AI の案（common.md 10章 No.31）は、人の確認が済んだら「決めた」に直す |
 
@@ -330,3 +331,4 @@ C-05 で直した EquipmentExistsCheck・EquipmentNotLentCheck は、対象外�
 | v1.1 | 2026-12-07 | 人の確認が済んだものを「済」にした：判断 No.1（7章を書き直さず criteria.md を正本にする）、No.9（deleteAll を縛らない）、No.10（common・dao.criteria・api をまとめて変える）、No.8（3.22 にない動詞の名前）、No.2（HealthCriteria を作る）。No.3〜7 は、まだ（MR の「とくに確認してほしい点」に書く） |
 | v1.2 | 2026-12-07 | 人の確認が済んだものを「済」にした：判断 No.3・4（`findById` は削除済みを「ない」として扱う。`LoginRememberMe`・`LoginFailureRecorder` もそのまま）、No.5（新しいテストは実装の MR に入れず、単体テストで書く。ZPOP-454 で65件を書いた）、No.6（空のリストの確認が、呼ぶ側と二重でも残してよい）、No.7（`lockAccount`・`resetFailedLoginCount` に `IncludingDeleted` を付けない）。この資料の判断 No.1〜10 は、これで全部「済」（common.md 10章 No.30・31 の人の確認は、別） |
 | v1.3 | 2026-12-12 | C-04（ZPOP-71。ZPOP-193）で、EquipmentCriteria に updateByIdAndVersion を足した（4.4）。A-06 の順番（ユーザの行を先に）・K-04 の備品を数える読み（普通の読み方）を、デッドロックを許さない決まり（common.md 3.23）に合わせて直した（5章・6章。コードの直しはServer の MR #63（Draft））。ほかは変えていない |
+| v1.4 | 2026-12-13 | H-06（ZPOP-99。ZPOP-306）の実装で、PermissionCriteria に `listAllOrdered()` を足した（4.6）。H-06 は新しい API なので、5章の「直す44クラス」の数は変えていない。8章の表の、まだ実装がない API の行から H-06 を外した（実装したため）。ほかは変えていない |
