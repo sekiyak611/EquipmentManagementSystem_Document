@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="B-02 備品を借りる" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-13T09:51:44.293Z" hostname="DESKTOP-32H5PQ0" time="0.351">
+  <properties/>
+  <testcase name="ログインしていない：401（ログインしてください）" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest" time="0.003"/>
+  <testcase name="CSRF の合言葉がない：403（権限がない文）。備品も貸出履歴も変わらない" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest" time="0.01"/>
+  <testcase name="貸出日・借用者は受け取らない：送っても使わず、貸出日は今日、借用者はログインしている人" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest" time="0.018"/>
+  <testcase name="借りる：201。借用者はログインしている人、貸出日は今日、返却予定日はそのまま。備品の最終確認日が今日・version+1・更新日時・更新者。data は B-01 の items の1件と同じ形" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest" time="0.015"/>
+  <testcase name="返済済みの備品・取り消された貸出履歴のある備品は、また借りられる。前の貸出履歴は変わらず、新しい行が増える" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest" time="0.021"/>
+  <testcase name="守れないものが2つ以上あるとき、先のものを返す：管理中でない → 貸出中 → 返却予定日" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest" time="0.015"/>
+  <testcase name="返却予定日は、なくても借りられる（項目なし・null）。null で返り、貸出履歴の due_on も空" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest" time="0.023"/>
+  <testcase name="管理中でない（廃棄・不明）・削除された・ない備品：400（この備品は借りられません）。貸出履歴は増えない" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest" time="0.018"/>
+  <testcase name="LOAN_SELF がない：403（権限がない文）。備品も貸出履歴も変わらない" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest" time="0.009"/>
+  <testcase name="すでに貸し出されている：409（この備品はすでに貸し出されています）。ほかの人が借りていても、自分が借りていても同じ。何も変わらない" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest" time="0.012"/>
+  <testcase name="返却予定日が今日なら借りられる（境界）。overdue は false" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest" time="0.01"/>
+  <testcase name="返却予定日が今日より前：400。errors に入力欄 dueOn の文。何も変わらない" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest" time="0.008"/>
+  <testcase name="総務も、この API では自分の分だけ借りる（借用者は総務本人）" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest" time="0.011"/>
+  <testcase name="返した loanId は、作った貸出履歴の ID。メーカー・モデルがない備品は null で返る" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest" time="0.012"/>
+  <testcase name="equipmentId がない・null・数でない、日付の形が違う、JSON が壊れている、本文がない：errors なしの 400（入力内容に誤りがあります）。何も変わらない" classname="jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest" time="0.016"/>
+  <system-out><![CDATA[2026-12-13T18:51:44.294+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest]: EquipmentMineEntryItemApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T18:51:44.440+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest
+2026-12-13T18:51:44.440+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest]: EquipmentMineEntryItemApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T18:51:44.440+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.testsupport.EquipmentMineApiTestBase]: EquipmentMineApiTestBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T18:51:44.441+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemApiTest
+2026-12-13T18:51:44.464+09:00 INFO  userId=3 [Test worker] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=129, managementNo=B2030）
+2026-12-13T18:51:44.481+09:00 INFO  userId=3 [Test worker] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=130, managementNo=B2010）
+2026-12-13T18:51:44.496+09:00 INFO  userId=3 [Test worker] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=132, managementNo=B2040）
+2026-12-13T18:51:44.503+09:00 INFO  userId=3 [Test worker] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=134, managementNo=B2041）
+2026-12-13T18:51:44.531+09:00 INFO  userId=3 [Test worker] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=137, managementNo=B2020）
+2026-12-13T18:51:44.538+09:00 INFO  userId=3 [Test worker] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=138, managementNo=B2021）
+2026-12-13T18:51:44.591+09:00 INFO  userId=3 [Test worker] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=141, managementNo=B2022）
+2026-12-13T18:51:44.609+09:00 INFO  userId=2 [Test worker] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=142, managementNo=B2031）
+2026-12-13T18:51:44.621+09:00 INFO  userId=3 [Test worker] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=143, managementNo=B2011）
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

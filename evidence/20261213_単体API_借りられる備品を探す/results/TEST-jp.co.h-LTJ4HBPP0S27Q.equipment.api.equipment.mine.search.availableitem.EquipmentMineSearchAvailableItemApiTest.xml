@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="B-05 借りられる備品を探す" tests="26" skipped="0" failures="0" errors="0" timestamp="2026-12-13T09:50:39.710Z" hostname="DESKTOP-32H5PQ0" time="8.317">
+  <properties/>
+  <testcase name="種別で絞れる。種別の名前を、備品ごとに出す" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.66"/>
+  <testcase name="成功：200。items の1件は 9つの項目だけ（備品のID・管理番号・種別・メーカー・モデル・サイズ・解像度・昇降・ピボット）。ページ分けの形は page・size・totalCount・totalPages" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.025"/>
+  <testcase name="ログインしていない：401" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.007"/>
+  <testcase name="キーワードで探さないもの：シリアルNo・メモ・借用者の氏名（借りられる備品に借用者はいないが、返却済みの人の氏名でも見つからない）" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.026"/>
+  <testcase name="返却済み・取り消された貸出履歴だけの備品は、貸出中ではないので出る。返却済みの行と貸出中の行が両方ある備品は、貸出中なので出ない" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.021"/>
+  <testcase name="管理中でない備品は、貸出中の履歴が残っていても出ない（廃棄のまま貸出履歴が残っている場合）" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.016"/>
+  <testcase name="キーワードの前後の空白（全角も）は取り除く。空・空白だけなら、条件にしない" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.026"/>
+  <testcase name="キーワードは、管理番号・メーカー・モデルのどれかに含まれていれば出る。部分一致" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.028"/>
+  <testcase name="借りられる備品がない：200。items は空の配列、totalCount・totalPages は 0" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.012"/>
+  <testcase name="昇降・ピボットは、true（あり）・false（なし）・null（未設定）を、そのまま返す" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.015"/>
+  <testcase name="20件ずつ：25件なら、1ページ目は20件、2ページ目は5件、3ページ目は空。totalCount は25、totalPages は2、size は20" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.039"/>
+  <testcase name="キーワードの % と _ と ! は、ふつうの文字として探す（% は全部に当たらない。_ は1文字に当たらない）" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.031"/>
+  <testcase name="読むだけ：呼んでも、備品・貸出履歴の中身（version・更新日時）は変わらない" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.06"/>
+  <testcase name="出すのは、管理中で、削除されておらず、貸出中でない備品だけ。廃棄・不明・削除済み・貸出中（自分・ほかの人）は出ない" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.028"/>
+  <testcase name="条件を付けないとき、返す件数は、データベースの借りられる備品の数と同じ" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.086"/>
+  <testcase name="page が非常に大きくても（int の最大）、500 にならず、空で返す" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.011"/>
+  <testcase name="ない種別・削除された種別を指しても、誤りにせず、備品の数で返す（ない種別は0件）" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.016"/>
+  <testcase name="LOAN_SELF がない：403" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.014"/>
+  <testcase name="種別をまたぐ結果でも、種別の名前は備品ごとに正しい（種別の名前をまとめて読んで、備品の種別と突き合わせる）" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.016"/>
+  <testcase name="キーワードと種別の両方を付けると、両方に合うものだけ。貸出中の備品は、キーワードに合っても出ない" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.015"/>
+  <testcase name="キーワードは、大文字・小文字を区別しない（どちらで入れても、どちらの備品も見つかる）" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.023"/>
+  <testcase name="一般社員も総務も呼べて、だれが呼んでも同じ結果（ログインしている人の ID は使わない）" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.025"/>
+  <testcase name="入っていない項目は null で返る（メーカー・モデル・サイズ・解像度、昇降・ピボットの未設定）。項目そのものはなくならない" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.013"/>
+  <testcase name="並びは管理番号の順（入れた順・ID の順ではない）" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.013"/>
+  <testcase name="page が 1 より小さい・数でない、categoryId が数でない、page が int を超える：400（入力内容に誤りがあります。errors なし）" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.018"/>
+  <testcase name="ちょうど20件：1ページだけ（totalPages は1）。21件目から2ページ目" classname="jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest" time="0.029"/>
+  <system-out><![CDATA[18:50:39.906 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest]: EquipmentMineSearchAvailableItemApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:50:40.158 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest
+18:50:40.236 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest]: EquipmentMineSearchAvailableItemApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:50:40.236 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [jp.co.highjunk.equipment.testsupport.EquipmentMineApiTestBase]: EquipmentMineApiTestBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:50:40.240 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.mine.search.availableitem.EquipmentMineSearchAvailableItemApiTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-13T18:50:40.646+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.s.a.EquipmentMineSearchAvailableItemApiTest - Starting EquipmentMineSearchAvailableItemApiTest using Java 21.0.1 with PID 16840 (started by kaito in F:\development\workspace\wt-srv-b05-ut)
+2026-12-13T18:50:40.647+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.s.a.EquipmentMineSearchAvailableItemApiTest - The following 1 profile is active: "test"
+2026-12-13T18:50:40.900+09:00 INFO  userId=- [background-preinit] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 9.1.5.Final
+2026-12-13T18:50:42.760+09:00 INFO  userId=- [Test worker] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-12-13T18:50:43.068+09:00 INFO  userId=- [Test worker] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@3117ac8d
+2026-12-13T18:50:43.068+09:00 INFO  userId=- [Test worker] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-12-13T18:50:43.098+09:00 INFO  userId=- [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:mysql://localhost:3306/equipment_test?connectionTimeZone=%2B09:00&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8 (MySQL 8.4)
+2026-12-13T18:50:43.527+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully dropped pre-schema database level objects (execution time 00:00.002s)
+2026-12-13T18:50:43.991+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully cleaned schema `equipment_test` (execution time 00:00.462s)
+2026-12-13T18:50:43.997+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully cleaned schema `equipment_test` (execution time 00:00.005s)
+2026-12-13T18:50:43.997+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully dropped post-schema database level objects (execution time 00:00.000s)
+2026-12-13T18:50:44.001+09:00 INFO  userId=- [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:mysql://localhost:3306/equipment_test?connectionTimeZone=%2B09:00&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8 (MySQL 8.4)
+2026-12-13T18:50:44.031+09:00 INFO  userId=- [Test worker] o.f.c.i.s.JdbcTableSchemaHistory - Schema history table `equipment_test`.`flyway_schema_history` does not exist yet
+2026-12-13T18:50:44.036+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbValidate - Successfully validated 4 migrations (execution time 00:00.019s)
+2026-12-13T18:50:44.046+09:00 INFO  userId=- [Test worker] o.f.c.i.s.JdbcTableSchemaHistory - Creating Schema History table `equipment_test`.`flyway_schema_history` ...
+2026-12-13T18:50:44.137+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Current version of schema `equipment_test`: << Empty Schema >>
+2026-12-13T18:50:44.156+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` to version "1 - create tables"
+2026-12-13T18:50:44.834+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` to version "2 - insert initial data"
+2026-12-13T18:50:44.869+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` to version "3 - insert holidays"
+2026-12-13T18:50:44.905+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` with repeatable migration "dev users"
+2026-12-13T18:50:44.924+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Successfully applied 4 migrations to schema `equipment_test`, now at version v3 (execution time 00:00.681s)
+2026-12-13T18:50:45.935+09:00 INFO  userId=- [Test worker] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name rememberMeUserDetailsService
+2026-12-13T18:50:46.208+09:00 INFO  userId=- [Test worker] o.s.b.w.a.WelcomePageHandlerMapping - Adding welcome page: class path resource [static/index.html]
+2026-12-13T18:50:46.570+09:00 INFO  userId=- [Test worker] o.s.b.t.m.w.SpringBootMockServletContext - Initializing Spring TestDispatcherServlet ''
+2026-12-13T18:50:46.570+09:00 INFO  userId=- [Test worker] o.s.t.w.s.TestDispatcherServlet - Initializing Servlet ''
+2026-12-13T18:50:46.576+09:00 INFO  userId=- [Test worker] o.s.t.w.s.TestDispatcherServlet - Completed initialization in 6 ms
+2026-12-13T18:50:46.723+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.s.a.EquipmentMineSearchAvailableItemApiTest - Started EquipmentMineSearchAvailableItemApiTest in 6.423 seconds (process running for 8.346)
+]]></system-out>
+  <system-err><![CDATA[Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\kaito\.gradle\caches\modules-2\files-2.1\net.bytebuddy\byte-buddy-agent\1.18.15\de6980bb799c25bb1fe9e6c434201299cb5e694e\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+]]></system-err>
+</testsuite>

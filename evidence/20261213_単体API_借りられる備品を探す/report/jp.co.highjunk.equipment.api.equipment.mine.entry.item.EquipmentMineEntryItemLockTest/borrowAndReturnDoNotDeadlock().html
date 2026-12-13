@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta http-equiv="x-ua-compatible" content="IE=edge"/>
+<title>Test results - borrowAndReturnDoNotDeadlock()</title>
+<link href="../css/base-style.css" rel="stylesheet" type="text/css"/>
+<link href="../css/style.css" rel="stylesheet" type="text/css"/>
+<script src="../js/report.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="content">
+<div class="breadcrumbs">
+<a class="breadcrumb" href="../index.html">all</a> &gt; 
+<a class="breadcrumb" href="index.html">jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemLockTest</a> &gt; 
+<span class="breadcrumb">borrowAndReturnDoNotDeadlock()</span>
+</div>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="successGroup" href="#">Gradle Test Run :test</a>
+</li>
+</ul>
+<div class="tab">
+<h2>Gradle Test Run :test</h2>
+<h1>借りる（B-02）と返す（B-03）を、同じ備品に、何度同時に動かしても、デッドロック・500・二重貸出にならない。返しが先に確定していれば借りられ、まだなら 409</h1>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="" href="#">summary</a>
+</li>
+<li>
+<a class="" href="#">standard output</a>
+</li>
+</ul>
+<div class="tab">
+<h2>summary</h2>
+<div>
+<div class="summary">
+<table>
+<tr>
+<td>
+<div class="summaryGroup">
+<table>
+<tr>
+<td>
+<div class="infoBox">
+<div class="counter">1</div>
+<p>tests</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>failures</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>skipped</p>
+</div>
+</td>
+<td>
+<div class="infoBox duration">
+<div class="counter">0.524s</div>
+<p>duration</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</td>
+<td>
+<div class="infoBox success successRate">
+<div class="percent">100%</div>
+<p>successful</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="tab">
+<h2>standard output</h2>
+<span class="code">
+<div class="clipboard-copy-btn-container">
+<button class="clipboard-copy-btn" aria-label="Copy to clipboard" data-copy-element-id="root-0-test-stdout-borrowAndReturnDoNotDeadlock()">Copy</button>
+</div>
+<pre id="root-0-test-stdout-borrowAndReturnDoNotDeadlock()">2026-12-13T18:51:48.587+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.e.i.s.EquipmentMineEntryItemServiceImpl - 備品を借りました（loanId=28, managementNo=ELOCK0）
+2026-12-13T18:51:48.622+09:00 INFO  userId=- [pool-27-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=29, managementNo=ELOCKR0）
+2026-12-13T18:51:48.648+09:00 INFO  userId=- [pool-27-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=30, managementNo=ELOCKR1）
+2026-12-13T18:51:48.672+09:00 INFO  userId=- [pool-27-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=31, managementNo=ELOCKR2）
+2026-12-13T18:51:48.697+09:00 INFO  userId=- [pool-27-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=32, managementNo=ELOCKR3）
+2026-12-13T18:51:48.721+09:00 INFO  userId=- [pool-27-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=33, managementNo=ELOCKR4）
+2026-12-13T18:51:48.745+09:00 INFO  userId=- [pool-27-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=34, managementNo=ELOCKR5）
+2026-12-13T18:51:48.768+09:00 INFO  userId=- [pool-27-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=35, managementNo=ELOCKR6）
+2026-12-13T18:51:48.792+09:00 INFO  userId=- [pool-27-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=36, managementNo=ELOCKR7）
+2026-12-13T18:51:48.816+09:00 INFO  userId=- [pool-27-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=37, managementNo=ELOCKR8）
+2026-12-13T18:51:48.839+09:00 INFO  userId=- [pool-27-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=38, managementNo=ELOCKR9）
+2026-12-13T18:51:48.861+09:00 INFO  userId=- [pool-27-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=39, managementNo=ELOCKR10）
+2026-12-13T18:51:48.885+09:00 INFO  userId=- [pool-27-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=40, managementNo=ELOCKR11）
+2026-12-13T18:51:48.909+09:00 INFO  userId=- [pool-27-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=41, managementNo=ELOCKR12）
+2026-12-13T18:51:48.936+09:00 INFO  userId=- [pool-27-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=42, managementNo=ELOCKR13）
+2026-12-13T18:51:48.960+09:00 INFO  userId=- [pool-27-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=43, managementNo=ELOCKR14）
+2026-12-13T18:51:48.984+09:00 INFO  userId=- [pool-27-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=44, managementNo=ELOCKR15）
+2026-12-13T18:51:49.007+09:00 INFO  userId=- [pool-27-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=45, managementNo=ELOCKR16）
+2026-12-13T18:51:49.031+09:00 INFO  userId=- [pool-27-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=46, managementNo=ELOCKR17）
+2026-12-13T18:51:49.056+09:00 INFO  userId=- [pool-27-thread-1] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=47, managementNo=ELOCKR18）
+2026-12-13T18:51:49.081+09:00 INFO  userId=- [pool-27-thread-2] j.c.h.e.a.e.m.u.r.s.EquipmentMineUpdateReturnItemServiceImpl - 備品を返却しました（loanId=48, managementNo=ELOCKR19）
+</pre>
+</span>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<p>
+<div>
+<label class="hidden" id="label-for-line-wrapping-toggle" for="line-wrapping-toggle">Wrap lines
+<input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
+</label>
+</div>Generated by 
+<a href="https://www.gradle.org">Gradle 9.8.2</a> at 2026/12/13 18:52:17</p>
+</div>
+</div>
+</body>
+</html>

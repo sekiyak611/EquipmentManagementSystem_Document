@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta http-equiv="x-ua-compatible" content="IE=edge"/>
+<title>Test results - jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemFailureTest</title>
+<link href="../css/base-style.css" rel="stylesheet" type="text/css"/>
+<link href="../css/style.css" rel="stylesheet" type="text/css"/>
+<script src="../js/report.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="content">
+<div class="breadcrumbs">
+<a class="breadcrumb" href="../index.html">all</a> &gt; 
+<span class="breadcrumb">jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemFailureTest</span>
+</div>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="successGroup" href="#">Gradle Test Run :test</a>
+</li>
+</ul>
+<div class="tab">
+<h2>Gradle Test Run :test</h2>
+<h1>B-02 備品を借りる：途中で失敗したとき</h1>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="" href="#">summary</a>
+</li>
+<li>
+<a class="" href="#">standard output</a>
+</li>
+</ul>
+<div class="tab">
+<h2>summary</h2>
+<div>
+<div class="summary">
+<table>
+<tr>
+<td>
+<div class="summaryGroup">
+<table>
+<tr>
+<td>
+<div class="infoBox">
+<div class="counter">4</div>
+<p>tests</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>failures</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>skipped</p>
+</div>
+</td>
+<td>
+<div class="infoBox duration">
+<div class="counter">2.383s</div>
+<p>duration</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</td>
+<td>
+<div class="infoBox success successRate">
+<div class="percent">100%</div>
+<p>successful</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<table class="test-results sortable">
+<thead>
+<tr>
+<th>Child</th>
+<th>Name</th>
+<th data-sort-default="desc">Tests</th>
+<th data-sort-default="desc">Failures</th>
+<th data-sort-default="desc">Skipped</th>
+<th data-sort-default="desc">Duration</th>
+<th>Success rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="success">貸出履歴を足すとき、重複禁止（uk_loans_active_equipment_id）に当たった：409（この備品はすでに貸し出されています）。貸出履歴も備品も、何も変わらない</td>
+<td class="path">duplicateKeyBecomesConflict()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="32">0.032s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">貸出履歴を足すとき、別の重複禁止に当たった：409 にせず、DuplicateKeyException のまま通す（500 になる）。何も変わらない</td>
+<td class="path">otherDuplicateKeyIsRethrown()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="16">0.016s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">貸出履歴を足したあと、備品の更新で失敗した：足した貸出履歴も元に戻る（1つのまとまり）</td>
+<td class="path">rollsBackWhenEquipmentUpdateFails()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="20">0.020s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="rollsBackWhenLoanIsNotInList().html">作った貸出履歴が、最新の一覧に見つからない（起きないはず）：IllegalStateException（500）。足した貸出履歴も、備品の更新も、元に戻る</a>
+</td>
+<td class="path">rollsBackWhenLoanIsNotInList()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="27">0.027s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="tab">
+<h2>standard output</h2>
+<span class="code">
+<div class="clipboard-copy-btn-container">
+<button class="clipboard-copy-btn" aria-label="Copy to clipboard" data-copy-element-id="root-0-test-stdout-jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemFailureTest">Copy</button>
+</div>
+<pre id="root-0-test-stdout-jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemFailureTest">2026-12-13T18:51:44.646+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemFailureTest]: EquipmentMineEntryItemFailureTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T18:51:44.648+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemFailureTest
+2026-12-13T18:51:44.648+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemFailureTest]: EquipmentMineEntryItemFailureTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T18:51:44.648+09:00 INFO  userId=- [Test worker] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [jp.co.highjunk.equipment.testsupport.EquipmentMineLockTestBase]: EquipmentMineLockTestBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T18:51:44.649+09:00 INFO  userId=- [Test worker] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration jp.co.highjunk.equipment.EquipmentApplication for test class jp.co.highjunk.equipment.api.equipment.mine.entry.item.EquipmentMineEntryItemFailureTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-13T18:51:44.665+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.e.i.EquipmentMineEntryItemFailureTest - Starting EquipmentMineEntryItemFailureTest using Java 21.0.1 with PID 16840 (started by kaito in F:\development\workspace\wt-srv-b05-ut)
+2026-12-13T18:51:44.665+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.e.i.EquipmentMineEntryItemFailureTest - The following 1 profile is active: &quot;test&quot;
+2026-12-13T18:51:45.137+09:00 INFO  userId=- [Test worker] com.zaxxer.hikari.HikariDataSource - HikariPool-6 - Starting...
+2026-12-13T18:51:45.146+09:00 INFO  userId=- [Test worker] com.zaxxer.hikari.pool.HikariPool - HikariPool-6 - Added connection com.mysql.cj.jdbc.ConnectionImpl@3b9f1481
+2026-12-13T18:51:45.146+09:00 INFO  userId=- [Test worker] com.zaxxer.hikari.HikariDataSource - HikariPool-6 - Start completed.
+2026-12-13T18:51:45.146+09:00 INFO  userId=- [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:mysql://localhost:3306/equipment_test?connectionTimeZone=%2B09:00&amp;forceConnectionTimeZoneToSession=true&amp;characterEncoding=UTF-8 (MySQL 8.4)
+2026-12-13T18:51:45.156+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully dropped pre-schema database level objects (execution time 00:00.000s)
+2026-12-13T18:51:45.601+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully cleaned schema `equipment_test` (execution time 00:00.443s)
+2026-12-13T18:51:45.604+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully cleaned schema `equipment_test` (execution time 00:00.002s)
+2026-12-13T18:51:45.605+09:00 INFO  userId=- [Test worker] o.f.c.i.command.clean.CleanExecutor - Successfully dropped post-schema database level objects (execution time 00:00.000s)
+2026-12-13T18:51:45.606+09:00 INFO  userId=- [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:mysql://localhost:3306/equipment_test?connectionTimeZone=%2B09:00&amp;forceConnectionTimeZoneToSession=true&amp;characterEncoding=UTF-8 (MySQL 8.4)
+2026-12-13T18:51:45.618+09:00 INFO  userId=- [Test worker] o.f.c.i.s.JdbcTableSchemaHistory - Schema history table `equipment_test`.`flyway_schema_history` does not exist yet
+2026-12-13T18:51:45.619+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbValidate - Successfully validated 4 migrations (execution time 00:00.004s)
+2026-12-13T18:51:45.624+09:00 INFO  userId=- [Test worker] o.f.c.i.s.JdbcTableSchemaHistory - Creating Schema History table `equipment_test`.`flyway_schema_history` ...
+2026-12-13T18:51:45.686+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Current version of schema `equipment_test`: &lt;&lt; Empty Schema &gt;&gt;
+2026-12-13T18:51:45.689+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` to version &quot;1 - create tables&quot;
+2026-12-13T18:51:46.311+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` to version &quot;2 - insert initial data&quot;
+2026-12-13T18:51:46.334+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` to version &quot;3 - insert holidays&quot;
+2026-12-13T18:51:46.362+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Migrating schema `equipment_test` with repeatable migration &quot;dev users&quot;
+2026-12-13T18:51:46.374+09:00 INFO  userId=- [Test worker] o.f.core.internal.command.DbMigrate - Successfully applied 4 migrations to schema `equipment_test`, now at version v3 (execution time 00:00.630s)
+2026-12-13T18:51:46.833+09:00 INFO  userId=- [Test worker] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name rememberMeUserDetailsService
+2026-12-13T18:51:46.858+09:00 INFO  userId=- [Test worker] o.s.b.w.a.WelcomePageHandlerMapping - Adding welcome page: class path resource [static/index.html]
+2026-12-13T18:51:46.932+09:00 INFO  userId=- [Test worker] j.c.h.e.a.e.m.e.i.EquipmentMineEntryItemFailureTest - Started EquipmentMineEntryItemFailureTest in 2.282 seconds (process running for 68.554)
+</pre>
+</span>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<p>
+<div>
+<label class="hidden" id="label-for-line-wrapping-toggle" for="line-wrapping-toggle">Wrap lines
+<input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
+</label>
+</div>Generated by 
+<a href="https://www.gradle.org">Gradle 9.8.2</a> at 2026/12/13 18:52:17</p>
+</div>
+</div>
+</body>
+</html>
