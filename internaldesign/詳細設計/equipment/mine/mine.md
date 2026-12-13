@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.15 2026-12-12 |
+| 版 | v1.16 2026-12-13 |
 | Jira | ZPOP-63（B-01）、ZPOP-65（B-03）、ZPOP-66（B-04）、ZPOP-107（S-05）、ZPOP-67（B-05）、ZPOP-64（B-02）、ZPOP-108（S-06） |
 | 状態 | 作成中 |
 | もとにした設計書 | 機能一覧.md v1.1 の1章・5章・7章（F-07・F-10・F-18・F-19）、API設計.md v1.4 の2.3〜2.5・3.2・4.5〜4.7、画面設計.md v1.8 の3章・4章・10章、画面一覧.md v1.1 の2章、データ設計.md v1.0 の2章・5.6・5.7。B-02・B-05 の分は、API設計.md v1.5 の2.5・3.2・4.6、画面設計.md v1.10 の4章、機能一覧.md v1.2 の5章（それぞれの詳細設計のもとにした設計書を見る）。S-06 の分は、画面設計.md v1.13 の4章、画面一覧.md v1.5 の2章・4章・5章・7章（S-06_備品を借りる.md のもとにした設計書を見る） |
@@ -80,8 +80,8 @@ API ごとのパッケージ（api.equipment.mine の下。その中を controll
 | api.equipment.mine.update.item.model | EquipmentMineUpdateItemRestOutDto | B-04 で返す、確認したあとの最新の一覧（B-01 と同じ形） | B-04 |
 | （テスト）api.equipment.mine.update.item | EquipmentMineUpdateItemApiTest | B-04 のテスト | B-04 |
 | api.equipment.mine.entry.item.controller | EquipmentMineEntryItemController・EquipmentMineEntryItemRestInDto | B-02 の入口。RestInDto（equipmentId・dueOn）と形式のチェック。ServiceInDto を作る。201 で返す | B-02 |
-| api.equipment.mine.entry.item.service | EquipmentMineEntryItemService（interface）・EquipmentMineEntryItemServiceImpl・EquipmentMineEntryItemServiceInDto | B-02 の業務の処理（`@Service`、`@Transactional`）。貸出中を普通の SELECT で確かめ、備品を FOR UPDATE で押さえ、Validator で確かめ、貸出履歴を足し、備品の最終確認日・version を更新する | B-02 |
-| api.equipment.mine.entry.item.validator | EquipmentMineEntryItemValidator・EquipmentMineEntryItemValidatorDto | 業務チェック（管理中か・返却予定日が今日以降か。今日の日付と、押さえて読んだ備品が要る）。読むだけ | B-02 |
+| api.equipment.mine.entry.item.service | EquipmentMineEntryItemService（interface）・EquipmentMineEntryItemServiceImpl・EquipmentMineEntryItemServiceInDto | B-02 の業務の処理（`@Service`、`@Transactional`）。備品を FOR UPDATE で押さえ（最初の読み）、そのあとで貸出中を普通の SELECT で読み、Validator で確かめ、貸出履歴を足し、備品の最終確認日・version を更新する | B-02 |
+| api.equipment.mine.entry.item.validator | EquipmentMineEntryItemValidator・EquipmentMineEntryItemValidatorDto | 業務チェック（管理中か・貸出中でないか・返却予定日が今日以降か。今日の日付と、押さえて読んだ備品・読んだ貸出履歴が要る）。読むだけ | B-02 |
 | api.equipment.mine.entry.item.model | EquipmentMineEntryItemRestOutDto | B-02 で返す、作った貸出履歴の1件（B-01 の items の1件と同じ形） | B-02 |
 | （テスト）api.equipment.mine.entry.item | EquipmentMineEntryItemApiTest・EquipmentMineEntryItemLockTest | B-02 のテストと、同時に借りた・返した・確認したときの結果のテスト | B-02 |
 | api.equipment.mine.search.availableitem.controller | EquipmentMineSearchAvailableItemController・EquipmentMineSearchAvailableItemRestInDto | B-05 の入口と、条件の形式のチェック（page。keyword の LIKE の形）。ServiceInDto を作る | B-05 |
@@ -102,7 +102,7 @@ API ごとのパッケージ（api.equipment.mine の下。その中を controll
 | dao.mapper.custom | LoanCustomMapper | selectCurrentByEquipmentIdsForUpdate（初版の B-04 で足したが、使わなくなる。障害 ZPOP-434 の実装の修正で削除する） | （なし） |
 | dao.mapper | LoanMapper | 今借りている貸出履歴を読む（読むだけ。equipment_id だけ使う）（B-05） | B-05 |
 | dao.mapper | LoanMapper | その備品の今借りている貸出履歴を、普通の SELECT で読む（selectByExample）。貸出履歴を足す（insertSelective）（B-02） | B-02 |
-| dao.mapper・dao.mapper.custom | EquipmentMapper・EquipmentCustomMapper#selectByIdForUpdate | 備品を FOR UPDATE で押さえる（selectByIdForUpdate。B-03・C-06 で足したもの）。最終確認日・version を更新する（updateByExampleSelective）（B-02）。**B-02 のために、dao に足すものは、ない** | B-02 |
+| dao.mapper・dao.mapper.custom | EquipmentMapper・EquipmentCustomMapper#selectByIdForUpdate | 備品を FOR UPDATE で押さえる（selectByIdForUpdate。B-03・C-06 で足したもの）。最終確認日・version を更新する（updateByExampleSelective）（B-02）。**B-02 のために、Mapper・MyBatis Generator の設定（dao）に足すものは、ない。`dao.criteria` には `LoanCriteria#insert` を1つ足した（B-02 の7章。criteria.md 4.5）** | B-02 |
 | dao.mapper | CategoryMapper | ページの種別の名前を IN でまとめて読む（B-05） | B-05 |
 | dao.mapper.custom | EquipmentCustomMapper | countAvailableBySearch・selectAvailableBySearch（新規。管理中・保管中の備品を、種別・キーワードで絞って数える・20件読む。NOT IN とキーワードの OR は Example では書けない。B-05 の詳細設計の7章） | B-05 |
 | dao.entity.custom | AvailableEquipmentSearchCondition（新規） | B-05 の探す条件（EquipmentCustomMapper に渡す。テーブルの行ではない） | B-05 |
@@ -202,3 +202,4 @@ S-06（ZPOP-108）の分。詳しくは [S-06_備品を借りる.md](S-06_備品
 | v1.13 | 2026-11-29 | 3章 No.9（TopPlaceholderPage の変更）に、総務の分（EQUIPMENT_LIST なら /equipment に移す）が S-07 の実装（Client #21）で入ったことを書いた。mine の動きは変えていない |
 | v1.14 | 2026-12-06 | 用語の直し：コード側の「ユーザID」（users.id）を「内部ID」に書き直した（ユーザIDの追加（ZPOP-447）で、画面に出す「ユーザID」と区別するため。意味は変えていない。common.md 1章） |
 | v1.15 | 2026-12-12 | ZPOP-341：S-06 の分を足した（Jira、1.2 の S-06 の URL・使う人とリンク、2章の冒頭の文、2.2 の Client、3章の No.13、4章の No.4）。もとにした設計書に、画面設計 v1.13 の4章・画面一覧 v1.5 を足した |
+| v1.16 | 2026-12-13 | ZPOP-166（B-02 の実装）：2.1 の B-02 の service・validator の行が、B-02 の詳細設計 v1.1 以降の作りとずれていたので直した（備品を先に押さえてから貸出中を読む。Validator は貸出中も確かめる）。mine の動きは変えていない |
