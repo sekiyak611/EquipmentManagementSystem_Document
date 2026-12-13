@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.16 2026-12-13 |
+| 版 | v1.17 2026-12-13 |
 | Jira | ZPOP-63（B-01）、ZPOP-65（B-03）、ZPOP-66（B-04）、ZPOP-107（S-05）、ZPOP-67（B-05）、ZPOP-64（B-02）、ZPOP-108（S-06） |
 | 状態 | 作成中 |
 | もとにした設計書 | 機能一覧.md v1.1 の1章・5章・7章（F-07・F-10・F-18・F-19）、API設計.md v1.4 の2.3〜2.5・3.2・4.5〜4.7、画面設計.md v1.8 の3章・4章・10章、画面一覧.md v1.1 の2章、データ設計.md v1.0 の2章・5.6・5.7。B-02・B-05 の分は、API設計.md v1.5 の2.5・3.2・4.6、画面設計.md v1.10 の4章、機能一覧.md v1.2 の5章（それぞれの詳細設計のもとにした設計書を見る）。S-06 の分は、画面設計.md v1.13 の4章、画面一覧.md v1.5 の2章・4章・5章・7章（S-06_備品を借りる.md のもとにした設計書を見る） |
@@ -100,12 +100,13 @@ API ごとのパッケージ（api.equipment.mine の下。その中を controll
 | dao.mapper | LoanMapper | 今借りている貸出履歴を、押さえずに、Example（equipment_id IN・返却日が空・取り消されていない）で読む（B-04） | B-04 |
 | dao.mapper.custom | LoanCustomMapper（新規。XML は dao/mapper/custom/） | selectByIdForUpdate（FOR UPDATE。Example では書けない）。common.md 3.20 | B-03 |
 | dao.mapper.custom | LoanCustomMapper | selectCurrentByEquipmentIdsForUpdate（初版の B-04 で足したが、使わなくなる。障害 ZPOP-434 の実装の修正で削除する） | （なし） |
-| dao.mapper | LoanMapper | 今借りている貸出履歴を読む（読むだけ。equipment_id だけ使う）（B-05） | B-05 |
+| dao.criteria | LoanCriteria#listLent | 今借りている貸出履歴を読む（読むだけ。equipment_id だけ使う。中で LoanMapper#selectByExample）（B-05） | B-05 |
 | dao.mapper | LoanMapper | その備品の今借りている貸出履歴を、普通の SELECT で読む（selectByExample）。貸出履歴を足す（insertSelective）（B-02） | B-02 |
 | dao.mapper・dao.mapper.custom | EquipmentMapper・EquipmentCustomMapper#selectByIdForUpdate | 備品を FOR UPDATE で押さえる（selectByIdForUpdate。B-03・C-06 で足したもの）。最終確認日・version を更新する（updateByExampleSelective）（B-02）。**B-02 のために、Mapper・MyBatis Generator の設定（dao）に足すものは、ない。`dao.criteria` には `LoanCriteria#insert` を1つ足した（B-02 の7章。criteria.md 4.5）** | B-02 |
-| dao.mapper | CategoryMapper | ページの種別の名前を IN でまとめて読む（B-05） | B-05 |
-| dao.mapper.custom | EquipmentCustomMapper | countAvailableBySearch・selectAvailableBySearch（新規。管理中・保管中の備品を、種別・キーワードで絞って数える・20件読む。NOT IN とキーワードの OR は Example では書けない。B-05 の詳細設計の7章） | B-05 |
-| dao.entity.custom | AvailableEquipmentSearchCondition（新規） | B-05 の探す条件（EquipmentCustomMapper に渡す。テーブルの行ではない） | B-05 |
+| dao.criteria | CategoryCriteria#listByIdsIncludingDeleted | ページの種別の名前を IN でまとめて読む（中で CategoryMapper#selectByExample）（B-05） | B-05 |
+| dao.mapper.custom | EquipmentCustomMapper | countAvailableBySearch・selectAvailableBySearch（足した。実装の MR に入れた。管理中・保管中の備品を、種別・キーワードで絞って数える・20件読む。NOT IN とキーワードの OR は Example では書けない。B-05 の詳細設計の7章） | B-05 |
+| dao.criteria | EquipmentCriteria#countAvailableBySearch・listAvailableBySearch | 借りられる備品の数・1ページ分を読む（足した。中で EquipmentCustomMapper の同名の SQL を呼ぶ）（B-05） | B-05 |
+| dao.entity.custom | AvailableEquipmentSearchCondition（足した） | B-05 の探す条件（EquipmentCustomMapper に渡す。テーブルの行ではない） | B-05 |
 | dao.mapper.custom | EquipmentCustomMapper | selectByIdsForUpdate（新規。ID の一覧の備品を FOR UPDATE で読む。IN）、updateLastConfirmedOnByIds（新規。最終確認日・version+1・更新日時・更新者を、1つの SQL でまとめて更新） | B-04 |
 
 足した共通部品（common。B-04 も同じ形の一覧を返すので common に置く。common.md 3.19）
@@ -166,7 +167,7 @@ S-06（ZPOP-108）の分。詳しくは [S-06_備品を借りる.md](S-06_備品
 | 7 | 同じルール | 確認のルール（最終確認日は今日、保存のたびに version +1、今月すでに確認済みでも誤りにしない、管理中の備品だけ、複数の行を押さえるときは備品の ID の小さい順） | equipment.management の C-06・E-02 | C-06 は作成済み。E-02（CSV で確認日を更新）の詳細設計を書くとき、同じにする（日付は CSV の値）。B-04 を直したら、C-06 も同じに直す。別件：C-06・B-03 は、読んだ version に 1 を足した値を Example で書き、B-04 は式（`version + 1`）。結果は同じだが、そろえるかは、実装の工程で、人に相談する |
 | 8 | 共有ファイルへの足し（Client） | src/routes.tsx に S-05 の1行（/my-equipment）、src/common/components/menuItems.ts にメニュー「自分の備品」の1行（LOAN_SELF） | 2人で共有するファイル（CLAUDE.md 9章：routes.tsx・共通ヘッダーのメニューは「1行足すだけにする」） | 実装の MR の説明に書いて、相手に伝える |
 | 9 | 共有ファイル（common）の変更 | src/common/components/TopPlaceholderPage.tsx に、homePage が MY_EQUIPMENT のとき /my-equipment に移す処理（S-05 の詳細設計の6章・10章 No.14）。影響する既存のテスト：tests/auth/login.spec.ts・tests/common/error-page.spec.ts・tests/common/shell.spec.ts（`top-placeholder` を見ている）。総務の分（EQUIPMENT_LIST なら /equipment に移す）は、S-07 の実装（Client #21）で足した（S-07 の10章 No.3） | common の変更（CLAUDE.md 9章：2人で相談し、その変更だけの小さな作業にして、先に main に入れる） | 実装の MR とは別の小さな MR にする（人の確認は、まだ）。「S-05・S-07 ができたら置き換える」と決まっていた分の一部（S-07 の分は、S-07 のとき） |
-| 10 | dao に足す部品 | EquipmentCustomMapper#countAvailableBySearch・#selectAvailableBySearch と、dao.entity.custom.AvailableEquipmentSearchCondition（B-05 の詳細設計の7章。管理中・保管中の備品を探す SQL。C-01 の countBySearch・selectBySearch は変えない） | 2人で共有するファイル（CLAUDE.md 9章。dao） | 実装の工程の前に、相手に伝える。dao の変更として、その変更だけの小さな MR にして、先に main に入れる（B-05 の実装 MR は、それがマージされてから）。進め方は、人が決めた（2026-11-26）。**もう1人への連絡は、実装の前** |
+| 10 | dao に足す部品 | EquipmentCustomMapper#countAvailableBySearch・#selectAvailableBySearch と、dao.entity.custom.AvailableEquipmentSearchCondition、dao.criteria の EquipmentCriteria#countAvailableBySearch・listAvailableBySearch（B-05 の詳細設計の7章。管理中・保管中の備品を探す SQL。C-01 の countBySearch・selectBySearch は変えない） | 2人で共有するファイル（CLAUDE.md 9章。dao） | もとは、dao の小さな MR を先に入れる案だった（2026-11-26）が、実装の MR（Server #71）にまとめた（2026-12-13 に人が決めた。G-07 と同じ形。dao.mapper・MyBatis Generator の設定は変えていない）。**もう1人への連絡は、実装の MR #71 の説明で「マージの前に伝える」とした。連絡が済んだかは、人が確かめる** |
 | 11 | 同じ弱点 | page が非常に大きいとき、飛ばす件数 `(page - 1) × 件数` を int で計算すると溢れ、500 になるおそれがある（独立レビューで見つけた）。B-05 の設計は、long で計算し、count 以上なら読まない形にした。C-01 の実装（EquipmentManagementSearchItemServiceImpl）にも同じ計算がある | equipment.management の C-01（実装済み）。ほかに、ページ分けのある API（D-01・E-04・G-01 など）を書くとき | C-01 は、別の小さな作業で直す（2026-11-26 に人が決めた。ZPOP-68 の実装の修正として、Jira の扱いは、そのとき決める）。ほかは、詳細設計を書くとき、同じ形にする |
 | 12 | 同じルールの食い違い | B-02 は、貸出履歴を押さえず、備品だけを押さえる。common.md 3.20 と B-03 の8章は、「貸出履歴 → 備品の順に、B-02・C-07・C-08 でもそろえる」と読める。D-02・D-03（備品を押さえずに貸出履歴を直す・取り消す）は、重複禁止に当たる最後の守りの経路で、行き違う可能性がある（推測。B-02 の独立レビュー） | common.md 3.20（2人で共有するファイル）、B-03 の8章、equipment.management の C-07・C-08・D-02・D-03 | B-02 の設計（備品だけを押さえる）は、人が決めた（2026-11-26）。common.md 3.20 と B-03 に、「B-02 は貸出履歴を押さえない」と一言足すのは、あとで2人で相談する（2人で共有するファイル）。D-02・D-03 の詳細設計を書くとき、備品を先に押さえるか確かめる |
 | 13 | 共有ファイルへの足し（Client） | S-06 の分：src/routes.tsx に1行（/borrow）、src/common/components/menuItems.ts にメニュー「備品を借りる」の1行（LOAN_SELF。「自分の備品」の次）。メニューに出すことは、画面一覧 4章の「メニューから開く画面」に S-06 がない食い違いがあるため、人に確かめた（S-06 の10章 No.2） | 2人で共有するファイル（CLAUDE.md 9章：routes.tsx・共通ヘッダーのメニューは「1行足すだけ」） | S-06 の実装の MR の説明に書いて、相手に伝える |
@@ -203,3 +204,4 @@ S-06（ZPOP-108）の分。詳しくは [S-06_備品を借りる.md](S-06_備品
 | v1.14 | 2026-12-06 | 用語の直し：コード側の「ユーザID」（users.id）を「内部ID」に書き直した（ユーザIDの追加（ZPOP-447）で、画面に出す「ユーザID」と区別するため。意味は変えていない。common.md 1章） |
 | v1.15 | 2026-12-12 | ZPOP-341：S-06 の分を足した（Jira、1.2 の S-06 の URL・使う人とリンク、2章の冒頭の文、2.2 の Client、3章の No.13、4章の No.4）。もとにした設計書に、画面設計 v1.13 の4章・画面一覧 v1.5 を足した |
 | v1.16 | 2026-12-13 | ZPOP-166（B-02 の実装）：2.1 の B-02 の service・validator の行が、B-02 の詳細設計 v1.1 以降の作りとずれていたので直した（備品を先に押さえてから貸出中を読む。Validator は貸出中も確かめる）。mine の動きは変えていない |
+| v1.17 | 2026-12-13 | ZPOP-178（B-05 の実装）：2.1 の B-05 の dao（LoanMapper・CategoryMapper を Criteria に、EquipmentCriteria の2つを足した）と、3章 No.10（dao を実装の MR にまとめたこと）を直した。mine の動きは変えていない |
