@@ -2,10 +2,10 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v2.7 2026-12-12 |
-| Jira | ZPOP-68（C-01）、ZPOP-69（C-02）、ZPOP-70（C-03）、ZPOP-73（C-06）、ZPOP-72（C-05）、ZPOP-109（S-07）、ZPOP-71（C-04）。C-07・C-08、S-08・S-09 は、作るときに書き足す |
+| 版 | v2.8 2026-12-14 |
+| Jira | ZPOP-68（C-01）、ZPOP-69（C-02）、ZPOP-70（C-03）、ZPOP-73（C-06）、ZPOP-72（C-05）、ZPOP-109（S-07）、ZPOP-71（C-04）、ZPOP-111（S-09）。C-07・C-08、S-08 は、作るときに書き足す |
 | 状態 | 作成中 |
-| もとにした設計書 | 機能一覧.md v1.0 の1章・4章（F-05〜F-07・F-09）（C-02 は v1.3 の13章）、API設計.md v1.2 の2.3〜2.5・3.3・4.8（C-02 は v1.6）、画面設計.md v1.3 の10〜12章（S-07 は v1.11 の10章）、画面一覧.md v1.0 の2章・7章（S-07・S-08 は v1.4）、データ設計.md v1.0 の2章・5.1・5.3・5.5〜5.7・6章（C-05 は、API設計.md v1.7 の2.4.1・3.3、画面設計.md v1.12 の11章、メッセージ一覧.md v2.0 の3章、データ設計.md v1.1）。C-04 は、API設計.md v1.7 の2.7・3.3、画面設計.md v1.12 の12章、メッセージ一覧.md v2.0 の3章（S-09）、データ設計.md v1.1 の5.6・5.7 |
+| もとにした設計書 | 機能一覧.md v1.0 の1章・4章（F-05〜F-07・F-09）（C-02 は v1.3 の13章）、API設計.md v1.2 の2.3〜2.5・3.3・4.8（C-02 は v1.6）、画面設計.md v1.3 の10〜12章（S-07 は v1.11 の10章）、画面一覧.md v1.0 の2章・7章（S-07・S-08 は v1.4）、データ設計.md v1.0 の2章・5.1・5.3・5.5〜5.7・6章（C-05 は、API設計.md v1.7 の2.4.1・3.3、画面設計.md v1.12 の11章、メッセージ一覧.md v2.0 の3章、データ設計.md v1.1）。S-09 は、画面設計.md v1.13 の12章、画面一覧.md v1.5 の2章・7章、画面レイアウト.md v1.3、メッセージ一覧.md v2.1 の3章（S-09）。C-04 は、API設計.md v1.7 の2.7・3.3、画面設計.md v1.12 の12章、メッセージ一覧.md v2.0 の3章（S-09）、データ設計.md v1.1 の5.6・5.7 |
 
 ## 1. 概要
 
@@ -36,7 +36,7 @@
 |---|---|---|---|---|---|
 | S-07 | 備品一覧 | /equipment | 社員全員（ログイン中なら全員） | はい（スマートフォン優先。PCでは表、スマートフォンではカード） | [S-07_備品一覧.md](S-07_備品一覧.md) |
 | S-08 | 備品詳細 | まだ決めていない（案：/equipment/:id） | 社員全員（ログイン中なら全員。ボタンごとに権限項目） | まだ決めていない（S-07 のカードから移るため、S-08 の詳細設計で決める） | まだ（ZPOP-110） |
-| S-09 | 備品登録・編集 | まだ決めていない | 総務 | いいえ（PCだけ） | まだ（ZPOP-111） |
+| S-09 | 備品登録・編集 | /equipment/new（登録）、/equipment/:id/edit（編集）（画面一覧 2章の案のとおり） | 総務（登録は EQUIPMENT_CREATE、編集は EQUIPMENT_UPDATE） | いいえ（PCだけ） | [S-09_備品登録・編集.md](S-09_備品登録・編集.md) |
 
 ### 1.3 業務のルール
 
@@ -117,13 +117,17 @@ C-01 で使うのは R-1〜R-5。C-02 で使うのは R-1〜R-3・R-11・R-12。
 
 ### 2.2 Client
 
-S-07 の分を書く（S-08・S-09 は、そのときに書く）。フォルダは src/features/equipment/management/、テストは tests/equipment/management/。
+S-07・S-09 の分を書く（S-08 は、そのときに書く）。フォルダは src/features/equipment/management/、テストは tests/equipment/management/。
 
 | ファイル | 役割 | 使う画面 |
 |---|---|---|
 | pages/EquipmentListPage.tsx | S-07 の画面全体 | S-07 |
 | components/EquipmentSearchForm.tsx・EquipmentTable.tsx・EquipmentCard.tsx・searchConditions.ts・equipmentDisplay.ts | 探す条件、PC の表、スマートフォンのカード、探す条件の型と URL との変換、表とカードで同じにする表示の決まり | S-07 |
 | api.ts・types.ts | getEquipmentList（C-01）・getCategoryOptions（K-01）・confirmEquipment（C-06）と、その型 | S-07 |
+| pages/EquipmentFormPage.tsx | S-09 の画面全体（登録と編集で1つ。権限の確かめ、K-01・C-02 の読み込み） | S-09 |
+| components/EquipmentForm.tsx・equipmentFormValues.ts | S-09 の入力欄とボタン、入力の値の型・入力チェック・送る値への直し方・種別の自動選択 | S-09 |
+| api.ts・types.ts（S-09 の分） | getEquipment（C-02）・createEquipment（C-03）・updateEquipment（C-04）と、その型（EquipmentDetailResponse・EquipmentCreateRequest・EquipmentUpdateRequest）。CategoryOptionResponse に initial を足す | S-09 |
+| （共有）routes.tsx（S-09 の分） | `/equipment/new`・`/equipment/:id/edit` の2行を足す（メニューには出さない） | S-09 |
 | （共有）routes.tsx・common/components/menuItems.ts | `/equipment` の1行、メニュー「備品一覧」（権限項目なし。全員）の1行を足す | S-07 |
 | （共有）common/components/TopPlaceholderPage.tsx | `/` を開いたとき、homePage に合わせて移す。/my-equipment に移す分は、Client #19（ZPOP-442）で入った。/equipment に移す分は、S-07 の実装 MR（Client #21。ZPOP-346）の中で、1行足した（S-07 の10章 No.3） | S-07（S-05 と共通） |
 
@@ -159,13 +163,14 @@ S-07 の分を書く（S-08・S-09 は、そのときに書く）。フォルダ
 | 4 | common・Flyway・Enum | 今月確認済みの判定は common.calendar（取り込み済み。common.md 3.11）。Enum を5つ足した（2.3）。Flyway は変更なし。C-05 で、common に、EquipmentNotLent・BaseServiceInDto・WarningException・WarningData・ErrorMessages・errormessage.properties を足す（実装のときに、1つの共通部品の MR にまとめる。2人で相談する） | ― | 足した Enum を相手に伝える（CLAUDE.md 9章）。C-05 の common の追加は、実装の前に、もう1人に伝える |
 | 5 | 共有ファイル・同じ API | S-07 が、routes.tsx（`/equipment`）・menuItems.ts（備品一覧）に1行ずつ足し、common/components の TopPlaceholderPage で `/` を /equipment に移す（/my-equipment に移す分は、Client #19 で入った）。K-01（category）を、S-07 の中から呼ぶ | 共通部品・mine（S-05）・category | TopPlaceholderPage の /equipment に移す1行は、S-07 の実装 MR（Client #21）の中で足した（S-07 の10章 No.3。共有ファイルなので、もう1人に伝える。伝えたかは人が確かめる）。K-01 は読むだけで、対応なし |
 | 6 | 同じ部品・同じルール | C-02 が EquipmentSummaryAssembler（C-01・C-06 と同じ）で先頭の10項目を作る（R-2・R-3）。貸出履歴の最新5件のため、LoanCustomMapper に selectLatestByEquipmentId を足す | loan（D-01 など。貸出履歴を探す別の API）、dao（LoanCustomMapper は共有） | LoanCustomMapper の足しを、もう1人に伝える（CLAUDE.md 9章。作り直しではなく、1つの手で書く SQL を足すだけ）。D-01 は別の API として作る。共有ファイルとしての進め方は、C-02 の実装 MR の中で足す（2026-12-02 に人が決めた。C-02 の12章の No.14。実装の前に、もう1人に伝える） |
-| 7 | 画面 | S-08・S-09（編集）が、C-02 を使う（返す値の形は C-02 の3章） | S-08・S-09 | それぞれの画面の詳細設計を書くときに、C-02 の3章を写す |
+| 7 | 画面 | S-08・S-09（編集）が、C-02 を使う（返す値の形は C-02 の3章） | S-08・S-09 | それぞれの画面の詳細設計を書くときに、C-02 の3章を写す（S-09 は済。S-08 はまだ） |
 | 8 | 同じルール | 貸出中の備品は削除できない（R-13）。貸出中の決め方は R-2 と同じ | mine（B-01〜B-03）、C-07・C-08 | 貸出を登録する側（B-02・C-07）は、備品の行を先に FOR UPDATE で押さえる決まりのまま。削除と貸出が同時に起きても、どちらかが待つ（C-05 の8章） |
 | 9 | 警告の仕組み | 「警告を返して、確かめてから実行する」仕組み（API設計 2.4.1）を、C-05 が初めて使う。今後、警告が要る API は、ServiceInDto を BaseServiceInDto の子にし、Validator に `validateWarning` を足す | 今後の API すべて | 警告が要る API を足すときに、メッセージ一覧に W コードを足す |
 | 10 | 画面 | S-08 の削除は、`warningConfirmed` を付けて2回呼ぶ形（画面設計 11章の警告。C-05 の3章）。画面は、data.warning が true のとき、削除したとは扱わない | S-08 | S-08 の詳細設計（ZPOP-110）に書く |
 | 11 | 共通部品 | C-04 で、common.validation に EquipmentVersionMatches・EquipmentNotLentWhenDisposed（と、それぞれの …Check）を足す。dao.criteria の EquipmentCriteria に updateByIdAndVersion を足す | common・dao.criteria（2人で共有） | 実装の前に、もう1人に伝える（CLAUDE.md 9章。common の追加は、C-05 と同じく、小さな MR にまとめて先に入れる） |
 | 12 | 同じルール | 貸出中の備品は廃棄にできない（R-15）。貸出中の決め方は R-2 と同じ。貸出を登録する側（B-02・C-07）は、備品の行を先に FOR UPDATE で押さえる決まりのまま。貸出履歴との関係では、C-04 も備品の行を先に押さえる（種別の行は、さらにその前。common.md 3.23） | mine（B-02）、C-07・C-08 | 対応なし（C-07 を作るときに、同じ順を守る） |
-| 13 | 画面 | S-09（編集）は、C-02 で読んだ version を C-04 に送り返す。保存後は S-08 に移り、S-08 が C-02 で読み直す（C-04 の data は C-01 の1件の形） | S-09・S-08 | S-09 の詳細設計（ZPOP-111）に書く |
+| 13 | 画面 | S-09（編集）は、C-02 で読んだ version を C-04 に送り返す。保存後は S-08 に移り、S-08 が C-02 で読み直す（C-04 の data は C-01 の1件の形） | S-09・S-08 | S-09 の詳細設計（ZPOP-111）に書いた（[S-09](S-09_備品登録・編集.md) の7章・8章）。S-08 は、保存後に開く画面として `/equipment/{id}`（案）を決める |
+| 14 | 共通部品 | S-09 が、S-06 の `todayInJapanIso`（mine/components/borrowDate.ts）を使う。2つの機能が使うので、common/format に移す（S-06 の10章 No.11 の約束。2026-12-14 に人が決めた）。S-09 は、種別の選択肢（K-01）の型 CategoryOptionResponse に initial を足す | common・mine（S-06）・S-09 | 移す作業は、別の小さな作業（common の変更）にして、S-09 の実装の前にマージする（Jira ZPOP-460）。その中で、S-06 の2.2・10章 No.11 と、common.md の common/format の節も直す。S-09 の詳細設計の10章 No.14 |
 
 ## 4. 設計書にない判断
 
@@ -189,3 +194,4 @@ S-07 の分を書く（S-08・S-09 は、そのときに書く）。フォルダ
 | v2.5 | 2026-12-06 | C-05（ZPOP-72。ZPOP-197）の分を足した（版・Jira、1.1 のリンク、1.3 の R-13・R-14、2.1 のクラス、2.4、3章の No.4・8〜10）。詳細は [C-05_備品を削除する.md](C-05_備品を削除する.md)。警告の仕組みと、親の ServiceInDto（common.md）を使う最初の API。あわせて、コード側の「ユーザID」（users.id）を「内部ID」に書き直した（意味は変えていない。common.md 1章） |
 | v2.6 | 2026-12-07 | C-05 の DB の読み書きを Criteria クラス（dao.criteria。common.md 3.22）に直したことを、2.1 に反映した。C-01・C-02・C-03・C-06 は、まだ Mapper を直接使う（別の作業で直す） |
 | v2.7 | 2026-12-12 | C-04（ZPOP-71。ZPOP-193）の分を足した（版・Jira、1.1 のリンク、1.3 の R-15・R-16、2.1 のクラス・共通部品・テスト、3章の No.11〜13）。詳細は [C-04_備品を変える.md](C-04_備品を変える.md) |
+| v2.8 | 2026-12-14 | S-09（ZPOP-111。ZPOP-353）の分を足した（版・Jira、1.2 の S-09、2.2、3章の No.7・13・14）。詳細は [S-09_備品登録・編集.md](S-09_備品登録・編集.md) |
