@@ -77,7 +77,7 @@ when_to_use: backend-impl・frontend-impl・backend-test・frontend-test・backe
 - **境目**：上限ちょうどと1つ多い、0件、空の文字、日付の前日・当日・翌日。
 - **組み合わせ**：条件が重なったとき（例：25日が日曜で前の金曜が祝日）。
 - **データ**：書き換えたあとのデータベースの中身。
-- **ほかが壊れていない**：Server・Client のテストを全部動かす。
+- **ほかが壊れていない**：Server・Client のテストを全部動かす（実装の MR では GitHub Actions が動かす。手元で動かすのは、単体テストの工程。CLAUDE.md 6章）。
 - **安全**：権限のない操作、他人の ID。
 
 書き方：
