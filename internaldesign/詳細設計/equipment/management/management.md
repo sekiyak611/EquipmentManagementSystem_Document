@@ -170,7 +170,7 @@ S-07・S-09 の分を書く（S-08 は、そのときに書く）。フォルダ
 | 11 | 共通部品 | C-04 で、common.validation に EquipmentVersionMatches・EquipmentNotLentWhenDisposed（と、それぞれの …Check）を足す。dao.criteria の EquipmentCriteria に updateByIdAndVersion を足す | common・dao.criteria（2人で共有） | 実装の前に、もう1人に伝える（CLAUDE.md 9章。common の追加は、C-05 と同じく、小さな MR にまとめて先に入れる） |
 | 12 | 同じルール | 貸出中の備品は廃棄にできない（R-15）。貸出中の決め方は R-2 と同じ。貸出を登録する側（B-02・C-07）は、備品の行を先に FOR UPDATE で押さえる決まりのまま。貸出履歴との関係では、C-04 も備品の行を先に押さえる（種別の行は、さらにその前。common.md 3.23） | mine（B-02）、C-07・C-08 | 対応なし（C-07 を作るときに、同じ順を守る） |
 | 13 | 画面 | S-09（編集）は、C-02 で読んだ version を C-04 に送り返す。保存後は S-08 に移り、S-08 が C-02 で読み直す（C-04 の data は C-01 の1件の形） | S-09・S-08 | S-09 の詳細設計（ZPOP-111）に書いた（[S-09](S-09_備品登録・編集.md) の7章・8章）。S-08 は、保存後に開く画面として `/equipment/{id}`（案）を決める |
-| 14 | 共通部品 | S-09 が、S-06 の `todayInJapanIso`（mine/components/borrowDate.ts）を使う。2つの機能が使うので、common/format に移す（S-06 の10章 No.11 の約束。2026-12-14 に人が決めた）。S-09 は、種別の選択肢（K-01）の型 CategoryOptionResponse に initial を足す | common・mine（S-06）・S-09 | 移す作業は、別の小さな作業（common の変更）にして、S-09 の実装の前にマージする。S-09 の詳細設計の10章 No.14 |
+| 14 | 共通部品 | S-09 が、S-06 の `todayInJapanIso`（mine/components/borrowDate.ts）を使う。2つの機能が使うので、common/format に移す（S-06 の10章 No.11 の約束。2026-12-14 に人が決めた）。S-09 は、種別の選択肢（K-01）の型 CategoryOptionResponse に initial を足す | common・mine（S-06）・S-09 | 移す作業は、別の小さな作業（common の変更）にして、S-09 の実装の前にマージする（Jira ZPOP-460）。その中で、S-06 の2.2・10章 No.11 と、common.md の common/format の節も直す。S-09 の詳細設計の10章 No.14 |
 
 ## 4. 設計書にない判断
 
