@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.42 2026-12-14 |
+| 版 | v1.43 2026-12-14 |
 | Jira | ZPOP-193（3.23）、ZPOP-21（雛形：サーバー）、ZPOP-22（雛形：画面）、ZPOP-122（テーブルと最初のデータ）、ZPOP-55・56・57・103（ログインの最小限）、ZPOP-121（S-19 エラー）、ZPOP-123（Slack送信の部品）、ZPOP-124（アカウントロック。common.passwordlink）、ZPOP-72・ZPOP-197（C-05。警告・親の ServiceInDto・メッセージのコード。3.21）、ZPOP-447・ZPOP-448（ユーザID）、ZPOP-456（開発用の備品。4章）、ZPOP-198（Criteria クラス。3.22） |
 | もとにした設計書 | internaldesign/API設計.md v1.1 の2章・6章・7章、externaldesign/基本設計書.md v1.5 の4・5・6・9章、externaldesign/画面設計.md 1章・9章、externaldesign/画面一覧.md 7章、CLAUDE.md 3〜5章 |
 
@@ -959,12 +959,14 @@ EquipmentManagementSystem_Client/
 │  │  ├─ components/SubmitButton.tsx   押したら処理が終わるまで押せないボタン（11.6）
 │  │  ├─ components/TopPlaceholderPage.tsx 仮のトップ画面（ログインが要る。S-05・S-07 ができたら置き換える）
 │  │  ├─ components/ErrorPage.tsx      エラー画面 S-19（11.10）
-│  │  ├─ format/format.ts              日付・空の値の表示の形（画面設計 1.3）
+│  │  ├─ format/format.ts              日付・空の値の表示の形（画面設計 1.3）、日本時間の今日の日付 todayInJapanIso（11.2 の下の説明）
 │  │  └─ theme/theme.ts                MUI のテーマ（11.4）
 │  ├─ dev/ComponentSamplePage.tsx      共通部品の見本の画面。開発とテストのときだけ開ける（11.7）
 │  └─ dev/CrashSamplePage.tsx          開くと必ず不具合が起きる見本の画面。開発とテストのときだけ開ける（11.10）
 └─ tests/common/                       画面のテスト
 ```
+
+- **todayInJapanIso**（common/format/format.ts。ZPOP-460）：日本時間の今日の日付を `2026-11-25` の形の文字で返す。引数 `now`（省略すると今）から、日本時間（UTC+9）の日付を求める。入力欄の日付の入力チェック（「今日以前」「今日以降」）に使う。サーバーの今日と違うことがあるので、画面の確かめは目安で、サーバーの答え（400）を優先する。もとは S-06 の `mine/components/borrowDate.ts` にあったが、S-09 も使うので、common/format に移した（2026-12-14 に人が決めた。S-06 の10章 No.11）。
 
 ### 11.3 APIの呼び出し（common/api）
 
@@ -1131,3 +1133,4 @@ EquipmentManagementSystem_Client/
 | v1.40 | 2026-12-13 | ZPOP-456：4章に、開発用の備品（R__dev_equipment.sql。開発（dev）だけ。26件）を足した。テスト・本番には入れない。API・画面の動きは変えていない |
 | v1.41 | 2026-12-13 | ZPOP-456：開発用の備品の設計を、独立レビューの指摘で直した（管理番号を、画面設計のとおり、種別の頭文字に合わせた A001 などの形にした。R__ が動くのは「起動のたび」ではなく「初めてと中身が変わったとき」に直した。消された種別には備品を入れない。照合順序（COLLATE）・DevDataProfileTest の直し方・SQL の列を書いた。表の「試すこと」を直した）。設定の表に行、Jira 欄に ZPOP-456 を足した |
 | v1.42 | 2026-12-14 | ZPOP-459：11.7（画面のテスト）で、証跡の書き方を、テスト方針 v1.8 の7章に合わせた（`playwright-report/` は evidence に写さない。`テスト結果.md` とスクリーンショットだけを写す） |
+| v1.43 | 2026-12-14 | ZPOP-460：11.2 に、common/format の todayInJapanIso（日本時間の今日の日付。`2026-11-25` の形）を足した。S-06 の `mine/components/borrowDate.ts` から移す（S-09 も使うため）。API・画面の動きは変えない |
