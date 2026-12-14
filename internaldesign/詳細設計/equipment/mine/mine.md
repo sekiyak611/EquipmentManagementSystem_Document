@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.17 2026-12-13 |
+| 版 | v1.18 2026-12-14 |
 | Jira | ZPOP-63（B-01）、ZPOP-65（B-03）、ZPOP-66（B-04）、ZPOP-107（S-05）、ZPOP-67（B-05）、ZPOP-64（B-02）、ZPOP-108（S-06） |
 | 状態 | 作成中 |
 | もとにした設計書 | 機能一覧.md v1.1 の1章・5章・7章（F-07・F-10・F-18・F-19）、API設計.md v1.4 の2.3〜2.5・3.2・4.5〜4.7、画面設計.md v1.8 の3章・4章・10章、画面一覧.md v1.1 の2章、データ設計.md v1.0 の2章・5.6・5.7。B-02・B-05 の分は、API設計.md v1.5 の2.5・3.2・4.6、画面設計.md v1.10 の4章、機能一覧.md v1.2 の5章（それぞれの詳細設計のもとにした設計書を見る）。S-06 の分は、画面設計.md v1.13 の4章、画面一覧.md v1.5 の2章・4章・5章・7章（S-06_備品を借りる.md のもとにした設計書を見る） |
@@ -134,7 +134,7 @@ S-06（ZPOP-108）の分。詳しくは [S-06_備品を借りる.md](S-06_備品
 | 場所 | ファイル | 役割 | 使う API |
 |---|---|---|---|
 | src/features/equipment/mine/pages | BorrowPage.tsx | S-06 の画面全体 | K-01・B-05・B-02 |
-| src/features/equipment/mine/components | BorrowSearchForm.tsx・AvailableEquipmentCard.tsx・BorrowDialog.tsx・equipmentSpec.ts・borrowDate.ts | 探す条件の入力欄・備品1件・「借りる」のダイアログ・「仕様」の文字・日本時間の今日（「2026-11-25」の形） | ― |
+| src/features/equipment/mine/components | BorrowSearchForm.tsx・AvailableEquipmentCard.tsx・BorrowDialog.tsx・equipmentSpec.ts | 探す条件の入力欄・備品1件・「借りる」のダイアログ・「仕様」の文字（日本時間の今日の日付 todayInJapanIso は、ZPOP-460 で common/format に移した） | ― |
 | src/features/equipment/mine | api.ts（getCategoryOptions・getAvailableEquipment・createLoan を足す）・types.ts（AvailableEquipmentItemResponse・AvailableEquipmentListResponse・LoanCreateRequest・CategoryOptionResponse を足す） | API の呼び出しと型 | K-01・B-05・B-02 |
 | （テスト）tests/equipment/mine | borrow.spec.ts | S-06 のテスト（Playwright。スマートフォンと PC） | ― |
 
@@ -205,3 +205,4 @@ S-06（ZPOP-108）の分。詳しくは [S-06_備品を借りる.md](S-06_備品
 | v1.15 | 2026-12-12 | ZPOP-341：S-06 の分を足した（Jira、1.2 の S-06 の URL・使う人とリンク、2章の冒頭の文、2.2 の Client、3章の No.13、4章の No.4）。もとにした設計書に、画面設計 v1.13 の4章・画面一覧 v1.5 を足した |
 | v1.16 | 2026-12-13 | ZPOP-166（B-02 の実装）：2.1 の B-02 の service・validator の行が、B-02 の詳細設計 v1.1 以降の作りとずれていたので直した（備品を先に押さえてから貸出中を読む。Validator は貸出中も確かめる）。mine の動きは変えていない |
 | v1.17 | 2026-12-13 | ZPOP-178（B-05 の実装）：2.1 の B-05 の dao（LoanMapper・CategoryMapper を Criteria に、EquipmentCriteria の2つを足した）と、3章 No.10（dao を実装の MR にまとめたこと）を直した。mine の動きは変えていない |
+| v1.18 | 2026-12-14 | ZPOP-460：2.2 から borrowDate.ts を外した（`todayInJapanIso` を common/format に移した。S-06 v1.1） |
