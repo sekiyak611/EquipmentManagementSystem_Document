@@ -1,6 +1,6 @@
 ---
 name: backend-test
-description: 備品管理システムのサーバー（EquipmentManagementSystem_Server）の単体テストとAPIのテスト（JUnit）を、設計書とテスト方針から書き、Server・Client のテストを全部動かして成功させるときの手順。backend-impl のあとに人が呼ぶ。
+description: 備品管理システムのサーバー（EquipmentManagementSystem_Server）の単体テストとAPIのテスト（JUnit）を、設計書とテスト方針から書き、その機能のテストを手元で動かして成功させるときの手順。backend-impl のあとに人が呼ぶ。
 when_to_use: 「ZPOP-33 のテストを書いて」「サーバーのテストを動かして」「テストが失敗するので見て」のように、Server のテストを書く・直す・動かす依頼のとき。
 argument-hint: "[タスク名かJiraの課題キー（例：種別管理、ZPOP-33）]"
 ---
