@@ -2,10 +2,10 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v2.10 2026-12-16 |
-| Jira | ZPOP-68（C-01）、ZPOP-69（C-02）、ZPOP-70（C-03）、ZPOP-73（C-06）、ZPOP-72（C-05）、ZPOP-109（S-07）、ZPOP-71（C-04）、ZPOP-111（S-09）。C-07（ZPOP-74）。C-08、S-08 は、作るときに書き足す |
+| 版 | v2.11 2026-12-16 |
+| Jira | ZPOP-68（C-01）、ZPOP-69（C-02）、ZPOP-70（C-03）、ZPOP-73（C-06）、ZPOP-72（C-05）、ZPOP-109（S-07）、ZPOP-71（C-04）、ZPOP-111（S-09）。C-07（ZPOP-74）、C-08（ZPOP-75）。S-08 は、作るときに書き足す |
 | 状態 | 作成中 |
-| もとにした設計書 | 機能一覧.md v1.0 の1章・4章（F-05〜F-07・F-09）（C-02 は v1.3 の13章）、API設計.md v1.2 の2.3〜2.5・3.3・4.8（C-02 は v1.6）、画面設計.md v1.3 の10〜12章（S-07 は v1.11 の10章）、画面一覧.md v1.0 の2章・7章（S-07・S-08 は v1.4）、データ設計.md v1.0 の2章・5.1・5.3・5.5〜5.7・6章（C-05 は、API設計.md v1.7 の2.4.1・3.3、画面設計.md v1.12 の11章、メッセージ一覧.md v2.0 の3章、データ設計.md v1.1）。S-09 は、画面設計.md v1.13 の12章、画面一覧.md v1.5 の2章・7章、画面レイアウト.md v1.3、メッセージ一覧.md v2.1 の3章（S-09）。C-04 は、API設計.md v1.7 の2.7・3.3、画面設計.md v1.12 の12章、メッセージ一覧.md v2.0 の3章（S-09）、データ設計.md v1.1 の5.6・5.7。C-07 は、API設計.md v1.8 の2.3〜2.7・3.3、画面設計.md v1.13 の11章・13章、機能一覧.md v1.4 の5章、データ設計.md v1.1 の5.7、メッセージ一覧.md v2.1 の3章（S-08）・4章 |
+| もとにした設計書 | 機能一覧.md v1.0 の1章・4章（F-05〜F-07・F-09）（C-02 は v1.3 の13章）、API設計.md v1.2 の2.3〜2.5・3.3・4.8（C-02 は v1.6）、画面設計.md v1.3 の10〜12章（S-07 は v1.11 の10章）、画面一覧.md v1.0 の2章・7章（S-07・S-08 は v1.4）、データ設計.md v1.0 の2章・5.1・5.3・5.5〜5.7・6章（C-05 は、API設計.md v1.7 の2.4.1・3.3、画面設計.md v1.12 の11章、メッセージ一覧.md v2.0 の3章、データ設計.md v1.1）。S-09 は、画面設計.md v1.13 の12章、画面一覧.md v1.5 の2章・7章、画面レイアウト.md v1.3、メッセージ一覧.md v2.1 の3章（S-09）。C-04 は、API設計.md v1.7 の2.7・3.3、画面設計.md v1.12 の12章、メッセージ一覧.md v2.0 の3章（S-09）、データ設計.md v1.1 の5.6・5.7。C-07 は、API設計.md v1.8 の2.3〜2.7・3.3、画面設計.md v1.13 の11章・13章、機能一覧.md v1.4 の5章、データ設計.md v1.1 の5.7、メッセージ一覧.md v2.1 の3章（S-08）・4章。C-08 は、API設計.md v1.8 の2.3〜2.7・3.3、画面設計.md v1.13 の11章・13章、機能一覧.md v1.4 の5章、データ設計.md v1.1 の5.7、メッセージ一覧.md v2.1 の3章（S-08）・4章 |
 
 ## 1. 概要
 
@@ -26,7 +26,7 @@
 | C-05 | DELETE | /api/equipment/{備品のID} | 備品を削除する。管理状態が「廃棄」「不明」のときは、警告を返し、`warningConfirmed=true` で呼び直すと削除する | EQUIPMENT_DELETE | S-08 | [C-05_備品を削除する.md](C-05_備品を削除する.md) |
 | C-06 | POST | /api/equipment/{備品のID}/confirmation | 備品を「確認した」にする | CONFIRM_ALL | S-07、S-08 | [C-06_確認した.md](C-06_確認した.md) |
 | C-07 | POST | /api/equipment/{備品のID}/loans | 総務が、ほかの人の貸出を登録する | LOAN_MANAGE | S-08 | [C-07_総務の貸出登録.md](C-07_総務の貸出登録.md) |
-| C-08 | POST | /api/equipment/{備品のID}/return | 総務が、返却を登録する | LOAN_MANAGE | S-08 | まだ（ZPOP-75） |
+| C-08 | POST | /api/equipment/{備品のID}/return | 総務が、返却を登録する | LOAN_MANAGE | S-08 | [C-08_総務の返却登録.md](C-08_総務の返却登録.md) |
 
 ### 1.2 画面一覧
 
@@ -65,8 +65,9 @@
 | R-15 | 貸出中の備品は、管理状態を「廃棄」にできない（「不明」にはできる）。廃棄のときは廃棄日が要り（今日以前・購入日以降）、廃棄以外のときは廃棄日を空にする（C-04。2026-12-12） | 画面設計 12章、機能一覧 4章（F-06）、データ設計 5.6 |
 | R-16 | 編集（C-04）では、管理番号と最終確認日は変えない。ほかの人が先に保存していたら 409（version。保存のたびに R-10 で1増やす）（2026-12-12） | 画面設計 12章、API設計 2.7 |
 | R-17 | 総務が貸出を登録するとき、借りられるのは管理中で貸出中でない備品だけ。貸出日は今日以前で、その備品の前回の返却日以降。返却予定日は貸出日以降（任意）。登録した日を、その備品の最終確認日にする（C-07。2026-12-16） | 画面設計 11章、機能一覧 5章の1・4・6 |
+| R-18 | 総務が返却を登録するとき、貸出中の備品だけ。返却日は今日以前で、貸出日以降（同じ日でもよい）。メモは200文字まで。管理状態は問わず（不明の備品でもよい）、変えない。登録した日を、その備品の最終確認日にする。貸出履歴と備品の version を1増やす（C-08。2026-12-16） | 画面設計 11章、機能一覧 5章の2・4・5・6 |
 
-C-01 で使うのは R-1〜R-5。C-02 で使うのは R-1〜R-3・R-11・R-12。C-03 で使うのは R-6〜R-8。C-06 で使うのは R-1〜R-3・R-9・R-10。C-05 で使うのは R-1・R-2・R-10・R-13・R-14。C-04 で使うのは R-1・R-2・R-8・R-10・R-15・R-16。C-07 で使うのは R-1・R-2・R-10・R-17。
+C-01 で使うのは R-1〜R-5。C-02 で使うのは R-1〜R-3・R-11・R-12。C-03 で使うのは R-6〜R-8。C-06 で使うのは R-1〜R-3・R-9・R-10。C-05 で使うのは R-1・R-2・R-10・R-13・R-14。C-04 で使うのは R-1・R-2・R-8・R-10・R-15・R-16。C-07 で使うのは R-1・R-2・R-10・R-17。C-08 で使うのは R-1・R-2・R-10・R-18。
 
 ### 1.4 定期実行
 
@@ -104,9 +105,13 @@ C-01 で使うのは R-1〜R-5。C-02 で使うのは R-1〜R-3・R-11・R-12。
 | api.equipment.management.entry.itemformanager.service | EquipmentManagementEntryItemForManagerService（インターフェース）・…ServiceImpl・…ServiceInDto | C-07 の業務の処理（`@Transactional`）。ServiceInDto は `BaseServiceInDto` を継承し、あるか（@EquipmentExists(forUpdate = true)）だけを ServiceInDtoChecker に任せる。管理中か・貸出中か・借用者・前回の返却日は、行を押さえたあとで読み、Validator で確かめる | C-07 |
 | api.equipment.management.entry.itemformanager.validator | EquipmentManagementEntryItemForManagerValidator・…ValidatorDto | 管理中か・貸出中でないか・借用者がいるか・貸出日と返却予定日の決まり（今日の日付が要るので Validator）。`validateError` だけを作る | C-07 |
 | api.equipment.management.entry.itemformanager.model | EquipmentManagementEntryItemForManagerRestOutDto | C-07 の返す値（作った貸出履歴の1件。C-08 と同じ形） | C-07 |
+| api.equipment.management.update.itemformanager.controller | EquipmentManagementUpdateItemForManagerController・EquipmentManagementUpdateItemForManagerRestInDto | C-08 の入口と、受け取る値（形式のチェック。returnedOn が空・メモ200文字。メモは common.text.TextInputs#stripToNull で直す） | C-08 |
+| api.equipment.management.update.itemformanager.service | EquipmentManagementUpdateItemForManagerService（インターフェース）・…ServiceImpl・…ServiceInDto | C-08 の業務の処理（`@Transactional`）。ServiceInDto は `BaseServiceInDto` を継承し、チェック用アノテーションは付けない。貸出履歴のIDを普通の SELECT で知り、貸出履歴を主キーで FOR UPDATE → 備品を FOR UPDATE の順に押さえる | C-08 |
+| api.equipment.management.update.itemformanager.validator | EquipmentManagementUpdateItemForManagerValidator・…ValidatorDto | 返却日の決まり（今日の日付と、押さえて読んだ貸出日が要るので Validator）。`validateError` だけを作る | C-08 |
+| api.equipment.management.update.itemformanager.model | EquipmentManagementUpdateItemForManagerRestOutDto | C-08 の返す値（返却を登録した貸出履歴の1件。C-07 と同じ形） | C-08 |
 | common.equipment | EquipmentSummaryAssembler・EquipmentSummary | 備品の行から一覧の1件の形を作る（種別の名前・借用者の氏名を IN でまとめて読んで突き合わせる）。C-01・C-06 で使うので common（2026-11-15 に決めた）。C-02 も、先頭の10項目に使う | C-01・C-02・C-04・C-06 |
 | common.validation | EquipmentManagementNoNotDuplicated・EquipmentExists・EquipmentManaged（中身は …Check）、CategoryExists（forShare を足した）、EquipmentNotLent（中身は EquipmentNotLentCheck。C-05 で足す。備品の貸出中の貸出履歴を、LoanCriteria#countLentByEquipmentId で数える）、EquipmentVersionMatches・EquipmentNotLentWhenDisposed（中身は …Check。C-04 で足す。version が同じか、廃棄にするとき貸出中でないか）、BaseServiceInDto（すべての ServiceInDto の親。common.md 3章） | C-03・C-04・C-05・C-06・C-07 の DB との整合性のチェック（C-07 は EquipmentExists（forUpdate = true）だけ）。C-02 は、すでにある EquipmentExists（forUpdate なし）を使う | C-02・C-03・C-04・C-05・C-06・C-07 |
-| common.text | TextInputs#stripToNull | 文字の項目の直し方（前後の空白を取り除き、空なら null） | C-03・C-04 |
+| common.text | TextInputs#stripToNull | 文字の項目の直し方（前後の空白を取り除き、空なら null） | C-03・C-04・C-08 |
 | dao.criteria | EquipmentCriteria・LoanCriteria（C-05 で足す。common.md 3.22） | C-05 の DB の読み書き（ServiceImpl・チェック用アノテーションは、Mapper を直接使わず、これを呼ぶ）。EquipmentCriteria（findById・findByIdForUpdate・existsById・markDeleted）、LoanCriteria（countLentByEquipmentId）。C-04 は、さらに EquipmentCriteria#updateByIdAndVersion を足す（criteria.md 4.4）。C-01・C-02・C-03・C-06 は、別の作業で、同じ形に直す | C-05（ほかは、直す作業のとき） |
 | dao.mapper・dao.entity | EquipmentMapper・LoanMapper・CategoryMapper・UserMapper と、テーブルの形・Example | MyBatis Generator が作ったもの。足す（insertSelective）、最終確認日を変える（updateByExampleSelective）、IN でまとめて読む（selectByExample）、論理削除する（C-05。updateByExampleSelective）、貸出中の数を数える（C-05。LoanMapper#countByExample）、備品を変える（C-04。updateByExample） | C-01・C-02・C-03・C-04・C-05・C-06 |
 | dao.mapper.custom | EquipmentCustomMapper（countBySearch・selectBySearch・selectByIdForUpdate）、UserCustomMapper（selectIdsByNameContaining）、CategoryCustomMapper（selectByIdForShare）、LoanCustomMapper（selectLatestByEquipmentId を足す。C-02 の貸出履歴の最新5件。LIMIT が Example で書けないため） | Example では書けない SQL（LOWER と LIKE の OR、管理中だけに効かせる条件、FOR UPDATE・FOR SHARE） | C-01・C-02・C-03・C-04（selectByIdForUpdate・selectByIdForShare をそのまま使う）・C-05（selectByIdForUpdate をそのまま使う）・C-06 |
@@ -118,6 +123,7 @@ C-01 で使うのは R-1〜R-5。C-02 で使うのは R-1〜R-3・R-11・R-12。
 | （テスト）api.equipment.management.update.confirmationitem | EquipmentManagementUpdateConfirmationItemApiTest | C-06 のテスト | C-06 |
 | （テスト）api.equipment.management.delete.item | EquipmentManagementDeleteItemApiTest | C-05 のテスト（管理中の削除、警告の2回呼び、貸出中・ない・権限など） | C-05 |
 | （テスト）api.equipment.management.entry.itemformanager | EquipmentManagementEntryItemForManagerApiTest・EquipmentManagementEntryItemForManagerLockTest | C-07 のテストと、同じ備品を同時に貸し出す・貸出と返却・削除が同時のときの守り（FOR UPDATE）のテスト | C-07 |
+| （テスト）api.equipment.management.update.itemformanager | EquipmentManagementUpdateItemForManagerApiTest・EquipmentManagementUpdateItemForManagerLockTest | C-08 のテストと、同じ貸出を同時に返す・返却と貸出・削除が同時のときの守り（貸出履歴 → 備品の FOR UPDATE）のテスト | C-08 |
 
 - XML は、自動で作ったものは src/main/resources/jp/co/highjunk/equipment/dao/mapper/、手で書くものは同じ場所の custom/ に置く。
 
@@ -153,11 +159,11 @@ S-07・S-09 の分を書く（S-08 は、そのときに書く）。フォルダ
 |---|---|
 | common.error.ApiResponse | 成功の返す値を ok で包む |
 | common.error.BusinessRuleException・ApiMessages | sort・page が決まった値でないとき 400「入力内容に誤りがあります。」 |
-| common.security | C-01・C-02 は `@PreAuthorize("isAuthenticated()")`（ログイン中なら全員。2026-11-28 に人が決めた）。C-03 は EQUIPMENT_CREATE、C-04 は EQUIPMENT_UPDATE、C-06 は CONFIRM_ALL、C-07 は LOAN_MANAGE |
+| common.security | C-01・C-02 は `@PreAuthorize("isAuthenticated()")`（ログイン中なら全員。2026-11-28 に人が決めた）。C-03 は EQUIPMENT_CREATE、C-04 は EQUIPMENT_UPDATE、C-06 は CONFIRM_ALL、C-07・C-08 は LOAN_MANAGE |
 | common.calendar.MonthlyConfirmationRule | 今月の1日（SQL の条件）、今月確認済みか（返す値。common.md 3.11） |
-| common.error.FieldErrorException | C-03・C-04・C-07 の業務チェックの誤りを、入力欄のエラー（400）で返す |
+| common.error.FieldErrorException | C-03・C-04・C-07・C-08 の業務チェックの誤りを、入力欄のエラー（400）で返す |
 | common.error.WarningException・WarningData・ErrorMessages | C-05 の警告（Validator が WarningException を投げ、GlobalExceptionHandler が 200 と WarningData で返す）。文は errormessage.properties から、コードで取り出す（common.md の6章。2026-12-06） |
-| common.security.LoginUserId・common.config（Clock） | C-03 で、作った人の内部IDと、作った日時・今日。C-02 は、保証切れの判断の今日（Clock）だけ使う。C-07 は、作った人（ログインしている総務）と、貸出日などを確かめる今日（Clock） |
+| common.security.LoginUserId・common.config（Clock） | C-03 で、作った人の内部IDと、作った日時・今日。C-02 は、保証切れの判断の今日（Clock）だけ使う。C-07・C-08 は、作った人・更新した人（ログインしている総務）と、貸出日・返却日などを確かめる今日（Clock） |
 
 ## 3. ほかの機能への影響
 
@@ -177,7 +183,8 @@ S-07・S-09 の分を書く（S-08 は、そのときに書く）。フォルダ
 | 12 | 同じルール | 貸出中の備品は廃棄にできない（R-15）。貸出中の決め方は R-2 と同じ。貸出を登録する側（B-02・C-07）は、備品の行を先に FOR UPDATE で押さえる決まりのまま。貸出履歴との関係では、C-04 も備品の行を先に押さえる（種別の行は、さらにその前。common.md 3.23） | mine（B-02）、C-07・C-08 | 済（C-07 の8章。C-07 は備品の行を先に FOR UPDATE で押さえる） |
 | 13 | 画面 | S-09（編集）は、C-02 で読んだ version を C-04 に送り返す。保存後は S-08 に移り、S-08 が C-02 で読み直す（C-04 の data は C-01 の1件の形） | S-09・S-08 | S-09 の詳細設計（ZPOP-111）に書いた（[S-09](S-09_備品登録・編集.md) の7章・8章）。S-08 は、保存後に開く画面として `/equipment/{id}`（案）を決める |
 | 14 | 共通部品 | S-09 が、common/format の `todayInJapanIso` を使う。もとは S-06 の mine/components/borrowDate.ts にあったが、2つの機能が使うので、common/format に移した（ZPOP-460。Document #123・Client #28 でマージ済み。S-06 の10章 No.11 の約束。2026-12-14 に人が決めた）。S-09 は、種別の選択肢（K-01）の型 CategoryOptionResponse に initial を足す | common・mine（S-06）・S-09 | 移す作業は済。S-09 の詳細設計の10章 No.14 |
-| 15 | 同じルール・部品 | 総務の貸出登録（C-07）は、B-02 と同じ作り（備品を FOR UPDATE で押さえ、貸出履歴は押さえずに普通の SELECT で読み、貸出履歴を足し、最終確認日を今日にして version を1増やす。R-17）。C-02 が使う `LoanCriteria#listLatestByEquipmentId` を、前回の返却日を知るために使う。新しい common・dao・Flyway は足さない | mine（B-02）、C-08（返却の登録。C-07 の後に設計）、S-10（貸出履歴の修正。期間が重ならない決まりを、C-07 と同じに守る） | ①C-08・S-10（D-02・D-03）・I-03 の詳細設計を書くときに、C-07 と同じ決まりにそろえ、押さえる順で輪にならないことを8章に書く。②**common.md の 3.20・3.23 は、C-07 を「貸出履歴 → 備品の順に押さえる側」と書いている**が、C-07 は貸出履歴を新しく足すだけで、3.23 の8の例外（B-02 と同じ）に当たる。common.md（共有ファイル）の文と B-03 の8章・5章の No.9 を直す小さな MR を、別に提案する（C-07 の8章）。③メッセージ一覧に、新しい文（管理中でない備品への貸出）を足す提案は、C-07 の12章 No.5。④C-08 は、貸出中のまま「不明」にした備品でも、返却を登録できる（人が決めた。2026-12-16）。C-07 は、不明の備品への貸出を 400 で止める |
+| 15 | 同じルール・部品 | 総務の貸出登録（C-07）は、B-02 と同じ作り（備品を FOR UPDATE で押さえ、貸出履歴は押さえずに普通の SELECT で読み、貸出履歴を足し、最終確認日を今日にして version を1増やす。R-17）。C-02 が使う `LoanCriteria#listLatestByEquipmentId` を、前回の返却日を知るために使う。新しい common・dao・Flyway は足さない | mine（B-02）、C-08（返却の登録。設計済み。No.16）、S-10（貸出履歴の修正。期間が重ならない決まりを、C-07 と同じに守る） | ①S-10（D-02・D-03）・I-03 の詳細設計を書くときに、C-07・C-08 と同じ決まりにそろえ、押さえる順で輪にならないことを8章に書く。②**common.md の 3.20・3.23 は、C-07 を「貸出履歴 → 備品の順に押さえる側」と書いている**が、C-07 は貸出履歴を新しく足すだけで、3.23 の8の例外（B-02 と同じ）に当たる。common.md（共有ファイル）の文と B-03 の8章・5章の No.9 を直す小さな MR を、別に提案する（C-07 の8章）。③メッセージ一覧に、新しい文（管理中でない備品への貸出）を足す提案は、C-07 の12章 No.5。④C-08 は、貸出中のまま「不明」にした備品でも、返却を登録できる（人が決めた。2026-12-16）。C-07 は、不明の備品への貸出を 400 で止める |
+| 16 | 同じルール・部品 | 総務の返却登録（C-08）は、B-03 と同じ順（貸出履歴 → 備品）で行を押さえ、返却日・メモ・version を書き、備品の最終確認日を今日にして version を1増やす（R-18）。B-03 と違い、貸出履歴のIDをアドレスで受け取らず、備品のIDから、普通の SELECT で知り、主キーで押さえ直す（mine.md 4章 No.3 の案A）。新しい common・dao・Flyway は足さない | mine（B-03）、S-10（D-02・D-03）、I-03、C-07（同じ画面の貸出側） | ①D-02・D-03・I-03 の詳細設計を書くときに、貸出履歴 → 備品の順にそろえ、C-08 と輪にならないことを8章に書く。②mine.md 4章 No.3（貸出履歴を押さえる決まりの案A・案B）は、C-08 で案Aを使う。C-08 は、common.md 3.23 の 7（最初の読みをロックにする）の例外になる（C-08 の8章）。決まったら、common.md 3.20 に案Aを、3.23 の 7 に例外を書く（共有ファイル。C-07 の common.md の直しと同じ MR にまとめる）。③S-08 は、C-07・C-08 の2つを使う（S-08 の詳細設計で書く）。C-08 は、貸出中のまま「不明」にした備品でも返却を登録できるので、S-08 は、管理状態が「不明」でも、貸出中なら「返却を登録」を出す（画面設計 11章は「貸出中のとき」だけ。C-02 の loanStatus は、管理状態に関係なく返す） |
 
 ## 4. 設計書にない判断
 
@@ -204,3 +211,4 @@ S-07・S-09 の分を書く（S-08 は、そのときに書く）。フォルダ
 | v2.8 | 2026-12-14 | S-09（ZPOP-111。ZPOP-353）の分を足した（版・Jira、1.2 の S-09、2.2、3章の No.7・13・14）。詳細は [S-09_備品登録・編集.md](S-09_備品登録・編集.md) |
 | v2.9 | 2026-12-14 | 3章の No.14 を、ZPOP-460（`todayInJapanIso` を common/format に移した。マージ済み）に合わせて、「移した」に直した。S-09 v1.1 |
 | v2.10 | 2026-12-16 | C-07（ZPOP-74。ZPOP-205）の分を足した（版・Jira、1.1 のリンク、1.3 の R-17、2.1 のクラス・テスト、3章の No.15）。詳細は [C-07_総務の貸出登録.md](C-07_総務の貸出登録.md) |
+| v2.11 | 2026-12-16 | C-08（ZPOP-75。ZPOP-209）の分を足した（版・Jira、1.1 のリンク、1.3 の R-18、2.1 のクラス・テスト、2.4、3章の No.16）。詳細は [C-08_総務の返却登録.md](C-08_総務の返却登録.md) |
