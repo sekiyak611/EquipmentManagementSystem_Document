@@ -154,7 +154,7 @@ C-05 で作成済みの1つ（`countLentByEquipmentId`）は、そのまま。�
 | メソッド | 中で呼ぶ Mapper と条件 | 返す値 | 使う所 |
 |---|---|---|---|
 | `findById(long id)` | LoanMapper#selectByExample：`andIdEqualTo(id).andDeletedAtIsNull()` | Loan。なければ null | B-03 ServiceImpl（行を押さえたあとの最新の値） |
-| `findByIdForUpdate(long id)` | LoanCustomMapper#selectByIdForUpdate（`deleted_at IS NULL`、FOR UPDATE） | Loan。なければ null | `@LoanExists(forUpdate)`、LoanBorrowedBySelfCheck、LoanEquipmentManagedCheck、LoanNotReturnedCheck |
+| `findByIdForUpdate(long id)` | LoanCustomMapper#selectByIdForUpdate（`deleted_at IS NULL`、FOR UPDATE） | Loan。なければ null | `@LoanExists(forUpdate)`、LoanBorrowedBySelfCheck、LoanEquipmentManagedCheck、LoanNotReturnedCheck、D-02・D-03 の ServiceImpl（2回目の読み。普通の `findById` にしない） |
 | `existsById(long id)` | LoanMapper#countByExample：`andIdEqualTo(id).andDeletedAtIsNull()` が 1 以上 | boolean | `@LoanExists`（押さえないとき） |
 | `listLent()` | LoanMapper#selectByExample：`andReturnedOnIsNull().andDeletedAtIsNull()`（貸出中の全部） | List&lt;Loan&gt; | C-01・B-05 ServiceImpl |
 | `listLentByEquipmentId(long equipmentId)` | 同：`andEquipmentIdEqualTo(equipmentId).andReturnedOnIsNull().andDeletedAtIsNull()`（0〜1件） | List&lt;Loan&gt; | C-02 ServiceImpl、C-06 ServiceImpl |
