@@ -277,6 +277,7 @@ C-05 で直した EquipmentExistsCheck・EquipmentNotLentCheck は、対象外�
 | C-03 | 種別を `findByIdForShare` で押さえてから、備品を `insert` する（C-03 の8章。数えない） |
 | C-04 | 種別（送られた categoryId。同じでも）を `findByIdForShare` で押さえる（この transaction の最初の読み）→ 備品を `findByIdForUpdate` → 備品を `updateByIdAndVersion`（C-04 の8章。common.md 3.23） |
 | C-05・A-04・A-07・LoginFailureRecorder・PasswordLinkIssuer | 今の呼ぶ順番のまま（5章の矢印）。ユーザの行 → パスワード設定用のリンクの行の順（common.md 3.23 の1） |
+| D-02（EquipmentManagementUpdateHistoryServiceImpl） | 貸出履歴を `findByIdForUpdate` で押さえるのが、この transaction の最初の読み（`@LoanExists(forUpdate = true)`）。2回目の読みも `findByIdForUpdate`（普通の `findById` にしない。読みの基準の時点が早まり、あとで押さえた備品の最新の履歴が見えなくなる）→ 備品を `findByIdForUpdate` → 普通の SELECT（`listByEquipmentId`・`UserCriteria#findById`）→ `updateByIdAndVersion`（D-02 の8章。common.md 3.23 の7） |
 
 **ZPOP-454（単体テスト）で確かめる観点**（この設計から引き出したもの。Criteria クラスは、API のテストで確かめる。common.md 3.22）
 
