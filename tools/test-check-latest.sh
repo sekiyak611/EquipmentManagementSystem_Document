@@ -57,7 +57,7 @@ expect_check "作業用のブランチも遅れている → BEHIND（start）" 
 out="$(bash "$check" "$work/dev" start 2>&1)"
 if printf '%s' "$out" | grep -q 'worktree add -b'; then ok "作業用のブランチの上：新しい作業場所の作り方を出す"; else ng "作業用のブランチの上：作り方が出ない"; fi
 out="$(bash "$check" "$work/dev" mr 2>&1)"
-if printf '%s' "$out" | grep -q 'merge・rebase をしない'; then ok "mr：AI は merge・rebase をしないと伝える"; else ng "mr：merge・rebase の注意が出ない"; fi
+if printf '%s' "$out" | grep -q 'merge・rebase をしない' && printf '%s' "$out" | grep -q 'push・MR に進まない'; then ok "mr：AI は merge・rebase をしないと伝える"; else ng "mr：merge・rebase の注意が出ない"; fi
 
 echo "[check-latest.sh：途中の確認（mid）と、共有ファイル]"
 # いまは、共有ファイルでない b.txt だけが遅れている

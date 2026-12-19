@@ -113,7 +113,7 @@ if [ "$mode" = "start" ]; then
     echo "  （積み重ね（開発フロー.md 8章）のときは、上の案内は当てはまらない。人が、親のブランチに最新の release/main を取り込む）"
   fi
 elif [ "$mode" = "mr" ]; then
-  echo "【MR を出す前に、人に最新へ合わせてもらう】AI は merge・rebase をしない（CLAUDE.md 7章）。人が、この作業用のブランチを最新の release/main に合わせたあと、もう一度 check-latest.sh を動かす。"
+  echo "【MR を出す前に、人に最新へ合わせてもらう】AI は merge・rebase をしない（CLAUDE.md 7章）。人が、この作業用のブランチを最新の release/main に合わせたあと、もう一度 check-latest.sh を動かす。合わせるまで、push・MR に進まない（「このまま出す」と言われても出さない）。ここまでの変更は、作業用のブランチへ commit してよい。例：人が git fetch のあと、git merge origin/release/main で合わせる。積み重ね（開発フロー.md 8章）のときは、親のブランチに最新を取り込んでから、子に親を取り込む。"
   echo "  合わせるとぶつかる所（共有ファイル・メッセージ番号・Flyway の版）があれば、人が手で直す（CLAUDE.md 9章）。"
 else
   if [ "$state" = "BEHIND_SHARED" ]; then
