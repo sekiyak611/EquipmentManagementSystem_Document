@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Claude Code の PreToolUse フック。詳細設計・実装のブランチ（feature/<キー>-<名前>-design・-impl。末尾に -fix もある）を
-# 作る前に、いまの作業場所が最新の release/main を取り込んでいるかを、check-latest.sh で確かめる。BEHIND・ERROR なら止める（終了コード 2）。
+# 作る前に、いまの作業場所が最新の release/main を取り込んでいるかを、check-latest.sh で確かめる。UP_TO_DATE 以外（BEHIND・BEHIND_SHARED・ERROR）なら止める（終了コード 2）。
 # 決まり：開発フロー.md 3章の「最新の確認」。ロック（CLAUDE.md 12.2）ではない。例外は 12.4（リーダーの Jira のコメント）だけ。
 #
 # 設定（Server・Client・Document の .claude/settings.json。見本は Document の internaldesign/settings.json）

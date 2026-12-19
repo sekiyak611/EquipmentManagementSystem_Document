@@ -18,7 +18,7 @@ argument-hint: "[start-design|start-impl|start-ut|mr-created|merged] [ストー�
 - [ ] **最新の確認**（開発フロー.md 3章）：start-design・start-impl では、作業用のブランチを切る前に、次を動かす。
   - start-design：`bash ../EquipmentManagementSystem_Document/tools/check-latest.sh ../EquipmentManagementSystem_Document start`（Document のフォルダから動かすときは `bash tools/check-latest.sh . start`）。
   - start-impl：実装するリポジトリ（`bash ../EquipmentManagementSystem_Document/tools/check-latest.sh . start`）と、設計を読む Document（上と同じ形）の**両方**。
-  - 結果の1行目が `UP_TO_DATE` なら進む。**`BEHIND`・`ERROR` なら、詳細設計・実装を始めない。** 人に、遅れている件数・取り込んでいない commit と、直し方（release/main の上で `git pull --ff-only origin release/main`）を見せ、**プルを促す**。人がプルしたら、もう一度動かす。人の「進めて」では進まない（例外は、リーダーの Jira のコメント。CLAUDE.md 12.4）。
+  - 結果の1行目が `UP_TO_DATE` なら進む。**`UP_TO_DATE` 以外（`BEHIND`・`BEHIND_SHARED`・`ERROR`）なら、詳細設計・実装を始めない。** 人に、遅れている件数・取り込んでいない commit と、直し方（release/main の上で `git pull --ff-only origin release/main`）を見せ、**プルを促す**。人がプルしたら、もう一度動かす。人の「進めて」では進まない（例外は、リーダーの Jira のコメント。CLAUDE.md 12.4）。
   - start-ut は、この確認の対象に入れていない。作業用のブランチを切る前に、`git checkout release/main` → `git pull --ff-only origin release/main` だけ行う（これまでどおり）。
 
 ## 0.5 作業の途中の確認（mid）

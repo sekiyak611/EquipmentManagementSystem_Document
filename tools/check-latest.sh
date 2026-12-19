@@ -70,16 +70,21 @@ if [ "$rc" != 1 ]; then
   exit 3
 fi
 
-# 共有ファイル（2人で共有するもの。CLAUDE.md 9章の表と、設計書の共通の所）。Document・Server・Client の3つ分をまとめて書く。
+# 共有ファイル（2人で共有するもの。CLAUDE.md 9章の表と、設計書・決まりの共通の所）。Document・Server・Client の3つ分をまとめて書く。
+# 表にないが、設計書の本体（API設計・画面設計・データ設計など）と、決まり（CLAUDE.md・決まり/・.claude/・tools/・.github/）も、共有扱いにしている。
+# 実装タスク一覧.md は、進み具合の表で頻繁に変わるので、入れていない。
 # 他人の変更が、この中に入っていると、古い共通部品・古い設計書を土台に作っていることになる。
-shared_re='^internaldesign/CLAUDE\.md$|^internaldesign/決まり/|^internaldesign/詳細設計/(common|テーブル)\.md$|^internaldesign/[^/]+\.md$|^externaldesign/|^\.claude/|^tools/|^\.github/|^CLAUDE\.md$|^src/main/java/.*/(common|dao)/|^src/main/resources/|^src/test/java/.*/testsupport/|^build\.gradle$|^settings\.gradle$|^src/common/|^src/routes\.tsx$|^src/.*menuItems\.ts$|^package(-lock)?\.json$|^tests/support/'
+shared_re='^internaldesign/CLAUDE\.md$|^internaldesign/決まり/|^internaldesign/詳細設計/(common|criteria|テーブル)\.md$|^internaldesign/(API設計|画面設計|データ設計|テスト方針|環境構築手順書)\.md$|^externaldesign/|^\.claude/|^tools/|^\.github/|^CLAUDE\.md$|^src/main/java/jp/co/highjunk/equipment/(common|dao)/|^src/main/resources/(errormessage\.properties|db/|jp/)|^mybatis-generator/|^src/test/java/.*/testsupport/|^build\.gradle$|^settings\.gradle$|^src/common/|^src/routes\.tsx$|^src/.*menuItems\.ts$|^package(-lock)?\.json$|^tests/support/'
 
 branch=$(git -C "$repo" rev-parse --abbrev-ref HEAD 2>/dev/null)
 behind=$(git -C "$repo" rev-list --count "HEAD..$base")
 state="BEHIND"
 shared=""
+shared_total=0
 if mb=$(git -C "$repo" merge-base HEAD "$base" 2>/dev/null) && [ -n "$mb" ]; then
-  shared=$(git -C "$repo" -c core.quotepath=off diff --name-only "$mb" "$base" | LC_ALL=C grep -E "$shared_re" | head -n 10)
+  shared_all=$(git -C "$repo" -c core.quotepath=off diff --no-renames --name-only "$mb" "$base" | LC_ALL=C grep -E "$shared_re")
+  shared=$(printf '%s\n' "$shared_all" | head -n 10)
+  shared_total=$(printf '%s' "$shared_all" | grep -c .)
 else
   shared="（共通の祖先がなく、比べられない。共有ファイルの変更があるものとして扱う）"
 fi
@@ -89,7 +94,7 @@ echo "$state"
 echo "いまの作業場所（$branch）は、最新の $base に、$behind 件の commit 分、遅れている。取り込んでいない commit（新しい順に5件まで）："
 git -C "$repo" log "HEAD..$base" --max-count=5 --format='  %h %s'
 if [ -n "$shared" ]; then
-  echo "取り込んでいない分に、共有ファイルの変更が入っている（10件まで）："
+  echo "取り込んでいない分に、共有ファイルの変更が入っている（10件まで。合計 ${shared_total:-?} 件）："
   printf '%s\n' "$shared" | sed 's/^/  /'
 else
   echo "取り込んでいない分に、共有ファイルの変更は入っていない。"
