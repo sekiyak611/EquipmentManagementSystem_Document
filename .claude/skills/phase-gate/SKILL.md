@@ -15,7 +15,20 @@ argument-hint: "[start-design|start-impl|start-ut|mr-created|merged] [ストー�
 
 - [ ] **役割**：`echo "${DEV_ROLE:-}"`。`junior`・`senior`・`leader` のどれか。空なら、人にどれかを尋ね、`internaldesign/settings-local/` の例を、Server か Client の `.claude/settings.local.json` に写すよう案内する（勝手に決めない）。
 - [ ] **Jira の準備**：`getAccessibleAtlassianResources` でサイトの ID を調べる。ストーリーの課題キー（例：ZPOP-65）から、`searchJiraIssuesUsingJql`（`parent = ZPOP-65`）でサブタスクを探し、名前の頭（`[詳細設計]`・`[実装]`・`[単体テスト]`）で、3つのキーを控える。見つからなければ、人に聞く。
-- [ ] **最新の release/main**：作業用のブランチを切る前に、`git checkout release/main` → `git pull --ff-only origin release/main`。
+- [ ] **最新の確認**（開発フロー.md 3章）：start-design・start-impl では、作業用のブランチを切る前に、次を動かす。
+  - start-design：`bash ../EquipmentManagementSystem_Document/tools/check-latest.sh ../EquipmentManagementSystem_Document start`（Document のフォルダから動かすときは `bash tools/check-latest.sh . start`）。
+  - start-impl：実装するリポジトリ（`bash ../EquipmentManagementSystem_Document/tools/check-latest.sh . start`）と、設計を読む Document（上と同じ形）の**両方**。
+  - 結果の1行目が `UP_TO_DATE` なら進む。**`UP_TO_DATE` 以外（`BEHIND`・`BEHIND_SHARED`・`ERROR`）なら、詳細設計・実装を始めない。** 人に、遅れている件数・取り込んでいない commit と、直し方（release/main の上で `git pull --ff-only origin release/main`）を見せ、**プルを促す**。人がプルしたら、もう一度動かす。人の「進めて」では進まない（例外は、リーダーの Jira のコメント。CLAUDE.md 12.4）。
+  - start-ut は、この確認の対象に入れていない。作業用のブランチを切る前に、`git checkout release/main` → `git pull --ff-only origin release/main` だけ行う（これまでどおり）。
+
+## 0.5 作業の途中の確認（mid）
+
+作業の途中（詳細設計・実装・単体テストのどれでも）、**独立レビューに出す前**と、**テストを動かす前**に、変えているリポジトリのすべて（実装は、設計を読む Document も）で動かす：`bash ../EquipmentManagementSystem_Document/tools/check-latest.sh . mid`（Document のフォルダなら `bash tools/check-latest.sh . mid`）。
+
+- `UP_TO_DATE`：続ける。
+- `BEHIND`：遅れているが、共有ファイルの変更は入っていない。**続けてよい。** MR の前に、もう一度確かめる（deliver の1章）。
+- `BEHIND_SHARED`：遅れていて、共有ファイル（共通部品・`common.md`・設計書の共通の所・Flyway・メッセージなど）の変更が入っている。**人に、変わったファイルの一覧を見せて、知らせる。** 人が、最新に合わせるか（AI は merge・rebase をしない）、このまま続けるかを決める。決まるまで、その共有ファイルに関わる所は進めない。
+- `ERROR`：原因（fetch の失敗など）を伝える。直ったら、もう一度動かす。
 
 ## 1. 工程を始めるとき（start-design・start-impl・start-ut）
 
@@ -51,7 +64,7 @@ Jira のサブタスクを「確認中」にする（Draft でも）。あわせ
 1. いまの工程の MR（Server か Client と Document の、そのサブタスクのキー）を、2章のコマンドで確かめる。
 2. すべて `MERGED` なら：
    - Jira のサブタスクを「完了」にする。`[単体テスト]` を完了にしたら、ストーリーも「完了」にする。
-   - release/main を最新にする（0章）。
+   - release/main を最新にする（`git checkout release/main` → `git pull --ff-only origin release/main`）。
    - 次にすること（次の工程、または5章の提案）を伝える。
 3. `MERGED` でなければ：人の言葉と食い違うので、結果（未マージのブランチなど）を見せ、完了にしない。
 
