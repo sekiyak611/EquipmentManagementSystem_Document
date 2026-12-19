@@ -59,6 +59,21 @@ if printf '%s' "$out" | grep -q 'worktree add -b'; then ok "作業用のブラ�
 out="$(bash "$check" "$work/dev" mr 2>&1)"
 if printf '%s' "$out" | grep -q 'merge・rebase をしない'; then ok "mr：AI は merge・rebase をしないと伝える"; else ng "mr：merge・rebase の注意が出ない"; fi
 
+echo "[check-latest.sh：途中の確認（mid）と、共有ファイル]"
+# いまは、共有ファイルでない b.txt だけが遅れている
+out="$(bash "$check" "$work/dev" mid 2>&1)"; rc=$?
+if [ "$(first_line "$out")" = "BEHIND" ] && [ "$rc" = 0 ] && printf '%s' "$out" | grep -q '続けてよい'; then ok "mid：共有ファイルの変更がない遅れ → BEHIND、終了コード 0（続けてよい）"; else ng "mid：共有でない遅れ（結果：$(first_line "$out")/$rc）"; fi
+# もう1人が、共有ファイル（Client の common、Server の Flyway、Document の common.md）を足す
+cd "$work/other" || exit 1
+mkdir -p src/common internaldesign/詳細設計 src/main/resources/db/migration
+echo x > src/common/util.ts; echo y > "internaldesign/詳細設計/common.md"; echo z > src/main/resources/db/migration/V99__x.sql
+git add . && git commit -q -m "ZPOP-2 共通部品を足した" && git push -q origin release/main
+for m in start mr; do expect_check "共有ファイルの変更が入った → BEHIND_SHARED（$m）" BEHIND_SHARED 1 "$work/dev" "$m"; done
+out="$(bash "$check" "$work/dev" mid 2>&1)"; rc=$?
+if [ "$(first_line "$out")" = "BEHIND_SHARED" ] && [ "$rc" = 1 ]; then ok "mid：共有ファイルの変更を含む遅れ → BEHIND_SHARED、終了コード 1"; else ng "mid：共有の遅れ（結果：$(first_line "$out")/$rc）"; fi
+if printf '%s' "$out" | grep -q 'src/common/util.ts' && printf '%s' "$out" | grep -q '詳細設計/common.md' && printf '%s' "$out" | grep -q 'db/migration/V99__x.sql'; then ok "共有ファイルの名前（日本語の名前を含む）を一覧に出す"; else ng "共有ファイルの一覧が出ない"; fi
+if printf '%s' "$out" | grep -q 'b.txt'; then ng "共有でない b.txt まで一覧に出た"; else ok "共有でないファイル（b.txt）は一覧に出さない"; fi
+
 echo "[check-latest.sh：ERROR]"
 expect_check "フォルダがない → ERROR" ERROR 3 "$work/none" start
 expect_check "モードが違う → ERROR" ERROR 3 "$work/dev" later

@@ -21,6 +21,15 @@ argument-hint: "[start-design|start-impl|start-ut|mr-created|merged] [ストー�
   - 結果の1行目が `UP_TO_DATE` なら進む。**`BEHIND`・`ERROR` なら、詳細設計・実装を始めない。** 人に、遅れている件数・取り込んでいない commit と、直し方（release/main の上で `git pull --ff-only origin release/main`）を見せ、**プルを促す**。人がプルしたら、もう一度動かす。人の「進めて」では進まない（例外は、リーダーの Jira のコメント。CLAUDE.md 12.4）。
   - start-ut は、この確認の対象に入れていない。作業用のブランチを切る前に、`git checkout release/main` → `git pull --ff-only origin release/main` だけ行う（これまでどおり）。
 
+## 0.5 作業の途中の確認（mid）
+
+作業の途中（詳細設計・実装・単体テストのどれでも）、**独立レビューに出す前**と、**テストを動かす前**に、変えているリポジトリのすべて（実装は、設計を読む Document も）で動かす：`bash ../EquipmentManagementSystem_Document/tools/check-latest.sh . mid`（Document のフォルダなら `bash tools/check-latest.sh . mid`）。
+
+- `UP_TO_DATE`：続ける。
+- `BEHIND`：遅れているが、共有ファイルの変更は入っていない。**続けてよい。** MR の前に、もう一度確かめる（deliver の1章）。
+- `BEHIND_SHARED`：遅れていて、共有ファイル（共通部品・`common.md`・設計書の共通の所・Flyway・メッセージなど）の変更が入っている。**人に、変わったファイルの一覧を見せて、知らせる。** 人が、最新に合わせるか（AI は merge・rebase をしない）、このまま続けるかを決める。決まるまで、その共有ファイルに関わる所は進めない。
+- `ERROR`：原因（fetch の失敗など）を伝える。直ったら、もう一度動かす。
+
 ## 1. 工程を始めるとき（start-design・start-impl・start-ut）
 
 1. **ゲート**（2章）を確かめる（詳細設計は、ゲートなし。ただし、先にやるタスクの `[詳細設計]` が完了しているかを、実装タスク一覧.md と Jira で見る）。
