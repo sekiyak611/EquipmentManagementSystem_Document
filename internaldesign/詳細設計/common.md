@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.43 2026-12-14 |
+| 版 | v1.44 2026-12-19 |
 | Jira | ZPOP-193（3.23）、ZPOP-21（雛形：サーバー）、ZPOP-22（雛形：画面）、ZPOP-122（テーブルと最初のデータ）、ZPOP-55・56・57・103（ログインの最小限）、ZPOP-121（S-19 エラー）、ZPOP-123（Slack送信の部品）、ZPOP-124（アカウントロック。common.passwordlink）、ZPOP-72・ZPOP-197（C-05。警告・親の ServiceInDto・メッセージのコード。3.21）、ZPOP-447・ZPOP-448（ユーザID）、ZPOP-456（開発用の備品。4章）、ZPOP-198（Criteria クラス。3.22） |
 | もとにした設計書 | internaldesign/API設計.md v1.1 の2章・6章・7章、externaldesign/基本設計書.md v1.5 の4・5・6・9章、externaldesign/画面設計.md 1章・9章、externaldesign/画面一覧.md 7章、CLAUDE.md 3〜5章 |
 
@@ -747,6 +747,7 @@ common には mapper（データベースを読み書きする部品）はない
 - 1つの段で2つ以上の種類が出たら、NotFound → Forbidden → Conflict → BusinessRule → 入力欄のエラーの順に、先のものを返す（Forbidden は ZPOP-65 で足す）。
 - クラスに付けるチェック（2つ以上の項目を見るもの）は、アノテーションの中の Target という interface を ServiceInDto が実装して、値を渡す。入力欄のエラーにするときは、CategoryChecks#addFieldViolation のように、誤りを入力欄に付ける。
 - 今あるチェック用アノテーション（種別）：CategoryExists（forUpdate で行を押さえる）、CategoryVersionMatches、CategoryNameNotDuplicated、CategoryInitialNotDuplicated、CategoryNotInUse。使い方は equipment/category/ の詳細設計。
+- 今あるチェック用アノテーション（ユーザ）：UserExists（G-02。ユーザのID が、削除されていないユーザを指しているか。payload：NotFound で 404。行は押さえない）、UserCodeNotDuplicated・UserEmailNotDuplicated（G-03。ユーザID・メールアドレスが、削除されていないユーザと重ならないか。payload は付けず、入力欄 userCode・email のエラー 400。項目に付ける）。同時に登録されて重複禁止に当たった DuplicateKeyException を入力欄のエラーに変える道具は UserChecks#duplicateKeyToFieldError（CategoryChecks と同じ作り）。使い方は user/ の詳細設計（G-02・G-03）。
 
 **3つ目：業務チェック（Validator）**
 - ServiceImpl が読んだ・計算した値が要る業務チェック（例：貸出の期間の重なり、その人が借りている備品か）は、その API の `validator.<頭>Validator`（`@Component`）に書く。common には置かない。
@@ -1134,3 +1135,4 @@ EquipmentManagementSystem_Client/
 | v1.41 | 2026-12-13 | ZPOP-456：開発用の備品の設計を、独立レビューの指摘で直した（管理番号を、画面設計のとおり、種別の頭文字に合わせた A001 などの形にした。R__ が動くのは「起動のたび」ではなく「初めてと中身が変わったとき」に直した。消された種別には備品を入れない。照合順序（COLLATE）・DevDataProfileTest の直し方・SQL の列を書いた。表の「試すこと」を直した）。設定の表に行、Jira 欄に ZPOP-456 を足した |
 | v1.42 | 2026-12-14 | ZPOP-459：11.7（画面のテスト）で、証跡の書き方を、テスト方針 v1.8 の7章に合わせた（`playwright-report/` は evidence に写さない。`テスト結果.md` とスクリーンショットだけを写す） |
 | v1.43 | 2026-12-14 | ZPOP-460：11.2 に、common/format の todayInJapanIso（日本時間の今日の日付。`2026-11-25` の形）を足した。S-06 の `mine/components/borrowDate.ts` から移す（S-09 も使うため）。API・画面の動きは変えない |
+| v1.44 | 2026-12-19 | G-02・G-03 の実装の前の、common の小さな作業：5章に、ユーザのチェック用アノテーション（UserExists・UserCodeNotDuplicated・UserEmailNotDuplicated）と UserChecks を足した（Server の common.validation に足した分と同じ。G-02 の12章 No.2・G-03 の12章 No.17）。ほかの章の中身は変えていない |

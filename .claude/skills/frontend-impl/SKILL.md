@@ -22,7 +22,7 @@ argument-hint: "[タスク名かJiraの課題キー（例：種別管理、ZPOP-
 - [ ] Document のフォルダを読み書きできる（`--add-dir ../EquipmentManagementSystem_Document`）。
 - [ ] 画面が使う API ができている（Server にある）。まだなら、人に順番を確かめる。同じタスクで Server も変えたなら、そのとき起動したリポジトリで続ける（CLAUDE.md 7章）。
 - [ ] 自分の担当の機能か（Document の `internaldesign/実装タスク一覧.md` の分担と Jira の担当者）。担当でなければ、止めて人に確かめる。
-- [ ] phase-gate の 0章（`DEV_ROLE`・Jira・最新の release/main）を済ませた。
+- [ ] phase-gate の 0章（`DEV_ROLE`・Jira・最新の確認）を済ませた。
 - [ ] **ゲート A**：phase-gate の手順で、`[詳細設計]` サブタスクのマージを `check-merged.sh` で確かめた。`MERGED` なら進む。未マージなら、警告して、人の選択（別の機能の設計を進める／未マージのまま進む／待つ）を待つ。`NOT_FOUND`・`ERROR` なら進まない。Jira の `[実装]` を「進行中」にした。
 - [ ] 作業用のブランチ（`feature/<[実装] のサブタスクの課題キー>-<英語の機能名>-impl`。release/main の最新から）で作業している。マージ・release/main への push・強制 push はしない（CLAUDE.md 7章）。
 - [ ] 作業の続きなら、ブランチの `git diff` と詳細設計を読んで続きから始める（あれば `output/<タスク名>/作業メモ.md` も）。作業メモは、会話を分けるときだけ作る。
@@ -103,4 +103,4 @@ npm run typecheck
 - [ ] 「確認してほしい点」（設計書にない判断を、確定／推測／未確定に分けて）を、報告にまとめた。
 - [ ] 型・組み立てが通る。すでにあるテストは、変えた機能のテスト（common・dao・設定などを変えたとき、手で動かしたときは全件）を GitHub Actions が MR で動かす（CLAUDE.md 6章。手元で全件は動かさない）。新しい機能のテストは、次の工程（単体テスト）で書く。
 
-次の流れ：`決まり/skill.md` の流れの図の②のとおり（次は `/frontend-review <ブランチ>`。指摘は直す。人が手で直したら、`git diff` を読んで反映する。マージのあとは `/frontend-test`）。
+次の流れ：`決まり/skill.md` の流れの図の②のとおり（次は、phase-gate の 0.5章（途中の確認 `mid`）を動かしてから、`/frontend-review <ブランチ>`。指摘は直す。人が手で直したら、`git diff` を読んで反映する。マージのあとは `/frontend-test`）。

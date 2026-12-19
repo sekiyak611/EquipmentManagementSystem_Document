@@ -5,7 +5,9 @@
       "Bash(git fetch *)",
       "Bash(git pull --ff-only origin release/main)",
       "Bash(bash ../EquipmentManagementSystem_Document/tools/check-merged.sh *)",
-      "Bash(bash ../EquipmentManagementSystem_Document/tools/check-ut-gate.sh *)"
+      "Bash(bash ../EquipmentManagementSystem_Document/tools/check-ut-gate.sh *)",
+      "Bash(bash ../EquipmentManagementSystem_Document/tools/check-latest.sh *)",
+      "Bash(bash tools/check-latest.sh *)"
     ],
     "deny": [
       "Bash(git push origin release/main)",
@@ -44,6 +46,10 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/../EquipmentManagementSystem_Document/tools/guard-ut-branch.sh\""
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/../EquipmentManagementSystem_Document/tools/guard-start-branch.sh\""
           }
         ]
       }

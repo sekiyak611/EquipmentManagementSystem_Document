@@ -2,10 +2,10 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.3 2026-12-06 |
-| Jira | ZPOP-93（サブタスク：[詳細設計] ZPOP-281。G-07 の分）、ZPOP-87（サブタスク：[詳細設計] ZPOP-257。G-01 の分） |
-| 状態 | 作成中（G-07・G-01 の分だけ。G-02〜G-06・I-01 と、画面（S-14・S-15）は、それぞれの詳細設計の工程で足す） |
-| もとにした設計書 | 機能一覧.md v1.3 の4章（F-12・F-13・F-18〜F-20）、API設計.md v1.7 の3.7、画面設計.md v1.12 の11・13・17章、データ設計.md v1.1 の2章・5.1・5.2・5.7 |
+| 版 | v1.5 2026-12-19 |
+| Jira | ZPOP-93（サブタスク：[詳細設計] ZPOP-281。G-07 の分）、ZPOP-87（サブタスク：[詳細設計] ZPOP-257。G-01 の分）、ZPOP-89（サブタスク：[詳細設計] ZPOP-265。G-03 の分）、ZPOP-88（サブタスク：[詳細設計] ZPOP-261。G-02 の分） |
+| 状態 | 作成中（G-07・G-01・G-02・G-03 の分だけ。G-04〜G-06・I-01 と、画面（S-14・S-15）は、それぞれの詳細設計の工程で足す） |
+| もとにした設計書 | 機能一覧.md v1.4 の4章（F-12・F-13・F-18〜F-20）・6章・8章、API設計.md v1.8 の2.3・2.4・3.7、画面設計.md v1.14 の9・11・13・17・18章、データ設計.md v1.1 の2章・5.1・5.2・5.7・5.8 |
 
 ## 1. 概要
 
@@ -20,16 +20,18 @@ G-01 は、F-12（ユーザ一覧）で、ユーザを探して一覧にする A
 
 ### 1.1 API一覧
 
-写したもと：API設計.md v1.7 の3.7。このファイルには、詳細設計を書いた API だけを載せる（G-02〜G-06・I-01 は、それぞれの詳細設計の工程で足す）。
+写したもと：API設計.md v1.8 の3.7。このファイルには、詳細設計を書いた API だけを載せる（G-04〜G-06・I-01 は、それぞれの詳細設計の工程で足す）。
 
 | ID | 操作 | URL | 内容 | 権限項目 | 画面 | パッケージ（クラス名の頭） | 詳細設計 |
 |---|---|---|---|---|---|---|---|
 | G-01 | GET | /api/users | ユーザを探す | USER_VIEW | S-14 | api.user.search.item（UserSearchItem） | [G-01_ユーザを探す.md](G-01_ユーザを探す.md) |
+| G-02 | GET | /api/users/{ユーザのID} | ユーザ1人を返す（id・userCode・name・email・roleId・version） | USER_VIEW、USER_UPDATE のどちらか | S-15（編集） | api.user.search.itemdetails（UserSearchItemDetails） | [G-02_ユーザ1人を返す.md](G-02_ユーザ1人を返す.md) |
+| G-03 | POST | /api/users | ユーザを登録する（ユーザID userCode・氏名・メールアドレス・権限を受け取る）。パスワード設定用のリンクをDMで送る | USER_CREATE（権限 roleId を入れるときは PERMISSION_MANAGE も） | S-15 | api.user.entry.item（UserEntryItem） | [G-03_ユーザを登録する.md](G-03_ユーザを登録する.md) |
 | G-07 | GET | /api/users/options | 借用者を選ぶための候補（ID・氏名・メールアドレスだけ）を、氏名かメールアドレスで探す | LOAN_MANAGE | S-08、S-10のダイアログ | api.user.search.itemlist（UserSearchItemList） | [G-07_借用者の候補を探す.md](G-07_借用者の候補を探す.md) |
 
 ### 1.2 画面一覧
 
-なし（G-07・G-01 は API だけ。S-14・S-15 は、画面の詳細設計の工程で足す。G-07 を使う S-08・S-10 のダイアログは、equipment.management の画面の詳細設計で書く）
+なし（G-07・G-01・G-02・G-03 は API だけ。S-14・S-15 は、画面の詳細設計の工程で足す。G-07 を使う S-08・S-10 のダイアログは、equipment.management の画面の詳細設計で書く）
 
 ### 1.3 業務のルール
 
@@ -44,8 +46,14 @@ G-01 は、F-12（ユーザ一覧）で、ユーザを探して一覧にする A
 | R-5 | ユーザを探す G-01 は、「ユーザを見る」（USER_VIEW）を持つ人だけが呼べる。氏名・メールアドレス・権限・「ロック中だけ」で探し、氏名の順に50件ずつ返す。 | API設計 3.7、画面設計 17章 |
 | R-6 | ロックは、時間がたっても自動では解けない。ロック中＝users.locked_at に日時が入っている。 | 画面設計 2.1 の1・2、データ設計 5.1 |
 | R-7 | 借りている備品＝返却日が空で、取り消されていない貸出履歴。ユーザ一覧には、その数を出す。 | データ設計 5.7、画面設計 17章 |
+| R-8 | ユーザID（userCode）は、半角の英数字（A〜Z・a〜z・0〜9）30文字まで。大文字・小文字を区別する。削除されていないユーザと重ならない（削除済みのユーザのユーザIDは使い直せる）。登録のときだけ入力でき、登録したあとは変えられない。 | データ設計 5.1、画面設計 18章、機能一覧 F-13 |
+| R-9 | メールアドレスは、削除されていないユーザと重ならない（削除済みのユーザのアドレスは使い直せる）。 | データ設計 5.1、画面設計 18章 |
+| R-10 | ユーザには権限を1つだけ付ける。権限を選べるのは「権限を管理する」（PERMISSION_MANAGE）を持つ人だけ。持たない人が登録すると、一般社員（roles.is_default が true の権限）が付く。 | 機能一覧 8章の2・5・6、権限の対応表（S-15） |
+| R-11 | 登録したユーザは、まだパスワードがない。登録のとき、パスワード設定用のリンク（用途 REGISTER。有効期限3日）を作り、SlackのDMで送る。 | データ設計 5.1・5.8、機能一覧 6章の10、画面設計 9章の② |
+| R-12 | DMを送れなくても、登録は取り消さない。送れなかったことは、画面に知らせる（送り直しは G-06）。 | 画面設計 18章 |
+| R-13 | ユーザ1人を返す G-02 は、「ユーザを見る」（USER_VIEW）か「ユーザを編集する」（USER_UPDATE）のどちらかを持つ人が呼べる（S-15 の編集を開ける人が、中の読み込みで 403 にならないように）。返すのは、id・userCode・name・email・roleId・version だけ。 | API設計 3.7（v1.5 の履歴）、画面設計 18章 |
 
-G-07 で使うのは R-1〜R-4。G-01 で使うのは R-1・R-3・R-5〜R-7。ほかのユーザの API（G-02〜G-06）で使うルールは、それぞれの詳細設計の工程で足す。
+G-07 で使うのは R-1〜R-4。G-01 で使うのは R-1・R-3・R-5〜R-7。G-02 で使うのは R-1・R-3（保存してある小文字のメールアドレスをそのまま返す）・R-13。G-03 で使うのは R-1・R-3・R-8〜R-12。ほかのユーザの API（G-04〜G-06）で使うルールは、それぞれの詳細設計の工程で足す。
 
 ### 1.4 定期実行
 
@@ -53,11 +61,11 @@ G-07 で使うのは R-1〜R-4。G-01 で使うのは R-1・R-3・R-5〜R-7。�
 
 ## 2. クラス・ファイル構成
 
-パッケージの頭の `jp.co.highjunk.equipment` は省いて書く。名前の付け方は CLAUDE.md 5章の命名規則。G-07・G-01（Server）の分を書く。
+パッケージの頭の `jp.co.highjunk.equipment` は省いて書く。名前の付け方は CLAUDE.md 5章の命名規則。G-07・G-01・G-02・G-03（Server）の分を書く。
 
 ### 2.1 Server
 
-API ごとのパッケージ（api.user の下。その中を controller・service・model に分ける。業務チェックがないので validator は作らない。CLAUDE.md 4.1）
+API ごとのパッケージ（api.user の下。その中を controller・service・model に分ける。G-07・G-01 は業務チェックがないので validator は作らない。G-03 だけ validator を作る。CLAUDE.md 4.1）
 
 | パッケージ | クラス・ファイル | 役割 | 使う API |
 |---|---|---|---|
@@ -73,6 +81,20 @@ API ごとのパッケージ（api.user の下。その中を controller・servi
 | 〃 | UserSearchItemListServiceInDto | G-07 で Service に渡す値（keyword） | G-07 |
 | api.user.search.itemlist.model | UserSearchItemListRestOutDto | G-07 で返す、候補1件（id・name・email） | G-07 |
 | （テスト）api.user.search.itemlist | UserSearchItemListApiTest | G-07 のテスト | G-07 |
+| api.user.entry.item.controller | UserEntryItemController | G-03 の入口。`@PreAuthorize`（USER_CREATE。roleId が入っているときは PERMISSION_MANAGE も）。RestInDto・ログインしている人・PERMISSION_MANAGE を持つかから ServiceInDto を作る。201 で返す | G-03 |
+| 〃 | UserEntryItemRestInDto | 画面から受け取る userCode・name・email・roleId と、形式のチェック・直し（空白・メールアドレスの小文字） | G-03 |
+| api.user.entry.item.service | UserEntryItemService（interface）・UserEntryItemServiceImpl | G-03 の業務の処理の流れ（`@Service`。`@Transactional` は付けない。書き込みが確定してから DM を送るため） | G-03 |
+| 〃 | UserEntryItemRegistrar・UserEntryItemRegistered | 重なりの確かめ（ServiceInDtoChecker）・roleId の必須の確かめ（Validator）・users の追加・パスワード設定用のリンクの作成（`@Transactional`。A-04 の AuthPasswordResetRequestsLinkIssuer と同じ作り）。Registered は、作った User と IssuedPasswordLink を返す入れ物 | G-03 |
+| 〃 | UserEntryItemNotifier | パスワード設定用のリンクを、本人に Slack の DM（画面設計 9章の②）で送る。結果（SENT か）を返す | G-03 |
+| 〃 | UserEntryItemServiceInDto | G-03 で Service に渡す値（userCode・name・email・roleId・roleManager・loginUserId） | G-03 |
+| api.user.entry.item.validator | UserEntryItemValidator・UserEntryItemValidatorDto | 権限を選ぶ人は roleId が要る、のチェック（`validateError`） | G-03 |
+| api.user.entry.item.model | UserEntryItemRestOutDto | G-03 で返す、登録したユーザ（id・userCode・name・dmSent） | G-03 |
+| （テスト）api.user.entry.item | UserEntryItemApiTest | G-03 のテスト | G-03 |
+| api.user.search.itemdetails.controller | UserSearchItemDetailsController | G-02 の入口。`@PreAuthorize("hasAnyAuthority('USER_VIEW', 'USER_UPDATE')")`。パスの id から ServiceInDto を作る | G-02 |
+| api.user.search.itemdetails.service | UserSearchItemDetailsService（interface）・UserSearchItemDetailsServiceImpl | G-02 の業務の処理（`@Service`。`@Transactional(readOnly = true)`。ServiceInDto のチェックの中に入るため。SQL は、チェックの1回と、読み込みの1回） | G-02 |
+| 〃 | UserSearchItemDetailsServiceInDto | G-02 で Service に渡す値（id。`@UserExists`） | G-02 |
+| api.user.search.itemdetails.model | UserSearchItemDetailsRestOutDto | G-02 で返す、ユーザ1人（id・userCode・name・email・roleId・version） | G-02 |
+| （テスト）api.user.search.itemdetails | UserSearchItemDetailsApiTest | G-02 のテスト | G-02 |
 
 使う dao（MyBatis Generator が作ったものは使わない。手で書くものを足す）
 
@@ -83,12 +105,14 @@ API ごとのパッケージ（api.user の下。その中を controller・servi
 | dao.mapper.custom | UserCustomMapper に `countBySearch`・`selectBySearch` を足す | 条件に合う、削除されていないユーザの数と、このページのユーザ（最大50件）を読む（自動で作れない理由は G-01 の7章） | G-01 |
 | dao.entity.custom | UserSearchCondition（新しく作る。roleId・lockedOnly・keywordPattern・limit・offset） | 上の2つの SQL に渡す探す条件の入れ物（テーブルの1行ではないため） | G-01 |
 | dao.mapper | RoleMapper・LoanMapper（MyBatis Generator が作ったもの。Example の条件で読むだけ） | 権限の名前（`andIdIn`）と、借りている備品の貸出履歴（`andUserIdIn`・`andReturnedOnIsNull`・`andDeletedAtIsNull`）を、ページの分だけ1回で読む | G-01 |
+| dao.criteria | UserCriteria に `existsByUserCode`・`insert`、RoleCriteria に `findDefault` を足す（criteria.md v1.10） | 重なり（ユーザID）の確かめ、users の追加、一般社員の権限（is_default）の読み込み。`UserMapper#insertSelective`・`countByExample`、`RoleMapper#selectByExample` を使う（手で書く Mapper は足さない）。**user_code が UserMapper・User に入っていること（ZPOP-449）が前提** | G-03 |
+| dao.criteria | UserCriteria に `existsById` を足す（criteria.md v1.11） | ユーザがいて削除されていないかの確かめ（`@UserExists`）。`UserMapper#countByExample` を使う（手で書く Mapper は足さない）。`findById` は今あるもの。**user_code が UserMapper・User に入っていること（ZPOP-449）が前提** | G-02 |
 
-足す共通部品（common）・チェック用アノテーション：G-01・G-07 は、keyword の LIKE の特別な文字を打ち消す部品を、common.text から使う（G-01 の12章の No.5。部品は `common.text.LikeEscaper` としてマージ済み。G-07 も同じ部品を使う（G-07 の12章 No.5）。C-01 の `escapeLike` を直す範囲は、C-01 側の作業で2人が決める）。それ以外はなし
+足す共通部品（common）・チェック用アノテーション：G-02 は、common.validation に `UserExists`（中身は `UserExistsCheck`。`UserCriteria#existsById`。G-04〜G-06 も使う予定。G-02 の12章 No.2）を足す（G-03 の3クラスと同じ、先に出す小さな別の作業。3章 No.16）。G-03 は、common.validation に `UserCodeNotDuplicated`（中身は `UserCodeNotDuplicatedCheck`。`UserCriteria#existsByUserCode`）・`UserEmailNotDuplicated`（`UserEmailNotDuplicatedCheck`。`UserCriteria#findByEmail`）と、同時に登録されて重複禁止に当たった例外を入力欄のエラーに変える `UserChecks` を足す（G-03 の12章の No.8。G-04 の email の重なりも使う予定）。**common の追加なので、2人で相談し、その変更だけの小さな作業にして、先に main に入れる**（3章 No.12-2。G-03 の12章 No.17）。G-01・G-07 は、keyword の LIKE の特別な文字を打ち消す部品を、common.text から使う（G-01 の12章の No.5。部品は `common.text.LikeEscaper` としてマージ済み。G-07 も同じ部品を使う（G-07 の12章 No.5）。C-01 の `escapeLike` を直す範囲は、C-01 側の作業で2人が決める）。それ以外はなし
 
 ### 2.2 Client
 
-なし（G-07・G-01 は API だけ。G-07 を呼ぶ借用者の選択欄は、S-08・S-10 のダイアログの詳細設計の工程で、G-01 を呼ぶ S-14 は、画面の詳細設計の工程で書く）
+なし（G-07・G-01・G-02・G-03 は API だけ。G-07 を呼ぶ借用者の選択欄は、S-08・S-10 のダイアログの詳細設計の工程で、G-01 を呼ぶ S-14 と G-02・G-03 を呼ぶ S-15 は、画面の詳細設計の工程で書く）
 
 ### 2.3 足す Enum（common.constant）
 
@@ -103,6 +127,11 @@ API ごとのパッケージ（api.user の下。その中を controller・servi
 | common.security（SecurityConfig・LoginRefreshFilter） | ログインしていなければ 401。Controller の `@PreAuthorize`（G-07 は `hasAuthority('LOAN_MANAGE')`、G-01 は `hasAuthority('USER_VIEW')`）が、権限がなければ 403 を返す |
 | common.constant.PermissionCode | USER_VIEW（G-01 の権限項目。すでにある） |
 | common.text.LikeEscaper（LIKE の特別な文字を打ち消す部品。マージ済み） | G-01・G-07 が、keyword の `%`・`_`・`!` をふつうの文字にするために使う（G-07 の12章 No.5、G-01 の12章 No.5） |
+| common.validation（ServiceInDtoChecker・RoleExists。**足す**：UserCodeNotDuplicated・UserEmailNotDuplicated・UserChecks） | G-03 が、ServiceInDto の重なり・権限が削除済みかの確かめに使う（RoleExists はすでにある。payload を付けないので、入力欄のエラー 400 になる） |
+| common.passwordlink.PasswordLinkIssuer（PasswordLinkPurpose.REGISTER） | G-03 が、パスワード設定用のリンクを作る（common.md 3.14） |
+| common.slack.SlackSender | G-03 が、DM を送る（common.md 3.13。`@Transactional` の外） |
+| common.constant.PermissionCode | G-03 の権限項目 USER_CREATE・PERMISSION_MANAGE（すでにある） |
+| common.validation（**足す**：UserExists） | G-02 が、ServiceInDto で、ユーザがいて削除されていないかの確かめに使う（payload：NotFound で 404。G-03 の3クラスと同じ小さな別の作業で足す） |
 
 ## 3. ほかのまとまりへの影響
 
@@ -117,11 +146,20 @@ API ごとのパッケージ（api.user の下。その中を controller・servi
 | 7 | common に足す（先に出す別の作業） | LIKE の特別な文字（`%`・`_`・`!`）を打ち消す部品を、common.text に足す。C-01・G-07・G-01 の3つの API が使うため（java.md 5章「2つ以上の API で使う処理は common に1つだけ」）。詳細設計 common.md にも、その部品の章を足す | common（Server・Client の共通部品）と 詳細設計/common.md。C-01（`escapeLike`）、G-07（12章 No.5） | 2人で相談し、その変更だけの小さな作業にして、**先に main に入れる**（CLAUDE.md 9章）。G-01 の実装は、その作業がマージされてから始める。部品の名前・形、C-01・G-07 を直す範囲は、その作業で決める（G-01 の12章 No.5） |
 | 8 | dao（共有）に足す | `UserCustomMapper` に `countBySearch`・`selectBySearch` を足し、`dao.entity.custom.UserSearchCondition` を作る | dao（もう1人と共有。UserCustomMapper は A-01・A-04・A-06・A-07・C-01 が使っている。G-07 も同じファイルに `selectOptionsByKeyword` を足す） | 実装の MR で足す。足すだけで、すでにあるメソッドは変えない。実装の前に、もう1人に伝える（CLAUDE.md 9章。G-01 の12章の No.6） |
 | 9 | この API を使う画面 | S-14 が、G-01 の返す値（G-01 の3章の形）でユーザ一覧を出す。権限の絞り込みの選択肢は、H-01（権限の一覧）から読む | S-14（これから作る）、H-01 | 返す値の形・件数を変えるときは、使っている画面も直す |
-| 10 | users に列を足した | users に `user_code`（表示用のユーザID）と `user_code_active`（UNIQUE 用の生成列）を足した（データ設計 v1.1。ZPOP-447・448）。G-01 は userCode を返す。G-07 は返さない（借用者の選択欄は、氏名・メールアドレスで選ぶ） | テーブル.md・Flyway（共有。ZPOP-448）、G-03・G-02・G-04 | G-01 は、この版で直した。G-03（登録で userCode を受け取り、重複を確かめる）・G-02（userCode は変えられない）・CSV 取込 I-01 の詳細設計の工程で書く |
+| 10 | users に列を足した | users に `user_code`（表示用のユーザID）と `user_code_active`（UNIQUE 用の生成列）を足した（データ設計 v1.1。ZPOP-447・448）。G-01 は userCode を返す。G-07 は返さない（借用者の選択欄は、氏名・メールアドレスで選ぶ） | テーブル.md・Flyway（共有。ZPOP-448）、G-03・G-02・G-04 | G-01 は、v1.3 で直した。G-03 は、v1.4 で書いた（登録で userCode を受け取り、重複を確かめる。下の No.11・12）。G-02 は、v1.5 で書いた（userCode を返す。No.18）。CSV 取込 I-01 の詳細設計の工程で書く |
+| 11 | 実装の前提（先にマージする別の作業） | G-03 の実装（ZPOP-266）と G-02 の実装（ZPOP-262）は、users の `user_code`・`user_code_active` が、Flyway と MyBatis Generator の作ったもの（User・UserMapper・UserExample）に入っていることが前提。今の Server の release/main にはない（ZPOP-449。未着手）。G-01 の items の userCode も同じ前提（G-02 は No.18） | Flyway（V1）・dao（MyBatis Generator の作り直し。2人で相談。ZPOP-449）、実装タスク一覧.md | ZPOP-449 を先にマージする。実装タスク一覧.md の ZPOP-89・ZPOP-87 の「先にやるタスク」に足すかは、人が決める（G-03 の12章 No.12。G-02 の12章 No.7）。ZPOP-88 の「先にやるタスク」にも同じ（人が決める） |
+| 12 | dao（共有）に足す | `UserCriteria` に `existsByUserCode`・`insert`、`RoleCriteria` に `findDefault` を足す（criteria.md v1.10） | dao.criteria（もう1人と共有） | 実装の MR で足す。足すだけで、すでにあるメソッドは変えない。実装の前に、もう1人に伝える（CLAUDE.md 9章。G-03 の12章 No.11） |
+| 12-2 | common に足す（先に出す別の作業） | common.validation に `UserCodeNotDuplicated`・`UserEmailNotDuplicated`（中身の `…Check` も）・`UserChecks` を足す（2.1）。G-04 の email の重なり・同時登録の入力欄のエラーへの変え方も、同じ部品を使う予定 | common.validation（もう1人と共有） | 2人で相談し、その変更だけの小さな作業にして、**先に main に入れる**（CLAUDE.md 9章・java.md 5章）。G-03 の実装は、その作業がマージされてから始める（G-03 の12章 No.17） |
+| 13 | この API を使う画面 | S-15（登録）が、G-03 の返す値（G-03 の3章の形：id・userCode・name・dmSent）で完了メッセージを出し分ける。権限を選べない人（PERMISSION_MANAGE がない人）の画面は、roleId を送らない | S-15（これから作る） | 返す値の形を変えるときは、使っている画面も直す |
+| 14 | ほかの API と同じルール | 権限（roleId）を変えるには PERMISSION_MANAGE も要る（G-03 は roleId を入れたら 403。G-04 は API設計 3.7）。メールアドレスの重なり・同時登録の入力欄のエラーへの変え方は、G-04 と同じ部品（`UserChecks`）を使う | G-04（これから設計する） | G-04 の詳細設計で、G-03 と食い違わないようにする |
+| 15 | 行を押さえる順番（デッドロックを許さない。common.md 3.23） | G-03 は、users に足すとき、外部キーで roles の行を共有ロックする。roles を書き換える H-04・H-05 は、**roles の行を先に押さえてから、users を読む**（「その権限を使っている人がいるか」の読みなど）。common.md 3.23 の表に roles の行を足すことも提案（G-03 の12章 No.19）。G-03 の8章に、組み合わせごとの理由を書いた | role（H-04・H-05）、common.md（共有） | H-04・H-05 の詳細設計で、この順に書く。common.md の表の変更は、2人で相談して、別の小さな作業で行う |
+| 16 | common に足す（先に出す別の作業） | common.validation に `UserExists`（中身の `UserExistsCheck`。`UserCriteria#existsById`）を足す（2.1）。G-04〜G-06 でも使う予定 | common.validation（もう1人と共有） | G-03 の `UserCodeNotDuplicated` などの3クラス（No.12-2）と同じ、小さな別の作業にして、**先に main に入れる**（CLAUDE.md 9章・java.md 5章）。G-02 の実装は、その作業がマージされてから始める（G-02 の12章 No.2） |
+| 17 | dao.criteria に足す | `UserCriteria` に `existsById` を足す（criteria.md v1.11） | dao.criteria（もう1人と共有） | 実装の MR で足す。足すだけで、すでにあるメソッドの条件は変えない（CLAUDE.md 9章）。MR を出すときに、もう1人に伝える |
+| 18 | この API を使う画面・実装の前提 | S-15（編集）が、G-02 の返す値（G-02 の3章の形：id・userCode・name・email・roleId・version）を入力欄に入れ、version を G-04 に送り返す。G-02 の実装（ZPOP-262）は、users の `user_code` が User・UserMapper に入っていること（ZPOP-449）が前提 | S-15（これから作る）、G-04、ZPOP-449 | 返す値の形が変わるときは、S-15 の詳細設計と合わせる（G-02 の12章 No.1・7） |
 
 ## 4. 設計書にない判断
 
-なし（G-07 の判断は、[G-07_借用者の候補を探す.md](G-07_借用者の候補を探す.md) の12章、G-01 の判断は、[G-01_ユーザを探す.md](G-01_ユーザを探す.md) の12章）
+なし（G-07 の判断は、[G-07_借用者の候補を探す.md](G-07_借用者の候補を探す.md) の12章、G-01 の判断は、[G-01_ユーザを探す.md](G-01_ユーザを探す.md) の12章、G-03 の判断は、[G-03_ユーザを登録する.md](G-03_ユーザを登録する.md) の12章、G-02 の判断は、[G-02_ユーザ1人を返す.md](G-02_ユーザ1人を返す.md) の12章）
 
 ## 変更履歴
 
@@ -131,3 +169,5 @@ API ごとのパッケージ（api.user の下。その中を controller・servi
 | v1.1 | 2026-12-06 | G-01 の分を足した（ZPOP-87）。1.1・1.2・1.3（R-5〜R-7）・2.1・2.2・2.4・3章（No.2・6〜9）・4章 |
 | v1.2 | 2026-12-06 | G-07 が `LikeEscaper` を使う形に直した（ZPOP-281 の設計の修正。2.1の足す共通部品、2.4、3章 No.2） |
 | v1.3 | 2026-12-06 | ユーザIDの追加（ZPOP-447・448）に合わせた。G-01 の items に userCode を足した（2.1）。写したもとの版を最新に直した。3章に No.10（users に列を足した影響）を足した。G-03・G-02 の詳細設計で、userCode の扱い（登録のときだけ入力、変更不可、重複チェック）を書く |
+| v1.4 | 2026-12-19 | G-03 の分を足した（ZPOP-89。ZPOP-265）。1.1・1.2・1.3（R-8〜R-12）・2.1・2.2・2.4・3章（No.10 の直しと No.11〜15）・4章。もとにした設計書の版を、機能一覧 v1.4 に直した |
+| v1.5 | 2026-12-19 | G-02 の分を足した（ZPOP-88。ZPOP-261）。1.1・1.2・1.3（R-13）・2.1・2.2・2.4・3章（No.10・11 の直しと No.16〜18）・4章 |

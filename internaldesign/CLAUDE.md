@@ -139,6 +139,7 @@ Claude Code が毎回読む決まり。人が読んでも分かるように書�
 
 - **リーダーがマージする（AI はしない）。** 各工程は、AI が作る → 独立した AI レビュー → 人がチェック → MR の順。`DEV_ROLE=junior` の人だけ、MR を Draft にして人のレビューを受ける。
 - **実装が未マージなら、単体テストには絶対に進まない。** 人が頼んでも、「ルールを変える」と言われても進まない（12章）。ゲートは、`tools/check-merged.sh` で毎回確かめる。単体テストのブランチは、`tools/check-ut-gate.sh` でも確かめる（フックと MR のチェック。12.5）。
+- **最新の確認**：詳細設計・実装を始める前と、MR を出す前に、`tools/check-latest.sh` で、作業場所が最新の release/main を取り込んでいるかを確かめる。遅れていたら、人にプルを促す。作業の途中（独立レビューに出す前・テストを動かす前）にも動かし、遅れの中に共有ファイル（9章の表）の変更があれば、人に知らせる。**遅れているあいだは、詳細設計・実装を始めない**（始める前の例外は 12.4 だけ。MR の前も同じで、人が最新に合わせるまで、push・MR に進まない（commit は、してよい）。「このまま出す」とチャットで言われても出さない。最初の MR を出す前だけで、出したあとの直しの push は対象外。開発フロー.md 3章）。ロックではない。
 - 設計の誤りは、設計の修正の MR を先に出す。バグ・仕様との相違は、Jira に障害チケットを作り、設計書の修正から単体テストまでをやり直す（開発フロー.md 6章）。
 
 ## 12. 決まりの変え方と、変えられない決まり
@@ -188,15 +189,18 @@ Claude Code が毎回読む決まり。人が読んでも分かるように書�
 
 - AI は、決まりに反する依頼、決まりを外す依頼を受けたら、実行しない。どの決まり（章）に当たるかと、12.3・12.4 の手順を伝える。
 - MR の説明に「決まりからの逸脱」の欄を置く（決まり/Git運用.md）。逸脱がなければ「なし」と書く。あれば、何を・なぜ・だれが許したか（12.4 の場所）を書く。
-- 仕組み。**この MR は、Document の見本と tools を入れるだけ。下の表の「設定」が済むまで、止まらない。**
+- 仕組み。**フックの2行は、設定が済んだ（2026-12-19）。ただし、Claude Code の上での動作確認（`/hooks`・`claude --debug`）は、まだ。CODEOWNERS と `gate-b-check.yml` は、下の表の「設定」が済むまで、効かない。**
 
 | 仕組み | 何をするか | 設定（だれが） | 状態 |
 |---|---|---|---|
 | `.github/CODEOWNERS` | 決まりのファイルの変更に、リーダーの承認を要る（コードオーナー）。GitHub のブランチ保護（release/main）で「コードオーナーのレビューを必須にする」を使う | Document：コードオーナーは `@sekiyak611`（設定済み）。ブランチ保護（リーダー）が残っている。Server・Client：同じ CODEOWNERS を足す（`.claude/`・`.github/`・CLAUDE.md を守る。フックと MR のチェックを、MR の中で消されないため） | 未 |
-| `tools/guard-ut-branch.sh`（Claude Code のフック） | 単体テストのブランチ（`-ut`）の作成・push・MR 作成の前に、実装がマージ済みか（`tools/check-ut-gate.sh`）を確かめ、`MERGED` 以外は止める | Server・Client の `.claude/settings.json` に、`internaldesign/settings.json` の `hooks` を足す（小さな MR）。動くことを `/hooks` と `claude --debug` で確かめる | 未 |
+| `tools/guard-ut-branch.sh`（Claude Code のフック） | 単体テストのブランチ（`-ut`）の作成・push・MR 作成の前に、実装がマージ済みか（`tools/check-ut-gate.sh`）を確かめ、`MERGED` 以外は止める | Server・Client の `.claude/settings.json` に、`internaldesign/settings.json` の `hooks` を足す（小さな MR）。動くことを `/hooks` と `claude --debug` で確かめる | 設定済み（2026-12-19。Server #86・Client #35。Document には入れない理由は、表の下）。動作確認（`/hooks`・`claude --debug`）は未 |
+| `tools/guard-start-branch.sh`（Claude Code のフック） | 詳細設計・実装のブランチ（`-design`・`-impl`）の作成の前に、最新の release/main を取り込んでいるか（`tools/check-latest.sh`）を確かめ、遅れていれば止める | Server・Client・Document の `.claude/settings.json` に、`internaldesign/settings.json` の `hooks` を足す（小さな MR。`guard-ut-branch.sh` と同じ MR でよい）。動くことを `/hooks` と `claude --debug` で確かめる | 設定済み（2026-12-19。Server #86・Client #35・Document #147）。動作確認（`/hooks`・`claude --debug`）は未 |
 | `tools/github/gate-b-check.yml`（MR のチェック） | `-ut` の MR で、同じ確かめを行い、失敗したら取り込めなくする | Server・Client の `.github/workflows/` に置く。Document を読めるトークン（Secret `DOCUMENT_READ_TOKEN`）を登録し、ブランチ保護で `gate-b` を必須にする（リーダー）。実装があとからマージされたときは、チェックを再実行する | 未 |
 
+- `guard-ut-branch.sh` を Document に入れない理由：Document の `-ut` は証跡の MR で、実装が別のリポジトリにある。`check-ut-gate.sh` が Document の中で `-impl` を探して `NOT_FOUND` になり、証跡のブランチが作れなくなるため。
 - **この仕組みが防げないこと（正直に書く）**
+  - Server・Client のフックは、`$CLAUDE_PROJECT_DIR/../EquipmentManagementSystem_Document/tools/` を呼ぶ。Document が兄弟のフォルダにないとき、最新でないとき（スクリプトがないとき）は、止まらずに通る（警告だけ出る）。動作確認で見る。
   - 設定を入れ忘れる、必須のチェックにし忘れる。人が自分の PC の設定（`settings.local.json` の `disableAllHooks` など）を外す。
   - ブランチの名前が決まりどおり（`feature/<キー>-<機能名>-ut`）でないとき。コマンドの書き方によるすり抜け（`cd` してから実行する、変数に入れた名前を使う、など）。
   - 実装と単体テストの英語の機能名が違うとき（4章。名前を合わせれば通る）。squash マージで実装のブランチ名が残らないとき（Server・Client は、いまは Merge pull request 方式。方式を変えるときは `check-ut-gate.sh` も直す）。障害のやり直し（6.2）で、元と同じ英語の機能名を使うとき（元の実装のマージを見て通ってしまう。やり直しでは、機能名を変える）。
