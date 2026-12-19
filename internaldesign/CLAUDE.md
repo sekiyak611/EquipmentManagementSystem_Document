@@ -194,8 +194,8 @@ Claude Code が毎回読む決まり。人が読んでも分かるように書�
 | 仕組み | 何をするか | 設定（だれが） | 状態 |
 |---|---|---|---|
 | `.github/CODEOWNERS` | 決まりのファイルの変更に、リーダーの承認を要る（コードオーナー）。GitHub のブランチ保護（release/main）で「コードオーナーのレビューを必須にする」を使う | Document：コードオーナーは `@sekiyak611`（設定済み）。ブランチ保護（リーダー）が残っている。Server・Client：同じ CODEOWNERS を足す（`.claude/`・`.github/`・CLAUDE.md を守る。フックと MR のチェックを、MR の中で消されないため） | 未 |
-| `tools/guard-ut-branch.sh`（Claude Code のフック） | 単体テストのブランチ（`-ut`）の作成・push・MR 作成の前に、実装がマージ済みか（`tools/check-ut-gate.sh`）を確かめ、`MERGED` 以外は止める | Server・Client の `.claude/settings.json` に、`internaldesign/settings.json` の `hooks` を足す（小さな MR）。動くことを `/hooks` と `claude --debug` で確かめる | 未 |
-| `tools/guard-start-branch.sh`（Claude Code のフック） | 詳細設計・実装のブランチ（`-design`・`-impl`）の作成の前に、最新の release/main を取り込んでいるか（`tools/check-latest.sh`）を確かめ、遅れていれば止める | Server・Client・Document の `.claude/settings.json` に、`internaldesign/settings.json` の `hooks` を足す（小さな MR。`guard-ut-branch.sh` と同じ MR でよい）。動くことを `/hooks` と `claude --debug` で確かめる | 未 |
+| `tools/guard-ut-branch.sh`（Claude Code のフック） | 単体テストのブランチ（`-ut`）の作成・push・MR 作成の前に、実装がマージ済みか（`tools/check-ut-gate.sh`）を確かめ、`MERGED` 以外は止める | Server・Client の `.claude/settings.json` に、`internaldesign/settings.json` の `hooks` を足す（小さな MR）。動くことを `/hooks` と `claude --debug` で確かめる | 設定済み（2026-12-19。Server #86・Client #35。Document には入れない：Document の `-ut` は証跡で、実装が別のリポジトリのため、確かめが `NOT_FOUND` になる）。Claude Code の上での動作確認（`/hooks`）は未 |
+| `tools/guard-start-branch.sh`（Claude Code のフック） | 詳細設計・実装のブランチ（`-design`・`-impl`）の作成の前に、最新の release/main を取り込んでいるか（`tools/check-latest.sh`）を確かめ、遅れていれば止める | Server・Client・Document の `.claude/settings.json` に、`internaldesign/settings.json` の `hooks` を足す（小さな MR。`guard-ut-branch.sh` と同じ MR でよい）。動くことを `/hooks` と `claude --debug` で確かめる | 設定済み（2026-12-19。Server #86・Client #35・Document #147）。Claude Code の上での動作確認（`/hooks`）は未 |
 | `tools/github/gate-b-check.yml`（MR のチェック） | `-ut` の MR で、同じ確かめを行い、失敗したら取り込めなくする | Server・Client の `.github/workflows/` に置く。Document を読めるトークン（Secret `DOCUMENT_READ_TOKEN`）を登録し、ブランチ保護で `gate-b` を必須にする（リーダー）。実装があとからマージされたときは、チェックを再実行する | 未 |
 
 - **この仕組みが防げないこと（正直に書く）**
