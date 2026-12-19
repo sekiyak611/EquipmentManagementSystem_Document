@@ -139,6 +139,7 @@ Claude Code が毎回読む決まり。人が読んでも分かるように書�
 
 - **リーダーがマージする（AI はしない）。** 各工程は、AI が作る → 独立した AI レビュー → 人がチェック → MR の順。`DEV_ROLE=junior` の人だけ、MR を Draft にして人のレビューを受ける。
 - **実装が未マージなら、単体テストには絶対に進まない。** 人が頼んでも、「ルールを変える」と言われても進まない（12章）。ゲートは、`tools/check-merged.sh` で毎回確かめる。単体テストのブランチは、`tools/check-ut-gate.sh` でも確かめる（フックと MR のチェック。12.5）。
+- **最新の確認**：詳細設計・実装を始める前と、MR を出す前に、`tools/check-latest.sh` で、作業場所が最新の release/main を取り込んでいるかを確かめる。遅れていたら、人にプルを促す。**遅れているあいだは、詳細設計・実装を始めない**（始める前の例外は 12.4 だけ。MR の前は、人が最新に合わせるのを待つ。人が「このまま出す」と答えたときだけ出す。開発フロー.md 3章）。ロックではない。
 - 設計の誤りは、設計の修正の MR を先に出す。バグ・仕様との相違は、Jira に障害チケットを作り、設計書の修正から単体テストまでをやり直す（開発フロー.md 6章）。
 
 ## 12. 決まりの変え方と、変えられない決まり
@@ -194,6 +195,7 @@ Claude Code が毎回読む決まり。人が読んでも分かるように書�
 |---|---|---|---|
 | `.github/CODEOWNERS` | 決まりのファイルの変更に、リーダーの承認を要る（コードオーナー）。GitHub のブランチ保護（release/main）で「コードオーナーのレビューを必須にする」を使う | Document：コードオーナーは `@sekiyak611`（設定済み）。ブランチ保護（リーダー）が残っている。Server・Client：同じ CODEOWNERS を足す（`.claude/`・`.github/`・CLAUDE.md を守る。フックと MR のチェックを、MR の中で消されないため） | 未 |
 | `tools/guard-ut-branch.sh`（Claude Code のフック） | 単体テストのブランチ（`-ut`）の作成・push・MR 作成の前に、実装がマージ済みか（`tools/check-ut-gate.sh`）を確かめ、`MERGED` 以外は止める | Server・Client の `.claude/settings.json` に、`internaldesign/settings.json` の `hooks` を足す（小さな MR）。動くことを `/hooks` と `claude --debug` で確かめる | 未 |
+| `tools/guard-start-branch.sh`（Claude Code のフック） | 詳細設計・実装のブランチ（`-design`・`-impl`）の作成の前に、最新の release/main を取り込んでいるか（`tools/check-latest.sh`）を確かめ、遅れていれば止める | Server・Client・Document の `.claude/settings.json` に、`internaldesign/settings.json` の `hooks` を足す（小さな MR。`guard-ut-branch.sh` と同じ MR でよい）。動くことを `/hooks` と `claude --debug` で確かめる | 未 |
 | `tools/github/gate-b-check.yml`（MR のチェック） | `-ut` の MR で、同じ確かめを行い、失敗したら取り込めなくする | Server・Client の `.github/workflows/` に置く。Document を読めるトークン（Secret `DOCUMENT_READ_TOKEN`）を登録し、ブランチ保護で `gate-b` を必須にする（リーダー）。実装があとからマージされたときは、チェックを再実行する | 未 |
 
 - **この仕組みが防げないこと（正直に書く）**
