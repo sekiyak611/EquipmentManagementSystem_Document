@@ -16,7 +16,7 @@ argument-hint: "[design|impl|ut] [タスク名かサブタスクの課題キー�
 - [ ] 工程（design・impl・ut）と、そのサブタスクの課題キーが分かっている（phase-gate の 0章）。
 - [ ] 変えたリポジトリのすべてで、ブランチが `feature/<サブタスクの課題キー>-<英語の機能名>-<design|impl|ut>`（release/main から。同じ工程では、同じ名前）。
 - [ ] **途中の確認（テストを動かす前）**：phase-gate の 0.5章（`check-latest.sh . mid`）を、2章のテストを動かす前に済ませた（遅れていても、共有ファイルの変更がなければ続けてよい）。次の「最新の確認」は、MR を出す前の確認で、遅れていれば止まる。
-- [ ] **最新の確認**：変えたリポジトリのすべてで、`bash ../EquipmentManagementSystem_Document/tools/check-latest.sh . mr`（Document のフォルダなら `bash tools/check-latest.sh . mr`）。`UP_TO_DATE` なら進む。`UP_TO_DATE` 以外（`BEHIND`・`BEHIND_SHARED`・`ERROR`）なら、commit・push・MR に進まず、人に遅れの内容を見せて**最新に合わせるよう促す**（AI は merge・rebase をしない）。人が「合わせた」と伝えたら、もう一度動かし、合わせたあとのコードで、この skill の2章（手元で動かすもの）をやり直す（CLAUDE.md 9章）。人が「このまま出す」と答えたときだけ、そのまま出し、MR の「とくに確認してほしい点」に、遅れていたことを書く（「決まりからの逸脱」には書かない。人に確かめると決まっている所のため）。
+- [ ] **最新の確認**：変えたリポジトリのすべてで、`bash ../EquipmentManagementSystem_Document/tools/check-latest.sh . mr`（Document のフォルダなら `bash tools/check-latest.sh . mr`）。`UP_TO_DATE` なら進む。`UP_TO_DATE` 以外（`BEHIND`・`BEHIND_SHARED`・`ERROR`）なら、commit・push・MR に進まず、人に遅れの内容を見せて**最新に合わせるよう促す**（AI は merge・rebase をしない）。人が「合わせた」と伝えたら、もう一度動かし、合わせたあとのコードで、この skill の2章（手元で動かすもの）をやり直す（CLAUDE.md 9章）。**人が「このまま出す」と言っても、出さない**（遅れたままの MR は出せない。2026-12-19 に、人が決めた）。例外は、リーダーが Jira のそのチケットに書いたコメントだけ（12.4）。そのときは、MR の「決まりからの逸脱」に、遅れていたことと、そのコメントの場所を書く。
 - [ ] `git status`・`git diff` で、変えたファイルが、**この工程の成果物だけ**。
   - design：詳細設計（Document）だけ。実装・テスト・エビデンスを入れない。
   - impl：コード（Server か Client）だけ。詳細設計を直さない（直すなら、設計の修正の MR（開発フロー.md 6.1）を先に出す）。
