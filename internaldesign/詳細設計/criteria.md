@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.11 2026-12-19 |
+| 版 | v1.12 2026-12-20 |
 | Jira | ZPOP-451（子：ZPOP-452 詳細設計、ZPOP-453 実装、ZPOP-454 単体テスト） |
 | 状態 | 作成中 |
 | もとにした設計書 | common.md v1.37 の3.22（決まり）と10章 No.29〜31、CLAUDE.md 4.1・5章（`.claude/rules/java.md`）。この資料は、設計書の「何を作るか」を変えない（API の返す値・メッセージ・状態コードは変えない） |
@@ -103,7 +103,7 @@
 | メソッド | 中で呼ぶ Mapper と条件 | 返す値 | 使う所 |
 |---|---|---|---|
 | `insert(PasswordToken row)` | PasswordTokenMapper#insert | 件数 | PasswordLinkIssuer |
-| `revokeActiveByUserId(long userId, LocalDateTime now)` | PasswordTokenMapper#updateByExampleSelective：`revoked_at = now`。条件 `andUserIdEqualTo(userId).andUsedAtIsNull().andRevokedAtIsNull()`（用途が違っても無効にする。3.14） | 件数 | PasswordLinkIssuer |
+| `revokeActiveByUserId(long userId, LocalDateTime now)` | 2段階（ZPOP-467。3.14 の3・3.23 の12）。① PasswordTokenMapper#selectByExample：`andUserIdEqualTo(userId).andUsedAtIsNull().andRevokedAtIsNull()`（**ロックをかけない普通の読み**。id を集める）。② 1つもなければ、書き換えをせず 0 を返す。③ あれば PasswordTokenMapper#updateByExampleSelective：`revoked_at = now`。条件 `andIdIn(ids).andUsedAtIsNull().andRevokedAtIsNull()`（主キーを指定して書き換える）。用途が違っても無効にする（3.14） | 件数（②のときは 0） | PasswordLinkIssuer |
 | `existsCreatedAfter(long userId, String purpose, LocalDateTime threshold)` | PasswordTokenMapper#countByExample：`andUserIdEqualTo(userId).andPurposeEqualTo(purpose).andCreatedAtGreaterThan(threshold)` が 1 以上 | boolean | AuthPasswordResetRequestsLinkIssuer（A-04 の5分に1回の決まり） |
 | `findByTokenHash(String tokenHash)` | PasswordTokenMapper#selectByExample：`andTokenHashEqualTo(tokenHash)`。先頭の1件（token_hash は一意） | PasswordToken。なければ null | PasswordLinkVerifier |
 | `markUsed(long id, LocalDateTime now)` | PasswordTokenMapper#updateByExampleSelective：`used_at = now`。条件 `andIdEqualTo(id).andUsedAtIsNull().andRevokedAtIsNull().andExpiresAtGreaterThan(now)`。同時に2回使われても、成功するのは1つだけ | 件数（1でなければ、呼ぶ側が BusinessRuleException） | AuthPasswordTokensUsePasswordSetter |
@@ -361,3 +361,4 @@ C-05 で直した EquipmentExistsCheck・EquipmentNotLentCheck は、対象外�
 | v1.9 | 2026-12-19 | D-03（ZPOP-78。ZPOP-221）の詳細設計で、LoanCriteria に `markDeleted` を足した（4.5。5.1・5章の注意の表の行も）。D-03 は新しい API なので、5章の「直す44クラス」の数は変えていない |
 | v1.10 | 2026-12-19 | G-03（ZPOP-89。ZPOP-265）の詳細設計で、UserCriteria に `existsByUserCode`・`insert`、RoleCriteria に `findDefault` を足し、`findByEmail` の使う所に G-03 を足した（4.1・4.6。5.1 の行も）。G-03 は新しい API なので、5章の「直す44クラス」の数は変えていない |
 | v1.11 | 2026-12-19 | G-02（ZPOP-88。ZPOP-261）の詳細設計で、UserCriteria に `existsById` を足し、`findById` の使う所に G-02 を足した（4.1。5.1 の行も）。G-02 は新しい API なので、5章の「直す44クラス」の数は変えていない |
+| v1.12 | 2026-12-20 | ZPOP-467（障害：G-03 の LockTest でデッドロック）：4.2 の PasswordTokenCriteria#revokeActiveByUserId を、2段階（ロックをかけない普通の読みで id を集め、あるときだけ主キー指定で書き換える）に直した。名前・引数・返す値の型は変えない。使う所（PasswordLinkIssuer）も変えない |
