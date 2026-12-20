@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.45 2026-12-20 |
+| 版 | v1.46 2026-12-20 |
 | Jira | ZPOP-193（3.23）、ZPOP-21（雛形：サーバー）、ZPOP-22（雛形：画面）、ZPOP-122（テーブルと最初のデータ）、ZPOP-55・56・57・103（ログインの最小限）、ZPOP-121（S-19 エラー）、ZPOP-123（Slack送信の部品）、ZPOP-124（アカウントロック。common.passwordlink）、ZPOP-72・ZPOP-197（C-05。警告・親の ServiceInDto・メッセージのコード。3.21）、ZPOP-447・ZPOP-448（ユーザID）、ZPOP-456（開発用の備品。4章）、ZPOP-198（Criteria クラス。3.22）、ZPOP-467（3.14・3.23：前のリンクを無効にする書き方のデッドロックの直し。子：ZPOP-468 詳細設計） |
 | もとにした設計書 | internaldesign/API設計.md v1.1 の2章・6章・7章、externaldesign/基本設計書.md v1.5 の4・5・6・9章、externaldesign/画面設計.md 1章・9章、externaldesign/画面一覧.md 7章、CLAUDE.md 3〜5章 |
 
@@ -388,7 +388,7 @@ API設計 2.1 のとおり、画面とAPIを同じアドレスで出す。
    1. まず、**ロックをかけない普通の読み**（PasswordTokenMapper#selectByExample。`user_id = ? AND used_at IS NULL AND revoked_at IS NULL`）で、その人の、まだ使っていない（used_at が空）・まだ無効にしていない（revoked_at が空）リンクの id を集める。
    2. **1つもなければ、書き換えをしない**（0件のまま、次へ進む）。あるときだけ、その id を指定して、revoked_at に今（Clock）を入れる（PasswordTokenMapper#updateByExampleSelective。`id IN (…) AND used_at IS NULL AND revoked_at IS NULL`）。
    - 2段階にした理由：以前は、1つの UPDATE（`user_id = ? AND used_at IS NULL AND revoked_at IS NULL`）で書き換えていた。0件のとき（新しいユーザ、まだリンクを作っていないユーザ）も、`password_tokens` の索引（user_id、created_at）の「その user_id の隙間」にロック（隙間のロック＝ギャップロック。複数の処理が同時に持てる）がかかる。そのあと、どちらも同じ隙間へ INSERT しようとして、互いのロックを待ち合い、デッドロック（503）になった（G-03 の `UserEntryItemLockTest` で、実機で確認。負けたのは `insert into password_tokens`。ZPOP-467）。普通の読みは隙間にロックをかけず、主キーで指定した行の書き換えは、その行だけを押さえる（3.23 の12）。
-   - 実機で確かめたこと（2026-12-20。MySQL 8.4.13）：この2段階の形に直すと、G-03 と G-03（3つ同時）、G-03 と A-04（4つ同時）、G-03 の同じユーザID・同じメールアドレス（3つ同時）を15回ずつ動かして、デッドロックが起きず、`UserEntryItemLockTest` が、続けて4回通った。直す前は、1回目から落ちた。**確かめたのは、前のリンクが0件のときの流れ**（G-03 の新しいユーザ。A-04 は、前のリンクを消した状態で動かした）。**前のリンクがあるとき（`id IN (…)` で書き換える流れ）を、別の INSERT と同時に動かす確かめは、まだしていない**（推測。ZPOP-470 の LockTest で確かめる）。
+   - 実機で確かめたこと（2026-12-20。MySQL 8.4.13）：この2段階の形に直すと、G-03 と G-03（3つ同時）、G-03 と A-04（4つ同時）、G-03 の同じユーザID・同じメールアドレス（3つ同時）を15回ずつ動かして、デッドロックが起きず、`UserEntryItemLockTest` が、続けて4回通った。直す前は、1回目から落ちた。**確かめたのは、前のリンクが0件のときの流れ**（G-03 の新しいユーザ。A-04 は、前のリンクを消した状態で動かした）。**前のリンクがあるとき（`id IN (…)` で書き換える流れ）は、ZPOP-470 の `PasswordLinkIssuerLockTest` で確かめた**（2026-12-20。A-04 の前のリンクがある2人と、G-03 の2人を、同時に動かすのを15回。同じ人への A-04 の5つ同時を15回。直した書き方で、続けて3回通った。直す前の書き方に当てると、落ちた〔503〕。前のリンクがない流れは、G-03 の単体テスト〔ZPOP-267〕の `UserEntryItemLockTest` で確かめる）。
 4. 新しいリンクを保存する：PasswordTokenMapper#insert（user_id・token_hash・purpose・expires_at（今＋その用途の有効期限）・created_at）。
 5. リンクのアドレスを作る：`<app.base-url>/password-set?token=<合言葉>`（`app.base-url` の終わりに「/」があれば除く。基本設計書 6章・機能一覧 6章の4のとおり、アクセスしてきた側が送ってくるアドレス情報は使わず、設定の値で作る）。合言葉そのものは、データベースにも記録（ログ）にも残さず、返すアドレスにだけ入れる。
 
@@ -869,7 +869,8 @@ API設計 6章の「データベースの接続先・ユーザ名・パスワー
 | common.slack.FakeSlackSenderTest | 単体（時計を止める） | 送ると SENT が返り、記録に宛先・見出し・本文・送った日時（日本時間）が、送った順で入る／clear で空になる／記録を読んだあとに送っても、読んだ一覧は変わらない |
 | common.slack.SlackTestSupportApiTest | 単体（API） | テストの設定：GET で送った内容が古い順に出る・1通もなければ空／DELETE で空になる／ログインなし・CSRFの合言葉なしで呼べる。本番の設定（`app.test-support.enabled` を false にして起動）：GET・DELETE とも 404 で、SlackSender は SlackApiSender、読み出しの controller はない |
 | common.passwordlink.PasswordLinkTokensTest | 単体 | 合言葉は43文字で、URL に使える文字だけ（英数字・「-」「_」）／毎回違う（1000個で重ならない）／ハッシュは64文字の16進数（小文字）で、同じ合言葉なら同じ値・違えば違う値／既知の値（"abc" の SHA-256）と一致する |
-| common.passwordlink.PasswordLinkIssuerApiTest | 単体（API。データベースを使う） | 用途ごとの有効期限（RESET・LOCK は30分、REGISTER は3日）／保存するのはハッシュで、合言葉そのものは保存されない（アドレスの合言葉のハッシュが token_hash と同じ）／アドレスは `<app.base-url>/password-set?token=…`（base-url の終わりの「/」は除く）／前のリンク（未使用・未無効）が無効になり、使用済みのリンクと、ほかの人のリンクは変わらない／前のリンクが0件のときは、書き換えない（PasswordTokenCriteria#revokeActiveByUserId が 0 を返す）／前のリンクが複数あるときは、全部が無効になる／読んだあと、書き換えるまでの間に、使用済み・無効になったリンクは変えない（`used_at IS NULL AND revoked_at IS NULL` の条件。ZPOP-467）／ログに合言葉が出ない |
+| common.passwordlink.PasswordLinkIssuerApiTest | 単体（API。データベースを使う） | 用途ごとの有効期限（RESET・LOCK は30分、REGISTER は3日）／保存するのはハッシュで、合言葉そのものは保存されない（アドレスの合言葉のハッシュが token_hash と同じ）／アドレスは `<app.base-url>/password-set?token=…`（base-url の終わりの「/」は除く）／前のリンク（未使用・未無効）が無効になり、使用済みのリンクと、ほかの人のリンクは変わらない／前のリンクが0件のときは、書き換えない（PasswordTokenCriteria#revokeActiveByUserId が 0 を返す）／前のリンクが複数あるときは、全部が無効になる／ログに合言葉が出ない／前のリンクが1つもない人（初めて）でも、エラーにならず、新しいリンクが1つだけできる／前のリンクが複数あり、使用済み・もとから無効のものが混ざるとき、有効なものだけが無効になる（ZPOP-467）。読んだあと、書き換えるまでの間に変わったリンクを変えない確かめと、0件のとき書き換えの SQL を出さない確かめは、PasswordTokenCriteriaTest に書いた（部品の中の SQL を見るため） |
+| common.passwordlink.PasswordLinkIssuerLockTest | 単体（同時に動かす。データベースを使う。@Transactional なし） | 前のリンクがある人への A-04 ×2 と、G-03 ×2 を同時に動かしても、デッドロック（503）・500 にならず、前のリンクが無効になり、有効なリンクが1人に1つ／同じ人への A-04 を5つ同時に動かしても同じ（ZPOP-467。3.23 の12）
 | common.passwordlink.PasswordLinkTestSupportApiTest | 単体（API。データベースを使う） | テスト用のリンクを作る・消す API：テストの設定では、用途ごとに作れる・合言葉で A-05 が通る・5分に1回の決まりに当たらない・ユーザがいなければ 404・用途が誤りなら 400・DELETE で全部消える。本番の設定では Bean がなく、POST・DELETE とも 404 |
 | common.calendar.MonthlyConfirmationRuleTest | 単体（時計を止める） | 今月の1日（月の初日・末日・年の変わり目）／今月なら確認済み／未記入・先月・去年の同じ月は未確認／日本時間の月で判定する（UTC ではまだ前の月の時刻） |
 | common.calendar.HolidayCalendarApiTest | 単体（データベースを使う） | V3 で入れた祝日（1,067件。最初・最後の日）／祝日・平日の判定（最後の日より後は平日扱い）／「その日かそれより前の平日」（土日・祝日・ゴールデンウィークの続き）／実際の祝日での催促日・催促の日時・催促を送ってよい日（25日が祝日のときは祝日を足して確かめる） |
@@ -1151,3 +1152,4 @@ EquipmentManagementSystem_Client/
 | v1.43 | 2026-12-14 | ZPOP-460：11.2 に、common/format の todayInJapanIso（日本時間の今日の日付。`2026-11-25` の形）を足した。S-06 の `mine/components/borrowDate.ts` から移す（S-09 も使うため）。API・画面の動きは変えない |
 | v1.44 | 2026-12-19 | G-02・G-03 の実装の前の、common の小さな作業：5章に、ユーザのチェック用アノテーション（UserExists・UserCodeNotDuplicated・UserEmailNotDuplicated）と UserChecks を足した（Server の common.validation に足した分と同じ。G-02 の12章 No.2・G-03 の12章 No.17）。ほかの章の中身は変えていない |
 | v1.45 | 2026-12-20 | ZPOP-467（障害：G-03 の LockTest でデッドロック）：3.14 の「リンクを作る流れ」の3を2段階に直し（普通の読みで調べ、あるときだけ主キー指定で書き換える）、呼ぶ側の決まりを足した。3.23 に決まり12を足し、「合っていない所」の表に PasswordLinkIssuer を足した。10章に No.36 を足した。11章の PasswordLinkIssuerApiTest の観点に、0件・複数・読んだあとに変わったリンクを足した。独立レビューの指摘を直した（確かめた範囲と推測を分けた。persistent_logins を「未点検」として表に残した）。API・画面の動きは変えていない |
+| v1.46 | 2026-12-20 | ZPOP-470（障害 ZPOP-467 の単体テスト）：3.14 の3の「実機で確かめたこと」に、前のリンクがあるときの同時実行を確かめた結果を書いた。11章の PasswordLinkIssuerApiTest の観点を、実際のテストの置き場所に直し、PasswordLinkIssuerLockTest の行を足した。API・画面の動きは変えていない |
