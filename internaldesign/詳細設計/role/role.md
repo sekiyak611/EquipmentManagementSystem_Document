@@ -2,10 +2,10 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.3 2026-12-23 |
-| Jira | ZPOP-94（H-01）、ZPOP-95（H-02）、ZPOP-99（H-06） |
-| 状態 | 作成中（H-01・H-02・H-06 の分だけ。ほかの API・画面は、それぞれの詳細設計の工程で足す） |
-| もとにした設計書 | 機能一覧.md v1.2 の4章（F-14・F-15）・8章、API設計.md v1.5 の3.8、データ設計.md v1.0 の2章・5.2〜5.4、権限の対応表.md v1.1 の6章。H-01 の分は、API設計.md v1.8 の3.8、画面一覧.md v1.5 の2章、画面設計.md v1.15 の19章、データ設計.md v1.1 の2章・5章 |
+| 版 | v1.4 2026-12-23 |
+| Jira | ZPOP-94（H-01）、ZPOP-95（H-02）、ZPOP-99（H-06）、ZPOP-118（S-16） |
+| 状態 | 作成中（H-01・H-02・H-06・S-16 の分だけ。ほかの API・画面は、それぞれの詳細設計の工程で足す） |
+| もとにした設計書 | 機能一覧.md v1.2 の4章（F-14・F-15）・8章、API設計.md v1.5 の3.8、データ設計.md v1.0 の2章・5.2〜5.4、権限の対応表.md v1.1 の6章。H-01・S-16 の分は、API設計.md v1.8 の3.8、画面一覧.md v1.5 の2章・4章・7章、画面設計.md v1.15 の19章、データ設計.md v1.1 の2章・5章 |
 
 ## 1. 概要
 
@@ -26,7 +26,11 @@
 
 ### 1.2 画面一覧
 
-なし（H-01・H-02・H-06 は API だけ。S-16・S-17 は、画面の詳細設計の工程で足す）
+写したもと：画面一覧.md v1.5 の2章（S-17 は、その詳細設計の工程で足す）
+
+| ID | 名前 | URL | 使う人 | スマートフォン優先 | 詳細設計 |
+|---|---|---|---|---|---|
+| S-16 | 権限一覧 | /roles | 総務（権限を見る） | いいえ | [S-16_権限一覧.md](S-16_権限一覧.md) |
 
 ### 1.3 業務のルール
 
@@ -100,7 +104,18 @@ H-01 で dao に足すもの（手で書くもの。実装の前に、もう1人
 
 ### 2.2 Client
 
-なし（H-01・H-02・H-06 は API だけ。S-17 の画面の詳細設計の工程で書く）
+S-16 の分を書く（S-17 の分は、その詳細設計の工程で足す）。
+
+| ファイル | 役割 | 使う画面 |
+|---|---|---|
+| src/features/role/pages/RoleListPage.tsx | 画面 | S-16 |
+| src/features/role/components/RoleTable.tsx | 一覧の表 | S-16 |
+| src/features/role/api.ts | API の呼び出し（getRoles） | S-16 |
+| src/features/role/types.ts | API で受け渡す値の型（RoleResponse・RolePermissionResponse） | S-16 |
+| src/routes.tsx（1行足す） | URL と画面の対応 | S-16 |
+| src/common/components/menuItems.ts（1行足す） | メニュー「権限一覧」 | S-16 |
+| tests/role/role-list.spec.ts | 画面のテスト | S-16 |
+| tests/page-map.txt（1行足す） | 画面とテストの対応表（CLAUDE.md 6章） | S-16 |
 
 ### 2.3 足す Enum（common.constant）
 
@@ -126,7 +141,8 @@ H-01 で dao に足すもの（手で書くもの。実装の前に、もう1人
 | 5 | Flyway・Enum | 変更なし | ― | 対応なし |
 | 6 | dao に足す | UserCustomMapper#countGroupByRoleId と dao.entity.custom.RoleUserCount を足す。UserCriteria（ユーザの担当と共有）にメソッドを1つ足す | dao・dao.criteria（もう1人と共有） | 実装の前に、もう1人に伝える（CLAUDE.md 9章） |
 | 7 | この API を使う画面 | S-16・S-14・S-15 が、H-01 の返す値（H-01 の3章の形）を使う | role の S-16、user の S-14・S-15 | 返す値の形を変えるときは、使っている画面も直す |
-| 8 | 同じ数え方 | 割り当てている人数（削除されていないユーザ）は、H-05 の「使っている人がいるため削除できません（N人）」と同じ数え方にする | api.role（H-05） | H-05 の詳細設計で、UserCriteria の同じ条件にそろえる |
+| 8 | 2人で共有するファイル | routes.tsx と menuItems.ts に1行ずつ足す。menuItems.ts を変えるので、GitHub Actions は tests/common・tests/auth も動かす | routes.tsx・menuItems.ts（もう1人と共有） | 1行足すだけにする（CLAUDE.md 9章） |
+| 9 | 同じ数え方 | 割り当てている人数（削除されていないユーザ）は、H-05 の「使っている人がいるため削除できません（N人）」と同じ数え方にする | api.role（H-05） | H-05 の詳細設計で、UserCriteria の同じ条件にそろえる |
 
 ## 4. 設計書にない判断
 
@@ -140,3 +156,4 @@ H-01 で dao に足すもの（手で書くもの。実装の前に、もう1人
 | v1.1 | 2026-11-28 | H-06 の分を足した（ZPOP-99。版・Jira・状態、1.1・1.2・1.3、2章の頭の文・2.1・2.2、3章、4章） |
 | v1.2 | 2026-12-13 | ZPOP-306：H-06 の実装で、使う dao の表（2.1）に、dao.criteria の PermissionCriteria の行を足した（H-02 の分も含む）。ほかの Mapper の行（RoleMapper・RolePermissionMapper）は、直していない |
 | v1.3 | 2026-12-23 | H-01 の分を足した（ZPOP-285。版・Jira・状態、1.1・1.3の下の文、2.1、3章の No.6〜8、4章） |
+| v1.4 | 2026-12-23 | S-16 の分を足した（ZPOP-381。版・Jira・状態、1.2、2.2、3章の No.8。前の No.8 は No.9 にした） |
