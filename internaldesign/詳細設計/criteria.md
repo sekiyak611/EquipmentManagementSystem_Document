@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.12 2026-12-20 |
+| 版 | v1.13 2026-12-23 |
 | Jira | ZPOP-451（子：ZPOP-452 詳細設計、ZPOP-453 実装、ZPOP-454 単体テスト） |
 | 状態 | 作成中 |
 | もとにした設計書 | common.md v1.37 の3.22（決まり）と10章 No.29〜31、CLAUDE.md 4.1・5章（`.claude/rules/java.md`）。この資料は、設計書の「何を作るか」を変えない（API の返す値・メッセージ・状態コードは変えない） |
@@ -96,6 +96,7 @@
 | `listOptionsByKeyword(String keywordPattern, int limit)` | UserCustomMapper#selectOptionsByKeyword（G-07） | List&lt;UserOption&gt; | G-07 ServiceImpl |
 | `existsByUserCode(String userCode)` | UserMapper#countByExample：`andUserCodeEqualTo(userCode).andDeletedAtIsNull()` が 1 以上（**G-03 で足す**。ユーザID。大文字・小文字は照合順序で区別する） | boolean | UserCodeNotDuplicatedCheck（G-03） |
 | `existsById(long id)` | UserMapper#countByExample：`andIdEqualTo(id).andDeletedAtIsNull()` が 1 以上（**G-02 で足す**。`RoleCriteria#existsById` と同じ作り） | boolean | UserExistsCheck（G-02） |
+| `countGroupByRoleId()` | UserCustomMapper#countGroupByRoleId（**H-01 で足す**。`SELECT role_id, COUNT(*) AS user_count FROM users WHERE deleted_at IS NULL GROUP BY role_id`） | List&lt;RoleUserCount&gt;（人のいる権限の分だけ） | H-01 ServiceImpl |
 | `insert(User row)` | UserMapper#insertSelective（**G-03 で足す**。password_hash・locked_at などは入れず空、failed_login_count と version はデータベースの初期値 0。`user_code_active`・`email_active` は生成列なので入れない。重複禁止 `uk_users_user_code_active`・`uk_users_email_active` に当たると、DuplicateKeyException はそのまま通す） | 件数（`row` に id が入る） | G-03 の UserEntryItemRegistrar |
 
 ### 4.2 PasswordTokenCriteria（password_tokens）
@@ -177,13 +178,15 @@ C-05 で作成済みの1つ（`countLentByEquipmentId`）は、そのまま。�
 
 | メソッド | 中で呼ぶ Mapper と条件 | 返す値 | 使う所 |
 |---|---|---|---|
+| `RoleCriteria#listAllOrdered()` | RoleMapper#selectByExample：`andDeletedAtIsNull()`、並び `id`（**H-01 で足す**） | List&lt;Role&gt; | H-01 ServiceImpl |
 | `RoleCriteria#findByIdIncludingDeleted(long id)` | RoleMapper#selectByPrimaryKey（**削除済みも読む。今のとおり**） | Role。なければ null | H-02 ServiceImpl、LoginUserInfoAssembler |
 | `RoleCriteria#existsById(long id)` | RoleMapper#countByExample：`andIdEqualTo(id).andDeletedAtIsNull()` が 1 以上 | boolean | RoleExistsCheck |
 | `RoleCriteria#findDefault()` | RoleMapper#selectByExample：`andIsDefaultEqualTo(true).andDeletedAtIsNull()`。先頭の1件（**G-03 で足す**。is_default が true になれるのは1行だけ） | Role。なければ null | G-03 の UserEntryItemRegistrar |
 | `RoleCriteria#listByIdsIncludingDeleted(Collection<Long> ids)` | RoleMapper#selectByExample：`andIdIn(ids)`（削除済みも読む。G-01 の7章 No.3） | List&lt;Role&gt;。空なら SQL を出さず空 | G-01 ServiceImpl |
 | `PermissionCriteria#listByCodesOrdered(Collection<String> codes)` | PermissionMapper#selectByExample：`andCodeIn(codes)`、並び `sort_order`（権限項目の並び順。今の ORDER_BY を移す） | List&lt;Permission&gt;。空なら SQL を出さず空 | H-02 ServiceImpl、LoginUserInfoAssembler |
-| `PermissionCriteria#listAllOrdered()` | PermissionMapper#selectByExample：条件なし（permissions に deleted_at はない）、並び `sort_order`（`listByCodesOrdered` と同じ ORDER_BY の文字を使う） | List&lt;Permission&gt;（18件） | H-06 ServiceImpl（RoleSearchItemListServiceImpl。新しい API なので、5章の「直す44クラス」には入れない） |
+| `PermissionCriteria#listAllOrdered()` | PermissionMapper#selectByExample：条件なし（permissions に deleted_at はない）、並び `sort_order`（`listByCodesOrdered` と同じ ORDER_BY の文字を使う） | List&lt;Permission&gt;（18件） | H-06 ServiceImpl（RoleSearchItemListServiceImpl。新しい API なので、5章の「直す44クラス」には入れない）、H-01 ServiceImpl |
 | `RolePermissionCriteria#listPermissionCodesByRoleId(long roleId)` | RolePermissionMapper#selectByExample：`andRoleIdEqualTo(roleId)`。コードだけを取り出す | List&lt;String&gt; | H-02 ServiceImpl、LoginUserInfoAssembler、LoginUserRefresherImpl |
+| `RolePermissionCriteria#listByRoleIds(Collection<Long> roleIds)` | RolePermissionMapper#selectByExample：`andRoleIdIn(roleIds)`（**H-01 で足す**） | List&lt;RolePermission&gt;。空なら SQL を出さず空 | H-01 ServiceImpl |
 
 ### 4.7 HolidayCriteria・PersistentLoginCriteria・HealthCriteria
 
@@ -225,6 +228,7 @@ C-05 で作成済みの1つ（`countLentByEquipmentId`）は、そのまま。�
 | EquipmentMineUpdateItemServiceImpl | EquipmentCriteria#listByIdsForUpdate（**最初の読み**。順番を変えない）→ LoanCriteria#listLentByEquipmentIds → EquipmentCriteria#markConfirmedByIds | B-04 |
 | EquipmentMineUpdateReturnItemServiceImpl | LoanCriteria#findById、EquipmentCriteria#findById、LoanCriteria#markReturned、EquipmentCriteria#markConfirmed（今の順番） | B-03 |
 | HealthServiceImpl | HealthCriteria#ping | A-08 |
+| RoleSearchItemServiceImpl | RoleCriteria#listAllOrdered、RolePermissionCriteria#listByRoleIds、PermissionCriteria#listAllOrdered、UserCriteria#countGroupByRoleId（**H-01。新しい API なので、「直す44クラス」の数は変えない**） | H-01 |
 | RoleSearchItemDetailsServiceImpl | RoleCriteria#findByIdIncludingDeleted、RolePermissionCriteria#listPermissionCodesByRoleId、PermissionCriteria#listByCodesOrdered | H-02 |
 | UserSearchItemServiceImpl | UserCriteria#countBySearch・listBySearch、RoleCriteria#listByIdsIncludingDeleted、LoanCriteria#listLentByUserIds | G-01 |
 | UserSearchItemListServiceImpl | UserCriteria#listOptionsByKeyword | G-07 |
@@ -362,3 +366,4 @@ C-05 で直した EquipmentExistsCheck・EquipmentNotLentCheck は、対象外�
 | v1.10 | 2026-12-19 | G-03（ZPOP-89。ZPOP-265）の詳細設計で、UserCriteria に `existsByUserCode`・`insert`、RoleCriteria に `findDefault` を足し、`findByEmail` の使う所に G-03 を足した（4.1・4.6。5.1 の行も）。G-03 は新しい API なので、5章の「直す44クラス」の数は変えていない |
 | v1.11 | 2026-12-19 | G-02（ZPOP-88。ZPOP-261）の詳細設計で、UserCriteria に `existsById` を足し、`findById` の使う所に G-02 を足した（4.1。5.1 の行も）。G-02 は新しい API なので、5章の「直す44クラス」の数は変えていない |
 | v1.12 | 2026-12-20 | ZPOP-467（障害：G-03 の LockTest でデッドロック）：4.2 の PasswordTokenCriteria#revokeActiveByUserId を、2段階（ロックをかけない普通の読みで id を集め、あるときだけ主キー指定で書き換える）に直した。名前・引数・返す値の型は変えない。使う所（PasswordLinkIssuer）も変えない |
+| v1.13 | 2026-12-23 | H-01（ZPOP-94。ZPOP-285）の詳細設計で、UserCriteria に `countGroupByRoleId`、RoleCriteria に `listAllOrdered`、RolePermissionCriteria に `listByRoleIds` を足した（4.1・4.6。5.1 の行も）。H-01 は新しい API なので、5章の「直す44クラス」の数は変えていない |
