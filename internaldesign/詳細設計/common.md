@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.46 2026-12-20 |
+| 版 | v1.47 2026-12-25 |
 | Jira | ZPOP-193（3.23）、ZPOP-21（雛形：サーバー）、ZPOP-22（雛形：画面）、ZPOP-122（テーブルと最初のデータ）、ZPOP-55・56・57・103（ログインの最小限）、ZPOP-121（S-19 エラー）、ZPOP-123（Slack送信の部品）、ZPOP-124（アカウントロック。common.passwordlink）、ZPOP-72・ZPOP-197（C-05。警告・親の ServiceInDto・メッセージのコード。3.21）、ZPOP-447・ZPOP-448（ユーザID）、ZPOP-456（開発用の備品。4章）、ZPOP-198（Criteria クラス。3.22）、ZPOP-467（3.14・3.23：前のリンクを無効にする書き方のデッドロックの直し。子：ZPOP-468 詳細設計） |
 | もとにした設計書 | internaldesign/API設計.md v1.1 の2章・6章・7章、externaldesign/基本設計書.md v1.5 の4・5・6・9章、externaldesign/画面設計.md 1章・9章、externaldesign/画面一覧.md 7章、CLAUDE.md 3〜5章 |
 
@@ -761,6 +761,7 @@ common には mapper（データベースを読み書きする部品）はない
 - クラスに付けるチェック（2つ以上の項目を見るもの）は、アノテーションの中の Target という interface を ServiceInDto が実装して、値を渡す。入力欄のエラーにするときは、CategoryChecks#addFieldViolation のように、誤りを入力欄に付ける。
 - 今あるチェック用アノテーション（種別）：CategoryExists（forUpdate で行を押さえる）、CategoryVersionMatches、CategoryNameNotDuplicated、CategoryInitialNotDuplicated、CategoryNotInUse。使い方は equipment/category/ の詳細設計。
 - 今あるチェック用アノテーション（ユーザ）：UserExists（G-02。ユーザのID が、削除されていないユーザを指しているか。payload：NotFound で 404。行は押さえない）、UserCodeNotDuplicated・UserEmailNotDuplicated（G-03。ユーザID・メールアドレスが、削除されていないユーザと重ならないか。payload は付けず、入力欄 userCode・email のエラー 400。項目に付ける）。同時に登録されて重複禁止に当たった DuplicateKeyException を入力欄のエラーに変える道具は UserChecks#duplicateKeyToFieldError（CategoryChecks と同じ作り）。使い方は user/ の詳細設計（G-02・G-03）。
+- 今あるチェック用アノテーション（権限）：RoleExists（H-02。権限のID が、削除されていない権限を指しているか。行は押さえない）、RoleNameNotDuplicated（H-03。権限の名前が、削除されていないほかの権限と重ならないか。payload は付けず、入力欄 name のエラー 400。文はコード E00058。クラスに付ける）。同時に登録されて重複禁止に当たった DuplicateKeyException を入力欄のエラーに変える道具は RoleChecks#duplicateKeyToFieldError（CategoryChecks と同じ作り）。使い方は role/ の詳細設計（H-02・H-03）。
 
 **3つ目：業務チェック（Validator）**
 - ServiceImpl が読んだ・計算した値が要る業務チェック（例：貸出の期間の重なり、その人が借りている備品か）は、その API の `validator.<頭>Validator`（`@Component`）に書く。common には置かない。
@@ -1153,3 +1154,4 @@ EquipmentManagementSystem_Client/
 | v1.44 | 2026-12-19 | G-02・G-03 の実装の前の、common の小さな作業：5章に、ユーザのチェック用アノテーション（UserExists・UserCodeNotDuplicated・UserEmailNotDuplicated）と UserChecks を足した（Server の common.validation に足した分と同じ。G-02 の12章 No.2・G-03 の12章 No.17）。ほかの章の中身は変えていない |
 | v1.45 | 2026-12-20 | ZPOP-467（障害：G-03 の LockTest でデッドロック）：3.14 の「リンクを作る流れ」の3を2段階に直し（普通の読みで調べ、あるときだけ主キー指定で書き換える）、呼ぶ側の決まりを足した。3.23 に決まり12を足し、「合っていない所」の表に PasswordLinkIssuer を足した。10章に No.36 を足した。11章の PasswordLinkIssuerApiTest の観点に、0件・複数・読んだあとに変わったリンクを足した。独立レビューの指摘を直した（確かめた範囲と推測を分けた。persistent_logins を「未点検」として表に残した）。API・画面の動きは変えていない |
 | v1.46 | 2026-12-20 | ZPOP-470（障害 ZPOP-467 の単体テスト）：3.14 の3の「実機で確かめたこと」に、前のリンクがあるときの同時実行を確かめた結果を書いた。11章の PasswordLinkIssuerApiTest の観点を、実際のテストの置き場所に直し、PasswordLinkIssuerLockTest の行を足した。API・画面の動きは変えていない |
+| v1.47 | 2026-12-25 | H-03 の実装の前の、common の小さな作業：5章に、権限のチェック用アノテーション（RoleExists・RoleNameNotDuplicated）と RoleChecks を足した（RoleExists は H-02 で足してあったが、一覧になかった）。ほかの章の中身は変えていない |
