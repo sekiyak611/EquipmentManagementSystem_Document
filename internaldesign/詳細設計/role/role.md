@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.7 2026-12-25 |
+| 版 | v1.8 2026-12-25 |
 | Jira | ZPOP-94（H-01）、ZPOP-95（H-02）、ZPOP-96（H-03）、ZPOP-97（H-04）、ZPOP-99（H-06）、ZPOP-118（S-16） |
 | 状態 | 作成中（H-01・H-02・H-03・H-04・H-06・S-16 の分だけ。ほかの API・画面は、それぞれの詳細設計の工程で足す） |
 | もとにした設計書 | 機能一覧.md v1.2 の4章（F-14・F-15）・8章、API設計.md v1.5 の3.8、データ設計.md v1.0 の2章・5.2〜5.4、権限の対応表.md v1.1 の6章。H-01・S-16 の分は、API設計.md v1.8 の3.8、画面一覧.md v1.5 の2章・4章・7章、画面設計.md v1.15 の19章、データ設計.md v1.1 の2章・5章。H-03 の分は、API設計.md v1.8 の2.3・2.4・3.8、画面設計.md v1.16 の20章、データ設計.md v1.1 の2章・5.2〜5.4、機能一覧.md v1.4 の4章・8章。H-04 の分は、H-03 の分と同じものと、API設計.md v1.8 の2.7、データ設計.md v1.1 の5.1、メッセージ一覧.md v2.4 の S-17 |
@@ -166,7 +166,7 @@ S-16 の分を書く（S-17 の分は、その詳細設計の工程で足す）�
 | common.constant.PermissionCode | H-03 で、送られた権限項目のコードを確かめる（変えない） |
 | common.validation（RoleExists・RoleNameNotDuplicated・RoleChecks・BaseServiceInDto）、common.error（ConflictException・BusinessRuleException・NotFoundException・FieldErrorException） | H-04 で、権限がある・名前の重なりの確かめと、404・409・400 にするのに使う（変えない） |
 
-H-04 で足す共通部品（common。**足すことは、まだ人が決めていない**。実装の前に人に確かめ、もう1人に伝えて、その部品だけの小さな MR を先に main に入れる。CLAUDE.md 9章）
+H-04 で足す共通部品（common。足すことは 2026-12-25 に人が決めた。その部品だけの小さな MR を先に main に入れる。詳細設計 common.md 5章の一覧にも足す。CLAUDE.md 9章）
 
 | パッケージ | クラス | 役割 | 使う API |
 |---|---|---|---|
@@ -189,7 +189,7 @@ H-04 で足す共通部品（common。**足すことは、まだ人が決めて�
 | 10 | common に足す | common.validation に `@RoleNameNotDuplicated` と RoleChecks を足す。errormessage.properties に E00058 を足す（RestInDto の文は、アノテーションに直接書く） | common（もう1人と共有） | 実装の前に、もう1人に伝え、その部品だけの小さな MR を先に main に入れる。詳細設計 common.md 5章の一覧にも足す（CLAUDE.md 9章） |
 | 11 | dao に足す | RolePermissionCustomMapper を新しく作る。RoleCriteria・RolePermissionCriteria にメソッドを足す | dao・dao.criteria（もう1人と共有） | 実装の前に、もう1人に伝える（CLAUDE.md 9章） |
 | 12 | 権限を書き換える処理との関係 | H-03 は、新しい行を足すだけで、今ある行を押さえない。H-04・H-05 は、H-03 と同じ名前の重なりを考える | api.role（H-04・H-05） | H-04 の分は、H-04 の8章に書いた（実機では未確認）。H-05 の詳細設計の8章で、H-03 との組み合わせを書く |
-| 13 | common に足す | common.validation に `@RoleVersionMatches`・`@PermissionManagerRemains` を足す。errormessage.properties に E00074・E00075 を足す | common（もう1人と共有） | まだ人が決めていない。実装の前に人に確かめ、もう1人に伝えて、その部品だけの小さな MR を先に main に入れる。詳細設計 common.md 5章の一覧にも足す（CLAUDE.md 9章） |
+| 13 | common に足す | common.validation に `@RoleVersionMatches`・`@PermissionManagerRemains` を足す。errormessage.properties に E00074・E00075 を足す | common（もう1人と共有） | 足すことは 2026-12-25 に人が決めた（もう1人と相談済み）。その部品だけの小さな MR を先に main に入れる。詳細設計 common.md 5章の一覧にも足す（CLAUDE.md 9章） |
 | 14 | dao に足す | RoleCustomMapper を新しく作る。RoleCriteria・RolePermissionCriteria にメソッドを足す | dao・dao.criteria（もう1人と共有） | 実装の前に、もう1人に伝える（CLAUDE.md 9章） |
 | 15 | 同じ行を最初に押さえる | 「権限を管理できる人」の数に関わる処理は、最初に一般社員の権限の行を FOR UPDATE で押さえ、READ_COMMITTED で数える。その行より前に、数える・確かめる SELECT を出さない（H-04 の8章） | api.role（H-05）、api.user（G-04・G-05。もう1人の担当を含む） | G-04・G-05・H-05 の詳細設計の8章で同じにする。G-04 は、G-03 との組み合わせも確かめる（H-04 の8章）。common.md 3.23 に足すのは、2人で相談してから。数える処理を common にまとめるかも、そのときに決める |
 
@@ -209,3 +209,4 @@ H-04 で足す共通部品（common。**足すことは、まだ人が決めて�
 | v1.5 | 2026-12-25 | H-03 の分を足した（ZPOP-293。版・Jira・状態、1.1、1.3、2.1、2.4、3章の No.10〜12、4章） |
 | v1.6 | 2026-12-25 | H-03 の実装の前の、common の小さな作業：2.1 の「H-03 で足す共通部品」の「足すことは、まだ人が決めていない」を、決めた日に直した |
 | v1.7 | 2026-12-25 | H-04 の分を足した（ZPOP-297。版・Jira・状態、1.1、1.3、2.1、3章の No.12〜15、4章） |
+| v1.8 | 2026-12-25 | H-04 の実装の前の、common の小さな作業：2.1 と 3章の No.13 の「足すことは、まだ人が決めていない」を、決めた日に直した |
