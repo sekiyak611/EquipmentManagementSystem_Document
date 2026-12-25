@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.49 2026-12-25 |
+| 版 | v1.50 2026-12-25 |
 | Jira | ZPOP-193（3.23）、ZPOP-21（雛形：サーバー）、ZPOP-22（雛形：画面）、ZPOP-122（テーブルと最初のデータ）、ZPOP-55・56・57・103（ログインの最小限）、ZPOP-121（S-19 エラー）、ZPOP-123（Slack送信の部品）、ZPOP-124（アカウントロック。common.passwordlink）、ZPOP-72・ZPOP-197（C-05。警告・親の ServiceInDto・メッセージのコード。3.21）、ZPOP-447・ZPOP-448（ユーザID）、ZPOP-456（開発用の備品。4章）、ZPOP-198（Criteria クラス。3.22）、ZPOP-467（3.14・3.23：前のリンクを無効にする書き方のデッドロックの直し。子：ZPOP-468 詳細設計） |
 | もとにした設計書 | internaldesign/API設計.md v1.1 の2章・6章・7章、externaldesign/基本設計書.md v1.5 の4・5・6・9章、externaldesign/画面設計.md 1章・9章、externaldesign/画面一覧.md 7章、CLAUDE.md 3〜5章 |
 
@@ -82,7 +82,7 @@
 | common.validation | NewPasswordFormat・NewPasswordFormatCheck、PasswordConfirmed・PasswordConfirmedCheck・PasswordConfirmable | 新しいパスワードの形式のチェック（画面設計 8章）と、確認欄との一致のチェック。RestInDto に付ける（3.15） |
 | common.validation | BaseServiceInDto | すべての ServiceInDto の親（abstract）。loginUserId と warningConfirmed を持つ（3.21） |
 | common.validation | EquipmentNotLent・EquipmentNotLentCheck | 備品が貸出中でないか（C-05 で足す。Second・BusinessRule。3.21） |
-| common.constant | PasswordLinkPurpose | リンクの用途（RESET・REGISTER・LOCK。データ設計 5.8 の purpose の値） |
+| common.constant | PasswordLinkPurpose | リンクの用途（RESET・REGISTER・LOCK・RESEND。データ設計 5.8 の purpose の値） |
 | common.slack | SlackSender・SlackDirectMessage・SlackSendResult | SlackのDMを送る約束（インターフェース）と、1通のDM、送った結果（3.13） |
 | common.slack | SlackApiSender・SlackClientConfig | 本物のSlackに送る中身と、Slackにつなぐ部品（3.13）。`app.test-support.enabled` が false のときだけ動く |
 | common.slack | FakeSlackSender・SentSlackMessage・SentSlackMessagesResponse・SlackTestSupportController | テスト用の偽物と、送った内容を読み出すAPI（3.13）。`app.test-support.enabled` が true のときだけ動く |
@@ -317,7 +317,7 @@ API設計 2.1 のとおり、画面とAPIを同じアドレスで出す。
 
 写したもと：基本設計書.md v1.5 の6章（Slack連携の方式）、画面設計.md v1.1 の9章（SlackのDMの文面）、API設計.md v1.1 の5章・6章（テストでは偽物、ボットトークン、テスト用の切り替え）
 
-- 役目：ユーザに登録したメールアドレスで Slack のユーザーを探し、そのユーザーにアプリからDMを送る。DMの文面（画面設計 9章の①〜⑦）は、送る機能が作って渡す。この部品は文面を持たない。
+- 役目：ユーザに登録したメールアドレスで Slack のユーザーを探し、そのユーザーにアプリからDMを送る。DMの文面（画面設計 9章の①〜⑧）は、送る機能が作って渡す。この部品は文面を持たない。
 - 使う機能：パスワード関係（A-04、A-01 のロック、A-06・A-07、G-03・G-06）と、催促（ZPOP-127）。見張り役（monitor）は Server の部品を使わない（CLAUDE.md 4.2）ので、使わない。
 - **Slack の呼び出しは `@Transactional` の中で行わない**（CLAUDE.md 5章）。書き込みが確定してから呼ぶ。呼ぶ側の決まり。
 
@@ -360,7 +360,7 @@ API設計 2.1 のとおり、画面とAPIを同じアドレスで出す。
 
 **あとのタスクへの申し送り**
 
-- DMの文面（画面設計 9章の①〜⑦）を、どこで作るか：①〜④ は auth・user が、⑤ は reminder が、それぞれ作って渡す。同じ文面を2つの API が使う（①②③ のリンクの付け方など）ときは、そのタスクで、common に置くかを人と決める。
+- DMの文面（画面設計 9章の①〜⑧）を、どこで作るか：①〜④ と ⑧ は auth・user が、⑤ は reminder が、それぞれ作って渡す。同じ文面を2つの API が使う（①②③ のリンクの付け方など）ときは、そのタスクで、common に置くかを人と決める。
 - 偽物の FakeSlackSender は、いつも SENT を返す。「Slack のユーザーが見つからない」「送れなかった」の場面は、呼ぶ側の単体テストで、SlackSender を Mockito（偽物を作るテストの道具）の偽物（`@MockitoBean`）に差し替えて作る。画面のテストで、その場面が要るときは、そのタスクで偽物に仕掛けを足す。
 
 ### 3.14 パスワード設定用のリンクを作る部品（common.passwordlink。ZPOP-124）
@@ -368,7 +368,7 @@ API設計 2.1 のとおり、画面とAPIを同じアドレスで出す。
 写したもと：機能一覧.md v1.1 の6章（3・4・6・10・12）、データ設計.md v1.0 の5.8（password_tokens）、API設計.md v1.1 の6章（リンクの有効期限・アドレス）、画面設計.md v1.1 の2.1・5章・6章・9章
 
 - 役目：パスワード設定用のリンクを作る。合言葉（トークン）を作り、データベースにはハッシュ（元に戻せない形）で保存し、前のリンクを無効にし、リンクのアドレスを返す。**DMは送らない**（DMの文面は、送る機能が作って渡す。3.13）。
-- 使う機能：アカウントロック（A-01。ZPOP-124。用途 LOCK）。あとで、A-04（RESET）、G-03・G-06（REGISTER。G-06 は送り直し）が使う。
+- 使う機能：アカウントロック（A-01。ZPOP-124。用途 LOCK）。あとで、A-04（RESET）、G-03（REGISTER）、G-06（RESEND。総務が送り直す）が使う。
 - 合言葉を確かめる側（A-05・A-06）が使うよう、ハッシュの計算（`PasswordLinkTokens#hash`）も、この部品に置く。
 
 | クラス | 役割 |
@@ -376,7 +376,7 @@ API設計 2.1 のとおり、画面とAPIを同じアドレスで出す。
 | PasswordLinkIssuer | リンクを作る（`IssuedPasswordLink issue(long userId, PasswordLinkPurpose purpose)`）。呼ぶ側の `@Transactional` の中で動く（自分では付けない） |
 | IssuedPasswordLink | 作ったリンク。linkUrl（DMに入れるアドレス）、purpose、expiresAt（有効期限の日時） |
 | PasswordLinkTokens | 合言葉を作る（`generate()`）・ハッシュにする（`hash(token)`）。static のメソッドだけ |
-| common.constant.PasswordLinkPurpose | リンクの用途。RESET（再設定）・REGISTER（ユーザ登録）・LOCK（ロック）。値の文字は、データ設計 5.8 の purpose と同じ |
+| common.constant.PasswordLinkPurpose | リンクの用途。RESET（再設定）・REGISTER（ユーザ登録）・LOCK（ロック）・RESEND（総務が送る）。値の文字は、データ設計 5.8 の purpose と同じ |
 | PasswordLinkVerifier | リンクの合言葉が使えるかを確かめる（`VerifiedPasswordLink verify(String token)`）。読むだけ。A-05・A-06 が使う（ZPOP-59）。使えないときは BusinessRuleException |
 | VerifiedPasswordLink | 確かめた結果。リンクの行（PasswordToken）・ユーザ（User）・用途（PasswordLinkPurpose） |
 
@@ -396,9 +396,9 @@ API設計 2.1 のとおり、画面とAPIを同じアドレスで出す。
 - A-04：ユーザの行を `FOR UPDATE` で先に押さえる（A-04 の8章）。満たしている。
 - A-01（ロック）：先に、失敗の回数を UPDATE する（users の行を書き換える。A-01 の4.1）。満たしている。
 - G-03：足したばかりのユーザなので、ほかの処理が、そのユーザのリンクを作ることはない。この決まりは要らない。
-- G-06（送り直し）：詳細設計を書くとき、ユーザの行を先に押さえる順にする。
+- G-06（送り直し）：ユーザの行を `FOR UPDATE` で先に押さえる順にした（G-06 の詳細設計の8章）。
 
-**有効期限**（設定。7.1）：RESET は `app.password-link.reset-validity`（30分）、LOCK は `app.password-link.lock-validity`（30分）、REGISTER は `app.password-link.registration-validity`（3日）。
+**有効期限**（設定。7.1）：RESET と RESEND は `app.password-link.reset-validity`（30分）、LOCK は `app.password-link.lock-validity`（30分）、REGISTER は `app.password-link.registration-validity`（3日）。
 
 **合言葉を確かめる流れ**（PasswordLinkVerifier#verify。ZPOP-59）
 
@@ -410,7 +410,7 @@ API設計 2.1 のとおり、画面とAPIを同じアドレスで出す。
 
 読むだけで、自分では `@Transactional` を付けない。A-06 は、自分の `@Transactional` の中で呼び、続けて used_at を入れる（そのとき `used_at IS NULL` の行だけを書き換えて、同時に2回使われるのを防ぐ。A-06 の設計で決める）。
 
-**テスト用の API**（ZPOP-104。画面のテスト（Playwright）が使う）：`POST /api/test-support/password-links`（本文 `{ "email", "purpose" }`）が、そのメールアドレスのユーザに、指定した用途（RESET・REGISTER・LOCK）のリンクを作り、`{ token, purpose, expiresAt }` を返す（前のリンクは無効になる。ユーザがいない・削除されていれば 404、用途が知らない値・ないときは 400）。`DELETE /api/test-support/password-links` が、リンクを全部消す。どちらも、5分に1回の決まり（A-04）に当たらず、DM を経由しないので、画面のテストが S-03 を開くための合言葉を、いつでも用意できる。Slack の読み出し API（3.13）と同じく、`app.test-support.enabled` が true のときだけ動き、本番・開発では Bean も controller もなく 404 になる。ログインなし・CSRFの合言葉なしで呼べる（SecurityConfig の `/api/test-support/**`）。
+**テスト用の API**（ZPOP-104。画面のテスト（Playwright）が使う）：`POST /api/test-support/password-links`（本文 `{ "email", "purpose" }`）が、そのメールアドレスのユーザに、指定した用途（RESET・REGISTER・LOCK・RESEND）のリンクを作り、`{ token, purpose, expiresAt }` を返す（前のリンクは無効になる。ユーザがいない・削除されていれば 404、用途が知らない値・ないときは 400）。`DELETE /api/test-support/password-links` が、リンクを全部消す。どちらも、5分に1回の決まり（A-04）に当たらず、DM を経由しないので、画面のテストが S-03 を開くための合言葉を、いつでも用意できる。Slack の読み出し API（3.13）と同じく、`app.test-support.enabled` が true のときだけ動き、本番・開発では Bean も controller もなく 404 になる。ログインなし・CSRFの合言葉なしで呼べる（SecurityConfig の `/api/test-support/**`）。
 
 **記録（ログ）**：INFO で「パスワード設定用のリンクを作りました（userId、用途）」だけ。合言葉・アドレス（合言葉を含む）は出さない（API設計 7章）。
 
@@ -638,7 +638,7 @@ B-01（一覧）と B-04（確認したあとの最新の一覧。「B-01 と同
 | 1 | categories（種別） | K-03・K-04・C-03・C-04 |
 | 2 | loans（貸出履歴） | B-03（C-07・C-08 も）。**例外は 8** |
 | 3 | equipment（備品） | B-02・B-03・B-04・C-03〜C-06 |
-| 別 | users → password_tokens → persistent_logins | A-01・A-04・A-06・A-07（A-06 は、ユーザの行を先に押さえる順に直す。A-06 v1.2） |
+| 別 | users → password_tokens → persistent_logins | A-01・A-04・A-06・A-07・G-06（A-06 は、ユーザの行を先に押さえる順に直す。A-06 v1.2。G-06 は persistent_logins を触らない） |
 
 **守ること**
 
@@ -812,7 +812,7 @@ common には mapper（データベースを読み書きする部品）はない
 | app.time-zone | Asia/Tokyo | 「時刻の基準」 |
 | app.reminder-cron | "0 0 9 * * *" | 「催促の処理を動かす時刻」 |
 | app.remember-me-validity | 60d | 「ログインしたままにする期間」 |
-| app.password-link.reset-validity | 30m | 「リンクの有効期限（再設定）」 |
+| app.password-link.reset-validity | 30m | 「リンクの有効期限（再設定）」。総務が送り直すリンク（RESEND）にも使う |
 | app.password-link.lock-validity | 30m | 「リンクの有効期限（ロック）」 |
 | app.password-link.registration-validity | 3d | 「リンクの有効期限（ユーザ登録）」 |
 | app.password-link.request-interval | 5m | 「再設定の依頼の間隔」 |
@@ -870,7 +870,7 @@ API設計 6章の「データベースの接続先・ユーザ名・パスワー
 | common.slack.FakeSlackSenderTest | 単体（時計を止める） | 送ると SENT が返り、記録に宛先・見出し・本文・送った日時（日本時間）が、送った順で入る／clear で空になる／記録を読んだあとに送っても、読んだ一覧は変わらない |
 | common.slack.SlackTestSupportApiTest | 単体（API） | テストの設定：GET で送った内容が古い順に出る・1通もなければ空／DELETE で空になる／ログインなし・CSRFの合言葉なしで呼べる。本番の設定（`app.test-support.enabled` を false にして起動）：GET・DELETE とも 404 で、SlackSender は SlackApiSender、読み出しの controller はない |
 | common.passwordlink.PasswordLinkTokensTest | 単体 | 合言葉は43文字で、URL に使える文字だけ（英数字・「-」「_」）／毎回違う（1000個で重ならない）／ハッシュは64文字の16進数（小文字）で、同じ合言葉なら同じ値・違えば違う値／既知の値（"abc" の SHA-256）と一致する |
-| common.passwordlink.PasswordLinkIssuerApiTest | 単体（API。データベースを使う） | 用途ごとの有効期限（RESET・LOCK は30分、REGISTER は3日）／保存するのはハッシュで、合言葉そのものは保存されない（アドレスの合言葉のハッシュが token_hash と同じ）／アドレスは `<app.base-url>/password-set?token=…`（base-url の終わりの「/」は除く）／前のリンク（未使用・未無効）が無効になり、使用済みのリンクと、ほかの人のリンクは変わらない／前のリンクが0件のときは、書き換えない（PasswordTokenCriteria#revokeActiveByUserId が 0 を返す）／前のリンクが複数あるときは、全部が無効になる／ログに合言葉が出ない／前のリンクが1つもない人（初めて）でも、エラーにならず、新しいリンクが1つだけできる／前のリンクが複数あり、使用済み・もとから無効のものが混ざるとき、有効なものだけが無効になる（ZPOP-467）。読んだあと、書き換えるまでの間に変わったリンクを変えない確かめと、0件のとき書き換えの SQL を出さない確かめは、PasswordTokenCriteriaTest に書いた（部品の中の SQL を見るため） |
+| common.passwordlink.PasswordLinkIssuerApiTest | 単体（API。データベースを使う） | 用途ごとの有効期限（RESET・LOCK・RESEND は30分、REGISTER は3日）／保存するのはハッシュで、合言葉そのものは保存されない（アドレスの合言葉のハッシュが token_hash と同じ）／アドレスは `<app.base-url>/password-set?token=…`（base-url の終わりの「/」は除く）／前のリンク（未使用・未無効）が無効になり、使用済みのリンクと、ほかの人のリンクは変わらない／前のリンクが0件のときは、書き換えない（PasswordTokenCriteria#revokeActiveByUserId が 0 を返す）／前のリンクが複数あるときは、全部が無効になる／ログに合言葉が出ない／前のリンクが1つもない人（初めて）でも、エラーにならず、新しいリンクが1つだけできる／前のリンクが複数あり、使用済み・もとから無効のものが混ざるとき、有効なものだけが無効になる（ZPOP-467）。読んだあと、書き換えるまでの間に変わったリンクを変えない確かめと、0件のとき書き換えの SQL を出さない確かめは、PasswordTokenCriteriaTest に書いた（部品の中の SQL を見るため） |
 | common.passwordlink.PasswordLinkIssuerLockTest | 単体（同時に動かす。データベースを使う。@Transactional なし） | 前のリンクがある人への A-04 ×2 と、G-03 ×2 を同時に動かしても、デッドロック（503）・500 にならず、前のリンクが無効になり、有効なリンクが1人に1つ／同じ人への A-04 を5つ同時に動かしても同じ（ZPOP-467。3.23 の12）
 | common.passwordlink.PasswordLinkTestSupportApiTest | 単体（API。データベースを使う） | テスト用のリンクを作る・消す API：テストの設定では、用途ごとに作れる・合言葉で A-05 が通る・5分に1回の決まりに当たらない・ユーザがいなければ 404・用途が誤りなら 400・DELETE で全部消える。本番の設定では Bean がなく、POST・DELETE とも 404 |
 | common.calendar.MonthlyConfirmationRuleTest | 単体（時計を止める） | 今月の1日（月の初日・末日・年の変わり目）／今月なら確認済み／未記入・先月・去年の同じ月は未確認／日本時間の月で判定する（UTC ではまだ前の月の時刻） |
@@ -1157,3 +1157,4 @@ EquipmentManagementSystem_Client/
 | v1.47 | 2026-12-25 | H-03 の実装の前の、common の小さな作業：5章に、権限のチェック用アノテーション（RoleExists・RoleNameNotDuplicated）と RoleChecks を足した（RoleExists は H-02 で足してあったが、一覧になかった）。ほかの章の中身は変えていない |
 | v1.48 | 2026-12-25 | H-04 の実装の前の、common の小さな作業：5章に、権限のチェック用アノテーション（RoleVersionMatches・PermissionManagerRemains）を足した |
 | v1.49 | 2026-12-25 | H-05 の実装の前の、common の小さな作業：5章に、権限のチェック用アノテーション（RoleNotDefault・RoleNotInUse）を足した |
+| v1.50 | 2026-12-25 | G-06 の実装の前の、common の小さな作業（ZPOP-92）：リンクの用途に RESEND（総務が送る。有効期限は reset-validity）を足した（2章・3.13・3.14・3.23・7章・9章） |
