@@ -2,10 +2,10 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.6 2026-12-25 |
-| Jira | ZPOP-94（H-01）、ZPOP-95（H-02）、ZPOP-96（H-03）、ZPOP-99（H-06）、ZPOP-118（S-16） |
-| 状態 | 作成中（H-01・H-02・H-03・H-06・S-16 の分だけ。ほかの API・画面は、それぞれの詳細設計の工程で足す） |
-| もとにした設計書 | 機能一覧.md v1.2 の4章（F-14・F-15）・8章、API設計.md v1.5 の3.8、データ設計.md v1.0 の2章・5.2〜5.4、権限の対応表.md v1.1 の6章。H-01・S-16 の分は、API設計.md v1.8 の3.8、画面一覧.md v1.5 の2章・4章・7章、画面設計.md v1.15 の19章、データ設計.md v1.1 の2章・5章。H-03 の分は、API設計.md v1.8 の2.3・2.4・3.8、画面設計.md v1.16 の20章、データ設計.md v1.1 の2章・5.2〜5.4、機能一覧.md v1.4 の4章・8章 |
+| 版 | v1.7 2026-12-25 |
+| Jira | ZPOP-94（H-01）、ZPOP-95（H-02）、ZPOP-96（H-03）、ZPOP-97（H-04）、ZPOP-99（H-06）、ZPOP-118（S-16） |
+| 状態 | 作成中（H-01・H-02・H-03・H-04・H-06・S-16 の分だけ。ほかの API・画面は、それぞれの詳細設計の工程で足す） |
+| もとにした設計書 | 機能一覧.md v1.2 の4章（F-14・F-15）・8章、API設計.md v1.5 の3.8、データ設計.md v1.0 の2章・5.2〜5.4、権限の対応表.md v1.1 の6章。H-01・S-16 の分は、API設計.md v1.8 の3.8、画面一覧.md v1.5 の2章・4章・7章、画面設計.md v1.15 の19章、データ設計.md v1.1 の2章・5章。H-03 の分は、API設計.md v1.8 の2.3・2.4・3.8、画面設計.md v1.16 の20章、データ設計.md v1.1 の2章・5.2〜5.4、機能一覧.md v1.4 の4章・8章。H-04 の分は、H-03 の分と同じものと、API設計.md v1.8 の2.7、データ設計.md v1.1 の5.1、メッセージ一覧.md v2.4 の S-17 |
 
 ## 1. 概要
 
@@ -16,13 +16,14 @@
 
 ### 1.1 API一覧
 
-写したもと：API設計.md v1.5 の3.8。このファイルには、詳細設計を書いた API だけを載せる（H-04・H-05 は、それぞれの詳細設計の工程で足す）。H-01・H-03 の行は API設計.md v1.8 の3.8 から写した。
+写したもと：API設計.md v1.5 の3.8。このファイルには、詳細設計を書いた API だけを載せる（H-05 は、その詳細設計の工程で足す）。H-01・H-03・H-04 の行は API設計.md v1.8 の3.8 から写した。
 
 | ID | 操作 | URL | 内容 | 権限項目 | 画面 | パッケージ（クラス名の頭） | 詳細設計 |
 |---|---|---|---|---|---|---|---|
 | H-01 | GET | /api/roles | 権限の一覧（含む権限項目・人数つき） | PERMISSION_VIEW、USER_VIEW、USER_CREATE、USER_UPDATE のどれか | S-16、S-15の選択、S-14の絞り込み | api.role.search.item（RoleSearchItem） | [H-01_権限一覧.md](H-01_権限一覧.md) |
 | H-02 | GET | /api/roles/{権限のID} | 権限1つを返す | PERMISSION_VIEW、PERMISSION_MANAGE のどちらか | S-17（編集） | api.role.search.itemdetails（RoleSearchItemDetails） | [H-02_権限1つを返す.md](H-02_権限1つを返す.md) |
 | H-03 | POST | /api/roles | 権限を作る | PERMISSION_MANAGE | S-17 | api.role.entry.item（RoleEntryItem） | [H-03_権限を作る.md](H-03_権限を作る.md) |
+| H-04 | PUT | /api/roles/{権限のID} | 権限を変える | PERMISSION_MANAGE | S-17 | api.role.update.item（RoleUpdateItem） | [H-04_権限を変える.md](H-04_権限を変える.md) |
 | H-06 | GET | /api/permissions | 権限項目の一覧（18件） | PERMISSION_VIEW、PERMISSION_MANAGE のどちらか | S-17 | api.role.search.itemlist（RoleSearchItemList） | [H-06_権限項目の一覧.md](H-06_権限項目の一覧.md) |
 
 ### 1.2 画面一覧
@@ -50,7 +51,7 @@
 | R-9 | 権限を1つ読む API（H-02）と、権限項目の一覧の API（H-06）は、PERMISSION_VIEW か PERMISSION_MANAGE のどちらかを持っていれば呼べる（S-17 を開ける人が、中の読み込みで 403 にならないように） | API設計 3.8 |
 | R-10 | 権限の名前は30文字まで。ほかの権限（削除されていないもの）と重ならない。権限項目は1つ以上。 | 画面設計 v1.16 の20章 |
 
-H-01 で使うのは R-7（毎回読み直す）・R-8、と 10章の権限（API設計 3.8。H-01 の5章 No.4）。H-02 で使うのは R-1（返すコードは18個の権限項目のどれか）・R-7（権限のデータは、毎回読み直す。H-02 は覚えておかない）・R-8・R-9。H-06 で使うのは R-1（返すのは最初に入れた18件）・R-9。H-03 で使うのは R-1（選べるのは18個の権限項目）・R-8（削除済みの権限の名前は使い直せる）・R-10。ほかは H-04・H-05 で使う。
+H-01 で使うのは R-7（毎回読み直す）・R-8、と 10章の権限（API設計 3.8。H-01 の5章 No.4）。H-02 で使うのは R-1（返すコードは18個の権限項目のどれか）・R-7（権限のデータは、毎回読み直す。H-02 は覚えておかない）・R-8・R-9。H-06 で使うのは R-1（返すのは最初に入れた18件）・R-9。H-03 で使うのは R-1（選べるのは18個の権限項目）・R-8（削除済みの権限の名前は使い直せる）・R-10。H-04 で使うのは R-1・R-4（0人になる変更はできない）・R-7（次の操作から効く）・R-8・R-10。ほかは H-05 で使う。
 
 ### 1.4 定期実行
 
@@ -58,7 +59,7 @@ H-01 で使うのは R-7（毎回読み直す）・R-8、と 10章の権限（AP
 
 ## 2. クラス・ファイル構成
 
-パッケージの頭の `jp.co.highjunk.equipment` は省いて書く。名前の付け方は CLAUDE.md 5章の命名規則。H-01・H-02・H-03・H-06（Server）の分を書く。
+パッケージの頭の `jp.co.highjunk.equipment` は省いて書く。名前の付け方は CLAUDE.md 5章の命名規則。H-01・H-02・H-03・H-04・H-06（Server）の分を書く。
 
 ### 2.1 Server
 
@@ -80,6 +81,11 @@ API ごとのパッケージ（api.role の下。その中を controller・servi
 | 〃 | RoleEntryItemServiceInDto | H-03 で Service に渡す値と、名前が重ならないかのチェック | H-03 |
 | api.role.entry.item.model | RoleEntryItemRestOutDto（中に入れ子のクラス PermissionItem：code・name） | H-03 で返す、作った権限 | H-03 |
 | （テスト）api.role.entry.item | RoleEntryItemApiTest | H-03 のテスト | H-03 |
+| api.role.update.item.controller | RoleUpdateItemController・RoleUpdateItemRestInDto | H-04 の入口。受け取った値を直して形式を確かめ、ServiceInDto を作る | H-04 |
+| api.role.update.item.service | RoleUpdateItemService（interface）・RoleUpdateItemServiceImpl | H-04 の業務の処理（`@Service`。`@Transactional`（READ_COMMITTED）を付ける） | H-04 |
+| 〃 | RoleUpdateItemServiceInDto | H-04 で Service に渡す値と、ある・version・名前・0人にならないかのチェック | H-04 |
+| api.role.update.item.model | RoleUpdateItemRestOutDto | H-04 で返す、変えた権限 | H-04 |
+| （テスト）api.role.update.item | RoleUpdateItemApiTest・RoleUpdateItemLockTest | H-04 のテスト | H-04 |
 | api.role.search.itemlist.controller | RoleSearchItemListController | H-06 の入口 | H-06 |
 | api.role.search.itemlist.service | RoleSearchItemListService（interface）・RoleSearchItemListServiceImpl | H-06 の業務の処理（`@Service`。受け取る値がないので ServiceInDto は作らない。`@Transactional` は付けない） | H-06 |
 | api.role.search.itemlist.model | RoleSearchItemListRestOutDto | H-06 で返す、権限項目1件（code・name・group） | H-06 |
@@ -94,6 +100,13 @@ API ごとのパッケージ（api.role の下。その中を controller・servi
 | dao.mapper | PermissionMapper | permissions を読む（H-01・H-02 は名前・並び順のため。H-06 は一覧そのもの）。ServiceImpl は直接使わず、PermissionCriteria の中で使う | H-01、H-02、H-06 |
 | dao.criteria | PermissionCriteria | ServiceImpl が、権限項目を読むために呼ぶ。H-02 は `listByCodesOrdered`（コードで絞って並び順で）、H-06 は `listAllOrdered`（全件を並び順で。ZPOP-306 で足した。criteria.md 4.6） | H-01、H-02、H-06 |
 | dao.entity | Role、RoleExample、RolePermission、RolePermissionExample、Permission、PermissionExample | テーブルの1行の形と、取得の条件 | H-01、H-02、H-06 |
+
+H-04 で dao に足すもの（手で書くもの。実装の前に、もう1人に伝える。3章の No.14）
+
+| パッケージ | クラス・ファイル | 役割 | 使う API |
+|---|---|---|---|
+| dao.criteria | RoleCriteria（足す：`findById`・`findIdByIdForUpdate`・`updateByIdAndVersion`）、RolePermissionCriteria（足す：`listRoleIdsByPermissionCode`・`deleteByRoleIdAndCodes`） | RoleUpdateItemServiceImpl と、チェック用アノテーションが呼ぶ（criteria.md） | H-04 |
+| dao.mapper.custom | RoleCustomMapper（新しく作る：`selectIdForUpdate`。XML は src/main/resources/jp/co/highjunk/equipment/dao/mapper/custom/） | 権限の行を押さえる（FOR UPDATE は、MyBatis Generator の Mapper では書けないため） | H-04 |
 
 H-03 で dao に足すもの（手で書くもの。実装の前に、もう1人に伝える。3章の No.11）
 
@@ -151,6 +164,14 @@ S-16 の分を書く（S-17 の分は、その詳細設計の工程で足す）�
 | common.error.NotFoundException | ServiceInDtoChecker が、payload：NotFound の誤りから作る |
 | common.validation.BaseServiceInDto・common.text.TextInputs・common.error.FieldErrorException | H-03 で、ServiceInDto の親、名前の前後の空白の取り除き、入力欄のエラーに使う |
 | common.constant.PermissionCode | H-03 で、送られた権限項目のコードを確かめる（変えない） |
+| common.validation（RoleExists・RoleNameNotDuplicated・RoleChecks・BaseServiceInDto）、common.error（ConflictException・BusinessRuleException・NotFoundException・FieldErrorException） | H-04 で、権限がある・名前の重なりの確かめと、404・409・400 にするのに使う（変えない） |
+
+H-04 で足す共通部品（common。**足すことは、まだ人が決めていない**。実装の前に人に確かめ、もう1人に伝えて、その部品だけの小さな MR を先に main に入れる。CLAUDE.md 9章）
+
+| パッケージ | クラス | 役割 | 使う API |
+|---|---|---|---|
+| common.validation | RoleVersionMatches（中身は RoleVersionMatchesCheck） | 送られた version が、今の権限の version と同じか（`CategoryVersionMatches` と同じ作り） | H-04 |
+| common.validation | PermissionManagerRemains（中身は PermissionManagerRemainsCheck） | 「権限を管理する」を持つ人が0人にならないか。errormessage.properties に E00074・E00075 も足す | H-04 |
 
 ## 3. ほかのまとまりへの影響
 
@@ -167,11 +188,14 @@ S-16 の分を書く（S-17 の分は、その詳細設計の工程で足す）�
 | 9 | 同じ数え方 | 割り当てている人数（削除されていないユーザ）は、H-05 の「使っている人がいるため削除できません（N人）」と同じ数え方にする | api.role（H-05） | H-05 の詳細設計で、UserCriteria の同じ条件にそろえる |
 | 10 | common に足す | common.validation に `@RoleNameNotDuplicated` と RoleChecks を足す。errormessage.properties に E00058 を足す（RestInDto の文は、アノテーションに直接書く） | common（もう1人と共有） | 実装の前に、もう1人に伝え、その部品だけの小さな MR を先に main に入れる。詳細設計 common.md 5章の一覧にも足す（CLAUDE.md 9章） |
 | 11 | dao に足す | RolePermissionCustomMapper を新しく作る。RoleCriteria・RolePermissionCriteria にメソッドを足す | dao・dao.criteria（もう1人と共有） | 実装の前に、もう1人に伝える（CLAUDE.md 9章） |
-| 12 | 権限を書き換える処理との関係 | H-03 は、新しい行を足すだけで、今ある行を押さえない。H-04・H-05 は、H-03 と同じ名前の重なりを考える | api.role（H-04・H-05） | H-04・H-05 の詳細設計の8章で、H-03 との組み合わせを書く。role_permissions の隙間のロックと、ロックの順番も確かめる（H-03 の8章） |
+| 12 | 権限を書き換える処理との関係 | H-03 は、新しい行を足すだけで、今ある行を押さえない。H-04・H-05 は、H-03 と同じ名前の重なりを考える | api.role（H-04・H-05） | H-04 の分は、H-04 の8章に書いた（実機では未確認）。H-05 の詳細設計の8章で、H-03 との組み合わせを書く |
+| 13 | common に足す | common.validation に `@RoleVersionMatches`・`@PermissionManagerRemains` を足す。errormessage.properties に E00074・E00075 を足す | common（もう1人と共有） | まだ人が決めていない。実装の前に人に確かめ、もう1人に伝えて、その部品だけの小さな MR を先に main に入れる。詳細設計 common.md 5章の一覧にも足す（CLAUDE.md 9章） |
+| 14 | dao に足す | RoleCustomMapper を新しく作る。RoleCriteria・RolePermissionCriteria にメソッドを足す | dao・dao.criteria（もう1人と共有） | 実装の前に、もう1人に伝える（CLAUDE.md 9章） |
+| 15 | 同じ行を最初に押さえる | 「権限を管理できる人」の数に関わる処理は、最初に一般社員の権限の行を FOR UPDATE で押さえ、READ_COMMITTED で数える。その行より前に、数える・確かめる SELECT を出さない（H-04 の8章） | api.role（H-05）、api.user（G-04・G-05。もう1人の担当を含む） | G-04・G-05・H-05 の詳細設計の8章で同じにする。G-04 は、G-03 との組み合わせも確かめる（H-04 の8章）。common.md 3.23 に足すのは、2人で相談してから。数える処理を common にまとめるかも、そのときに決める |
 
 ## 4. 設計書にない判断
 
-なし（H-01 の判断は、[H-01_権限一覧.md](H-01_権限一覧.md) の12章。H-02 の判断は、[H-02_権限1つを返す.md](H-02_権限1つを返す.md) の12章。H-03 の判断は、[H-03_権限を作る.md](H-03_権限を作る.md) の12章。H-06 の判断は、[H-06_権限項目の一覧.md](H-06_権限項目の一覧.md) の12章）
+なし（H-01 の判断は、[H-01_権限一覧.md](H-01_権限一覧.md) の12章。H-02 の判断は、[H-02_権限1つを返す.md](H-02_権限1つを返す.md) の12章。H-03 の判断は、[H-03_権限を作る.md](H-03_権限を作る.md) の12章。H-04 の判断は、[H-04_権限を変える.md](H-04_権限を変える.md) の12章。H-06 の判断は、[H-06_権限項目の一覧.md](H-06_権限項目の一覧.md) の12章）
 
 ## 変更履歴
 
@@ -184,3 +208,4 @@ S-16 の分を書く（S-17 の分は、その詳細設計の工程で足す）�
 | v1.4 | 2026-12-23 | S-16 の分を足した（ZPOP-381。版・Jira・状態、1.2、2.2、3章の No.8。前の No.8 は No.9 にした） |
 | v1.5 | 2026-12-25 | H-03 の分を足した（ZPOP-293。版・Jira・状態、1.1、1.3、2.1、2.4、3章の No.10〜12、4章） |
 | v1.6 | 2026-12-25 | H-03 の実装の前の、common の小さな作業：2.1 の「H-03 で足す共通部品」の「足すことは、まだ人が決めていない」を、決めた日に直した |
+| v1.7 | 2026-12-25 | H-04 の分を足した（ZPOP-297。版・Jira・状態、1.1、1.3、2.1、3章の No.12〜15、4章） |
