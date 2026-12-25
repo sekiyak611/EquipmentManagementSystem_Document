@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.16 2026-12-25 |
+| 版 | v1.17 2026-12-25 |
 | Jira | ZPOP-451（子：ZPOP-452 詳細設計、ZPOP-453 実装、ZPOP-454 単体テスト） |
 | 状態 | 作成中 |
 | もとにした設計書 | common.md v1.37 の3.22（決まり）と10章 No.29〜31、CLAUDE.md 4.1・5章（`.claude/rules/java.md`）。この資料は、設計書の「何を作るか」を変えない（API の返す値・メッセージ・状態コードは変えない） |
@@ -187,6 +187,7 @@ C-05 で作成済みの1つ（`countLentByEquipmentId`）は、そのまま。�
 | `RoleCriteria#findDefault()` | RoleMapper#selectByExample：`andIsDefaultEqualTo(true).andDeletedAtIsNull()`。先頭の1件（**G-03 で足す**。is_default が true になれるのは1行だけ） | Role。なければ null | G-03 の UserEntryItemRegistrar、H-04・H-05 ServiceImpl |
 | `RoleCriteria#findById(long id)` | RoleMapper#selectByExample：`andIdEqualTo(id).andDeletedAtIsNull()`（**H-04 で足す**。`CategoryCriteria#findById` と同じ形） | Role。なければ null | RoleVersionMatchesCheck、RoleNotDefaultCheck（H-05）、H-04・H-05 ServiceImpl |
 | `RoleCriteria#findIdByIdForUpdate(long id)` | RoleCustomMapper#selectIdForUpdate：`SELECT id FROM roles WHERE id = ? AND deleted_at IS NULL FOR UPDATE`（**H-04 で足す**。一般社員の権限の行を、順番の行として押さえるのに使う。H-05 は、消す権限の行にも使う） | Long。なければ null | H-04・H-05 ServiceImpl |
+| `RoleCriteria#findIdByIdForShare(long id)` | RoleCustomMapper#selectIdForShare：`SELECT id FROM roles WHERE id = ? AND deleted_at IS NULL FOR SHARE`（**ZPOP-471 で足す**。ユーザに付ける権限の行を、足し終わるまで押さえる） | Long。なければ null | G-03 の UserEntryItemRegistrar |
 | `RoleCriteria#updateByIdAndVersion(long id, int version, Role row)` | RoleMapper#updateByExample（生成列 name_active 以外の全部の列。`row` は、読んだ行の、変える列だけを書き換えたもの）。条件 `andIdEqualTo(id).andVersionEqualTo(version).andDeletedAtIsNull()`。DuplicateKeyException はそのまま通す（**H-04 で足す**） | 件数（0 なら、呼ぶ側が 409） | H-04 ServiceImpl |
 | `RoleCriteria#markDeleted(long id, Long updatedBy, int version, LocalDateTime now)` | RoleMapper#updateByExampleSelective：`deleted_at`・`updated_at` = now、`updated_by`、`version`（新しい値）。条件 `andIdEqualTo(id).andDeletedAtIsNull()`（**H-05 で足す**。`CategoryCriteria#markDeleted` と同じ形） | 件数（0 なら、呼ぶ側が NotFoundException） | H-05 ServiceImpl |
 | `RoleCriteria#listByIdsIncludingDeleted(Collection<Long> ids)` | RoleMapper#selectByExample：`andIdIn(ids)`（削除済みも読む。G-01 の7章 No.3） | List&lt;Role&gt;。空なら SQL を出さず空 | G-01 ServiceImpl |
@@ -245,7 +246,7 @@ C-05 で作成済みの1つ（`countLentByEquipmentId`）は、そのまま。�
 | RoleDeleteItemServiceImpl | RoleCriteria#findDefault・findIdByIdForUpdate・existsById（`@RoleExists` の中）・findById（`@RoleNotDefault` の中でも）・markDeleted、UserCriteria#countByRoleId（`@RoleNotInUse` の中）（**H-05。新しい API なので、「直す44クラス」の数は変えない**） | H-05 |
 | UserSearchItemServiceImpl | UserCriteria#countBySearch・listBySearch、RoleCriteria#listByIdsIncludingDeleted、LoanCriteria#listLentByUserIds | G-01 |
 | UserSearchItemListServiceImpl | UserCriteria#listOptionsByKeyword | G-07 |
-| UserEntryItemRegistrar | UserCriteria#existsByUserCode・findByEmail（チェック用アノテーションの中）、RoleCriteria#existsById（同）、RoleCriteria#findDefault、UserCriteria#insert（**G-03。新しい API なので、「直す44クラス」の数は変えない**） | G-03 |
+| UserEntryItemRegistrar | UserCriteria#existsByUserCode・findByEmail（チェック用アノテーションの中）、RoleCriteria#existsById（同）、RoleCriteria#findDefault・findIdByIdForShare、UserCriteria#insert（**G-03。新しい API なので、「直す44クラス」の数は変えない**） | G-03 |
 | UserSearchItemDetailsServiceImpl | UserCriteria#findById（`@UserExists` の UserExistsCheck が、先に `UserCriteria#existsById` を呼ぶ。**G-02。新しい API なので、「直す44クラス」の数は変えない**） | G-02 |
 
 ### 5.2 common.validation の12クラス
@@ -383,3 +384,4 @@ C-05 で直した EquipmentExistsCheck・EquipmentNotLentCheck は、対象外�
 | v1.14 | 2026-12-25 | H-03（ZPOP-96。ZPOP-293）の詳細設計で、RoleCriteria に `existsByName`・`insert`、RolePermissionCriteria に `insertAll` を足し、`listByCodesOrdered` の使う所に H-03 を足した（4.6。5.1 の行も）。H-03 は新しい API なので、5章の「直す44クラス」の数は変えていない |
 | v1.15 | 2026-12-25 | H-04（ZPOP-97。ZPOP-297）の詳細設計で、RoleCriteria に `findById`・`findIdByIdForUpdate`・`updateByIdAndVersion`、RolePermissionCriteria に `listRoleIdsByPermissionCode`・`deleteByRoleIdAndCodes` を足した（3章・4.6。5.1 の行も）。H-04 は新しい API なので、5章の「直す44クラス」の数は変えていない |
 | v1.16 | 2026-12-25 | H-05（ZPOP-98。ZPOP-301）の詳細設計で、UserCriteria に `countByRoleId`、RoleCriteria に `markDeleted` を足した（4.1・4.6。5.1 の行も）。H-05 は新しい API なので、5章の「直す44クラス」の数は変えていない |
+| v1.17 | 2026-12-25 | ZPOP-471（障害。ZPOP-472）：RoleCriteria に `findIdByIdForShare` を足した（4.6。5.1 の行も） |
