@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.6 2026-12-25 |
+| 版 | v1.5 2026-12-19 |
 | Jira | ZPOP-93（サブタスク：[詳細設計] ZPOP-281。G-07 の分）、ZPOP-87（サブタスク：[詳細設計] ZPOP-257。G-01 の分）、ZPOP-89（サブタスク：[詳細設計] ZPOP-265。G-03 の分）、ZPOP-88（サブタスク：[詳細設計] ZPOP-261。G-02 の分） |
 | 状態 | 作成中（G-07・G-01・G-02・G-03 の分だけ。G-04〜G-06・I-01 と、画面（S-14・S-15）は、それぞれの詳細設計の工程で足す） |
 | もとにした設計書 | 機能一覧.md v1.4 の4章（F-12・F-13・F-18〜F-20）・6章・8章、API設計.md v1.8 の2.3・2.4・3.7、画面設計.md v1.14 の9・11・13・17・18章、データ設計.md v1.1 の2章・5.1・5.2・5.7・5.8 |
@@ -84,7 +84,7 @@ API ごとのパッケージ（api.user の下。その中を controller・servi
 | api.user.entry.item.controller | UserEntryItemController | G-03 の入口。`@PreAuthorize`（USER_CREATE。roleId が入っているときは PERMISSION_MANAGE も）。RestInDto・ログインしている人・PERMISSION_MANAGE を持つかから ServiceInDto を作る。201 で返す | G-03 |
 | 〃 | UserEntryItemRestInDto | 画面から受け取る userCode・name・email・roleId と、形式のチェック・直し（空白・メールアドレスの小文字） | G-03 |
 | api.user.entry.item.service | UserEntryItemService（interface）・UserEntryItemServiceImpl | G-03 の業務の処理の流れ（`@Service`。`@Transactional` は付けない。書き込みが確定してから DM を送るため） | G-03 |
-| 〃 | UserEntryItemRegistrar・UserEntryItemRegistered | 重なりの確かめ（ServiceInDtoChecker）・roleId の必須の確かめ（Validator）・付ける権限の行を押さえる（FOR SHARE。ZPOP-471）・users の追加・パスワード設定用のリンクの作成（`@Transactional`。A-04 の AuthPasswordResetRequestsLinkIssuer と同じ作り）。Registered は、作った User と IssuedPasswordLink を返す入れ物 | G-03 |
+| 〃 | UserEntryItemRegistrar・UserEntryItemRegistered | 重なりの確かめ（ServiceInDtoChecker）・roleId の必須の確かめ（Validator）・users の追加・パスワード設定用のリンクの作成（`@Transactional`。A-04 の AuthPasswordResetRequestsLinkIssuer と同じ作り）。Registered は、作った User と IssuedPasswordLink を返す入れ物 | G-03 |
 | 〃 | UserEntryItemNotifier | パスワード設定用のリンクを、本人に Slack の DM（画面設計 9章の②）で送る。結果（SENT か）を返す | G-03 |
 | 〃 | UserEntryItemServiceInDto | G-03 で Service に渡す値（userCode・name・email・roleId・roleManager・loginUserId） | G-03 |
 | api.user.entry.item.validator | UserEntryItemValidator・UserEntryItemValidatorDto | 権限を選ぶ人は roleId が要る、のチェック（`validateError`） | G-03 |
@@ -105,8 +105,7 @@ API ごとのパッケージ（api.user の下。その中を controller・servi
 | dao.mapper.custom | UserCustomMapper に `countBySearch`・`selectBySearch` を足す | 条件に合う、削除されていないユーザの数と、このページのユーザ（最大50件）を読む（自動で作れない理由は G-01 の7章） | G-01 |
 | dao.entity.custom | UserSearchCondition（新しく作る。roleId・lockedOnly・keywordPattern・limit・offset） | 上の2つの SQL に渡す探す条件の入れ物（テーブルの1行ではないため） | G-01 |
 | dao.mapper | RoleMapper・LoanMapper（MyBatis Generator が作ったもの。Example の条件で読むだけ） | 権限の名前（`andIdIn`）と、借りている備品の貸出履歴（`andUserIdIn`・`andReturnedOnIsNull`・`andDeletedAtIsNull`）を、ページの分だけ1回で読む | G-01 |
-| dao.criteria | UserCriteria に `existsByUserCode`・`insert`、RoleCriteria に `findDefault` を足す（criteria.md v1.10） | 重なり（ユーザID）の確かめ、users の追加、一般社員の権限（is_default）の読み込み。`UserMapper#insertSelective`・`countByExample`、`RoleMapper#selectByExample` を使う（ここまでは、手で書く Mapper を使わない。手で書く分は次の行）。**user_code が UserMapper・User に入っていること（ZPOP-449）が前提** | G-03 |
-| dao.criteria・dao.mapper.custom | RoleCriteria に `findIdByIdForShare`、RoleCustomMapper に `selectIdForShare` を足す（criteria.md v1.17。ZPOP-471） | users に付ける権限の行を、足し終わるまで押さえる（FOR SHARE）。RoleCustomMapper は H-04 の実装で作るので、そのマージが前提 | G-03 |
+| dao.criteria | UserCriteria に `existsByUserCode`・`insert`、RoleCriteria に `findDefault` を足す（criteria.md v1.10） | 重なり（ユーザID）の確かめ、users の追加、一般社員の権限（is_default）の読み込み。`UserMapper#insertSelective`・`countByExample`、`RoleMapper#selectByExample` を使う（手で書く Mapper は足さない）。**user_code が UserMapper・User に入っていること（ZPOP-449）が前提** | G-03 |
 | dao.criteria | UserCriteria に `existsById` を足す（criteria.md v1.11） | ユーザがいて削除されていないかの確かめ（`@UserExists`）。`UserMapper#countByExample` を使う（手で書く Mapper は足さない）。`findById` は今あるもの。**user_code が UserMapper・User に入っていること（ZPOP-449）が前提** | G-02 |
 
 足す共通部品（common）・チェック用アノテーション：G-02 は、common.validation に `UserExists`（中身は `UserExistsCheck`。`UserCriteria#existsById`。G-04〜G-06 も使う予定。G-02 の12章 No.2）を足す（G-03 の3クラスと同じ、先に出す小さな別の作業。3章 No.16）。G-03 は、common.validation に `UserCodeNotDuplicated`（中身は `UserCodeNotDuplicatedCheck`。`UserCriteria#existsByUserCode`）・`UserEmailNotDuplicated`（`UserEmailNotDuplicatedCheck`。`UserCriteria#findByEmail`）と、同時に登録されて重複禁止に当たった例外を入力欄のエラーに変える `UserChecks` を足す（G-03 の12章の No.8。G-04 の email の重なりも使う予定）。**common の追加なので、2人で相談し、その変更だけの小さな作業にして、先に main に入れる**（3章 No.12-2。G-03 の12章 No.17）。G-01・G-07 は、keyword の LIKE の特別な文字を打ち消す部品を、common.text から使う（G-01 の12章の No.5。部品は `common.text.LikeEscaper` としてマージ済み。G-07 も同じ部品を使う（G-07 の12章 No.5）。C-01 の `escapeLike` を直す範囲は、C-01 側の作業で2人が決める）。それ以外はなし
@@ -153,11 +152,10 @@ API ごとのパッケージ（api.user の下。その中を controller・servi
 | 12-2 | common に足す（先に出す別の作業） | common.validation に `UserCodeNotDuplicated`・`UserEmailNotDuplicated`（中身の `…Check` も）・`UserChecks` を足す（2.1）。G-04 の email の重なり・同時登録の入力欄のエラーへの変え方も、同じ部品を使う予定 | common.validation（もう1人と共有） | 2人で相談し、その変更だけの小さな作業にして、**先に main に入れる**（CLAUDE.md 9章・java.md 5章）。G-03 の実装は、その作業がマージされてから始める（G-03 の12章 No.17） |
 | 13 | この API を使う画面 | S-15（登録）が、G-03 の返す値（G-03 の3章の形：id・userCode・name・dmSent）で完了メッセージを出し分ける。権限を選べない人（PERMISSION_MANAGE がない人）の画面は、roleId を送らない | S-15（これから作る） | 返す値の形を変えるときは、使っている画面も直す |
 | 14 | ほかの API と同じルール | 権限（roleId）を変えるには PERMISSION_MANAGE も要る（G-03 は roleId を入れたら 403。G-04 は API設計 3.7）。メールアドレスの重なり・同時登録の入力欄のエラーへの変え方は、G-04 と同じ部品（`UserChecks`）を使う | G-04（これから設計する） | G-04 の詳細設計で、G-03 と食い違わないようにする |
-| 15 | 行を押さえる順番（デッドロックを許さない。common.md 3.23） | G-03 は、users に付ける権限の行を FOR SHARE で押さえてから足す（ZPOP-471）。roles を書き換える H-04・H-05 は、**roles の行を先に押さえてから、users を読む**（「その権限を使っている人がいるか」の読みなど）。順番は H-04・H-05 の8章に書いた。common.md 3.23 の表に roles の行を足すことも提案（G-03 の12章 No.19）。G-03 の8章に、組み合わせごとの理由を書いた | role（H-04・H-05）、common.md（共有） | H-04・H-05 の詳細設計で、この順に書く。common.md の表の変更は、2人で相談して、別の小さな作業で行う |
+| 15 | 行を押さえる順番（デッドロックを許さない。common.md 3.23） | G-03 は、users に足すとき、外部キーで roles の行を共有ロックする。roles を書き換える H-04・H-05 は、**roles の行を先に押さえてから、users を読む**（「その権限を使っている人がいるか」の読みなど）。common.md 3.23 の表に roles の行を足すことも提案（G-03 の12章 No.19）。G-03 の8章に、組み合わせごとの理由を書いた | role（H-04・H-05）、common.md（共有） | H-04・H-05 の詳細設計で、この順に書く。common.md の表の変更は、2人で相談して、別の小さな作業で行う |
 | 16 | common に足す（先に出す別の作業） | common.validation に `UserExists`（中身の `UserExistsCheck`。`UserCriteria#existsById`）を足す（2.1）。G-04〜G-06 でも使う予定 | common.validation（もう1人と共有） | G-03 の `UserCodeNotDuplicated` などの3クラス（No.12-2）と同じ、小さな別の作業にして、**先に main に入れる**（CLAUDE.md 9章・java.md 5章）。G-02 の実装は、その作業がマージされてから始める（G-02 の12章 No.2） |
 | 17 | dao.criteria に足す | `UserCriteria` に `existsById` を足す（criteria.md v1.11） | dao.criteria（もう1人と共有） | 実装の MR で足す。足すだけで、すでにあるメソッドの条件は変えない（CLAUDE.md 9章）。MR を出すときに、もう1人に伝える |
 | 18 | この API を使う画面・実装の前提 | S-15（編集）が、G-02 の返す値（G-02 の3章の形：id・userCode・name・email・roleId・version）を入力欄に入れ、version を G-04 に送り返す。G-02 の実装（ZPOP-262）は、users の `user_code` が User・UserMapper に入っていること（ZPOP-449）が前提 | S-15（これから作る）、G-04、ZPOP-449 | 返す値の形が変わるときは、S-15 の詳細設計と合わせる（G-02 の12章 No.1・7） |
-| 19 | ZPOP-471 の直し（dao に足す・取り込む順） | `RoleCriteria#findIdByIdForShare`・`RoleCustomMapper#selectIdForShare` を足す。G-03 の直しのコードは、H-05 の実装より先に main に入れる（H-05 の8章） | dao（もう1人と共有）、api.role（H-05） | 足すことは、もう1人に伝える（CLAUDE.md 9章） |
 
 ## 4. 設計書にない判断
 
@@ -173,4 +171,3 @@ API ごとのパッケージ（api.user の下。その中を controller・servi
 | v1.3 | 2026-12-06 | ユーザIDの追加（ZPOP-447・448）に合わせた。G-01 の items に userCode を足した（2.1）。写したもとの版を最新に直した。3章に No.10（users に列を足した影響）を足した。G-03・G-02 の詳細設計で、userCode の扱い（登録のときだけ入力、変更不可、重複チェック）を書く |
 | v1.4 | 2026-12-19 | G-03 の分を足した（ZPOP-89。ZPOP-265）。1.1・1.2・1.3（R-8〜R-12）・2.1・2.2・2.4・3章（No.10 の直しと No.11〜15）・4章。もとにした設計書の版を、機能一覧 v1.4 に直した |
 | v1.5 | 2026-12-19 | G-02 の分を足した（ZPOP-88。ZPOP-261）。1.1・1.2・1.3（R-13）・2.1・2.2・2.4・3章（No.10・11 の直しと No.16〜18）・4章 |
-| v1.6 | 2026-12-25 | ZPOP-471（ZPOP-472）：G-03 の直しに合わせて、dao に足すものと、3章の No.15 を直した |
