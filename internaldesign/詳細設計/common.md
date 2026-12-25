@@ -812,7 +812,7 @@ common には mapper（データベースを読み書きする部品）はない
 | app.time-zone | Asia/Tokyo | 「時刻の基準」 |
 | app.reminder-cron | "0 0 9 * * *" | 「催促の処理を動かす時刻」 |
 | app.remember-me-validity | 60d | 「ログインしたままにする期間」 |
-| app.password-link.reset-validity | 30m | 「リンクの有効期限（再設定）」 |
+| app.password-link.reset-validity | 30m | 「リンクの有効期限（再設定）」。総務が送り直すリンク（RESEND）にも使う |
 | app.password-link.lock-validity | 30m | 「リンクの有効期限（ロック）」 |
 | app.password-link.registration-validity | 3d | 「リンクの有効期限（ユーザ登録）」 |
 | app.password-link.request-interval | 5m | 「再設定の依頼の間隔」 |
@@ -1157,4 +1157,4 @@ EquipmentManagementSystem_Client/
 | v1.47 | 2026-12-25 | H-03 の実装の前の、common の小さな作業：5章に、権限のチェック用アノテーション（RoleExists・RoleNameNotDuplicated）と RoleChecks を足した（RoleExists は H-02 で足してあったが、一覧になかった）。ほかの章の中身は変えていない |
 | v1.48 | 2026-12-25 | H-04 の実装の前の、common の小さな作業：5章に、権限のチェック用アノテーション（RoleVersionMatches・PermissionManagerRemains）を足した |
 | v1.49 | 2026-12-25 | H-05 の実装の前の、common の小さな作業：5章に、権限のチェック用アノテーション（RoleNotDefault・RoleNotInUse）を足した |
-| v1.50 | 2026-12-25 | G-06 の実装の前の、common の小さな作業（ZPOP-92）：リンクの用途に RESEND（総務が送る。有効期限は reset-validity）を足した（1章・3.13・3.14・3.23・11章） |
+| v1.50 | 2026-12-25 | G-06 の実装の前の、common の小さな作業（ZPOP-92）：リンクの用途に RESEND（総務が送る。有効期限は reset-validity）を足した（2章・3.13・3.14・3.23・7章・9章） |
