@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.50 2026-12-25 |
+| 版 | v1.51 2026-12-28 |
 | Jira | ZPOP-193（3.23）、ZPOP-21（雛形：サーバー）、ZPOP-22（雛形：画面）、ZPOP-122（テーブルと最初のデータ）、ZPOP-55・56・57・103（ログインの最小限）、ZPOP-121（S-19 エラー）、ZPOP-123（Slack送信の部品）、ZPOP-124（アカウントロック。common.passwordlink）、ZPOP-72・ZPOP-197（C-05。警告・親の ServiceInDto・メッセージのコード。3.21）、ZPOP-447・ZPOP-448（ユーザID）、ZPOP-456（開発用の備品。4章）、ZPOP-198（Criteria クラス。3.22）、ZPOP-467（3.14・3.23：前のリンクを無効にする書き方のデッドロックの直し。子：ZPOP-468 詳細設計） |
 | もとにした設計書 | internaldesign/API設計.md v1.1 の2章・6章・7章、externaldesign/基本設計書.md v1.5 の4・5・6・9章、externaldesign/画面設計.md 1章・9章、externaldesign/画面一覧.md 7章、CLAUDE.md 3〜5章 |
 
@@ -20,7 +20,7 @@
 | ログの設定 | logback-spring.xml | 作成済み（ZPOP-21） |
 | テスト用の部品 | TestFlywayConfig、CsrfTestHelper | 作成済み（ZPOP-21） |
 | common.slack | Slack送信の部品と、テスト用の偽物・送った内容を読み出すAPI | 作成済み（ZPOP-123。3.13） |
-| common.csv | CSVの読み書き | 未作成（使う機能のタスクで章を足す） |
+| common.csv | CSVの読み書き | 書く側は作成済み（CsvWriter。3.24）。読む側は、使う機能のタスクで足す |
 | common.calendar | 祝日・催促日の計算、「今月確認済み」の判定 | 作成済み（「今月確認済み」の判定：2026-11-11。3.11。祝日と催促日の計算：ZPOP-126。3.18） |
 | common.passwordlink | パスワード設定用のリンク | 作成済み（ZPOP-124。3.14。リンクを作るところまで。A-04・A-05・A-06 ほかが使う） |
 | common.security（パスワードの決まり） | よく使われるパスワードの照らし合わせ（PasswordBlocklist）と、形式のチェック用の印（common.validation の NewPasswordFormat・PasswordConfirmed） | 作成済み（ZPOP-60。3.15。A-06・A-07 が使う） |
@@ -86,6 +86,7 @@
 | common.slack | SlackSender・SlackDirectMessage・SlackSendResult | SlackのDMを送る約束（インターフェース）と、1通のDM、送った結果（3.13） |
 | common.slack | SlackApiSender・SlackClientConfig | 本物のSlackに送る中身と、Slackにつなぐ部品（3.13）。`app.test-support.enabled` が false のときだけ動く |
 | common.slack | FakeSlackSender・SentSlackMessage・SentSlackMessagesResponse・SlackTestSupportController | テスト用の偽物と、送った内容を読み出すAPI（3.13）。`app.test-support.enabled` が true のときだけ動く |
+| common.csv | CsvWriter | CSV のファイルの中身を作る（3.24。最初に使うのは E-01） |
 | common.constant | HealthState | A-08 の state の値（UP）。health の詳細設計に書く。ほかの Enum も、ここに足す |
 
 | ファイル | 役割 |
@@ -671,6 +672,25 @@ B-01（一覧）と B-04（確認したあとの最新の一覧。「B-01 と同
 **未決（人に確かめる）**：B-02 の8章にある「別々の備品を同時に借りたとき、貸出履歴の一意索引の隙間のロックで待たされないか」は、まだ実機で確かめていない（推測。B-02 の LockTest で確かめる）。
 
 
+### 3.24 CSV を作る部品（common.csv.CsvWriter。2026-12-28）
+
+写したもと：画面設計.md v1.16 の14章（Excel で開いても文字化けしない形）。ほかの形は、[E-01](equipment/management/E-01_テンプレートのダウンロード.md) の3章・12章（人の確認済み 2026-12-25）で決めた。
+
+- 役目：見出しと行（文字の一覧）から、CSV のファイルの中身（バイトの列）を作る。`CsvWriter.write(List<String> header, List<List<String>> rows)` を呼ぶ。
+- 列の名前と順、ファイル名、返し方（Content-Type など）は、この部品は持たない。使う API が決める。
+- CSV を読む側は、まだない。使う API（E-02・I-01〜I-03）の作業で、common.csv に足す。
+
+| 決まり | 内容 |
+|---|---|
+| 文字コード | UTF-8。先頭に BOM（EF BB BF） |
+| 区切り・改行 | カンマ区切り。改行は CRLF（最後の行の後ろにも付ける） |
+| 引用符 | 値に、カンマ・`"`・改行（CR・LF）があるときだけ `"` で囲み、値の中の `"` は `""` にする |
+| 数式の無害化 | 値が `=` `+` `-` `@`（半角）で始まるとき、先頭に `'` を1つ足す。`'` がいくつか続いたあとにこの4つがある値にも、1つ足す。すべての値（見出しを含む）に当て、足したあとで引用符の決まりを当てる |
+| null の値 | 空にする |
+| 行が0件 | 見出しの行だけになる |
+
+- **読む側を作るときの注意**：読んだ値が、1つ以上の `'` のあとに `=` `+` `-` `@` がある形のときだけ、先頭の `'` を1つ外すと元の値に戻る（`'abc` のような値は外さない）。どの列で外すかは、読む API の詳細設計で決める。
+
 ## 4. データベース
 
 common には mapper（データベースを読み書きする部品）はない。データベースへのつなぎ方を、設定ファイルで次のように決めている。
@@ -876,6 +896,7 @@ API設計 6章の「データベースの接続先・ユーザ名・パスワー
 | common.calendar.MonthlyConfirmationRuleTest | 単体（時計を止める） | 今月の1日（月の初日・末日・年の変わり目）／今月なら確認済み／未記入・先月・去年の同じ月は未確認／日本時間の月で判定する（UTC ではまだ前の月の時刻） |
 | common.calendar.HolidayCalendarApiTest | 単体（データベースを使う） | V3 で入れた祝日（1,067件。最初・最後の日）／祝日・平日の判定（最後の日より後は平日扱い）／「その日かそれより前の平日」（土日・祝日・ゴールデンウィークの続き）／実際の祝日での催促日・催促の日時・催促を送ってよい日（25日が祝日のときは祝日を足して確かめる） |
 | common.calendar.ReminderCalendarTest | 単体（時計を止める。祝日は偽物） | 催促日（25日が平日・土曜・日曜・祝日・祝日が続くとき）／催促の日時（日本時間。cron の時刻。毎日1回の形でなければ 9:00。cron の誤りで作れない）／今月の催促の日時を過ぎたか（前日・前の分・ちょうど・あと。土日にずれた月。設定の時刻）／今月（月末・年の変わり目）／催促を送ってよい日か（催促日の前・当日・あと・土日祝日・月の替わり） |
+| common.csv.CsvWriterTest | 単体 | BOM・カンマ・CRLF／行が0件なら見出しだけ／null は空／要るときだけ引用符／数式の無害化（`'` がすでに続く値を含む。全角と途中の記号には足さない）／無害化のあとに引用符 |
 | api.equipment.mine.search.item.EquipmentMineSearchItemApiTest | API（データベースを使う） | B-01：401・403／借りていないとき／1件の形・null／今月確認済み・並び順（未確認が上、貸出日の古い順）／期限超過（昨日・今日・明日・なし）／自分の分だけ（ほかの人・返却済み・取り消し）／管理中でない・削除された備品は出ない／すべて確認済み／催促の日時（+09:00 の形） |
 
 テストを書くときの決まり（CLAUDE.md 6章）：
@@ -1158,3 +1179,4 @@ EquipmentManagementSystem_Client/
 | v1.48 | 2026-12-25 | H-04 の実装の前の、common の小さな作業：5章に、権限のチェック用アノテーション（RoleVersionMatches・PermissionManagerRemains）を足した |
 | v1.49 | 2026-12-25 | H-05 の実装の前の、common の小さな作業：5章に、権限のチェック用アノテーション（RoleNotDefault・RoleNotInUse）を足した |
 | v1.50 | 2026-12-25 | G-06 の実装の前の、common の小さな作業（ZPOP-92）：リンクの用途に RESEND（総務が送る。有効期限は reset-validity）を足した（2章・3.13・3.14・3.23・7章・9章） |
+| v1.51 | 2026-12-28 | E-01 の実装の前の、common の小さな作業（ZPOP-79）：CSV を作る部品 common.csv.CsvWriter を足した（1章・2.1・3.24・9章） |
