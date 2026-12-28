@@ -2,10 +2,10 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v2.17 2026-12-25 |
-| Jira | ZPOP-68（C-01）、ZPOP-69（C-02）、ZPOP-70（C-03）、ZPOP-73（C-06）、ZPOP-72（C-05）、ZPOP-109（S-07）、ZPOP-71（C-04）、ZPOP-111（S-09）。C-07（ZPOP-74）、C-08（ZPOP-75）、S-08（ZPOP-110）。D-01（ZPOP-76）、D-02（ZPOP-77）、D-03（ZPOP-78）。S-10（ZPOP-112。ZPOP-357）、E-01（ZPOP-79） |
+| 版 | v2.18 2026-12-28 |
+| Jira | ZPOP-68（C-01）、ZPOP-69（C-02）、ZPOP-70（C-03）、ZPOP-73（C-06）、ZPOP-72（C-05）、ZPOP-109（S-07）、ZPOP-71（C-04）、ZPOP-111（S-09）。C-07（ZPOP-74）、C-08（ZPOP-75）、S-08（ZPOP-110）。D-01（ZPOP-76）、D-02（ZPOP-77）、D-03（ZPOP-78）。S-10（ZPOP-112。ZPOP-357）、E-01（ZPOP-79）、E-02（ZPOP-80。ZPOP-229） |
 | 状態 | 作成中 |
-| もとにした設計書 | 機能一覧.md v1.0 の1章・4章（F-05〜F-07・F-09）（C-02 は v1.3 の13章）、API設計.md v1.2 の2.3〜2.5・3.3・4.8（C-02 は v1.6）、画面設計.md v1.3 の10〜12章（S-07 は v1.11 の10章）、画面一覧.md v1.0 の2章・7章（S-07・S-08 は v1.4）、データ設計.md v1.0 の2章・5.1・5.3・5.5〜5.7・6章（C-05 は、API設計.md v1.7 の2.4.1・3.3、画面設計.md v1.12 の11章、メッセージ一覧.md v2.0 の3章、データ設計.md v1.1）。S-09 は、画面設計.md v1.13 の12章、画面一覧.md v1.5 の2章・7章、画面レイアウト.md v1.3、メッセージ一覧.md v2.1 の3章（S-09）。C-04 は、API設計.md v1.7 の2.7・3.3、画面設計.md v1.12 の12章、メッセージ一覧.md v2.0 の3章（S-09）、データ設計.md v1.1 の5.6・5.7。C-07 は、API設計.md v1.8 の2.3〜2.7・3.3、画面設計.md v1.13 の11章・13章、機能一覧.md v1.4 の5章、データ設計.md v1.1 の5.7、メッセージ一覧.md v2.1 の3章（S-08）・4章。C-08 は、API設計.md v1.8 の2.3〜2.7・3.3、画面設計.md v1.13 の11章・13章、機能一覧.md v1.4 の5章、データ設計.md v1.1 の5.7、メッセージ一覧.md v2.1 の3章（S-08）・4章。S-08 は、画面設計.md v1.13 の1章・11章・13章・22章、画面一覧.md v1.5 の2章・4章・7章、画面レイアウト.md v1.3、メッセージ一覧.md v2.1 の3章（S-08）、機能一覧.md v1.4 の4章・5章・13章、データ設計.md v1.1 の5.7、権限の対応表.md v1.2、API設計.md v1.8 の2.4.1・3.7。D-01 は、API設計.md v1.8 の2.3〜2.5・3.4・7章、画面設計.md v1.15 の13章、機能一覧.md v1.4 の4章（F-20）・5章、データ設計.md v1.1 の2章・5.1・5.7、メッセージ一覧.md v2.3 の4章。D-02 は、API設計.md v1.8 の2.3・2.4・2.7・3.4・7章、画面設計.md v1.15 の13章、機能一覧.md v1.4 の4章（F-20）・5章、データ設計.md v1.1 の2章・5.7、メッセージ一覧.md v2.3 の3章（S-10）・4章。D-03 は、API設計.md v1.8 の2.3・2.4・3.4・7章、画面設計.md v1.15 の13章、機能一覧.md v1.4 の4章（F-20）・5章、データ設計.md v1.1 の2章・5.7、メッセージ一覧.md v2.3 の3章（S-10）・4章。S-10 は、画面設計.md v1.15 の13章・22章、画面一覧.md v1.5 の2章・4章・5章・7章、画面レイアウト.md v1.3 の S-10、権限の対応表.md v1.2。E-01 は、API設計 v1.8、画面設計 v1.16 の14章、インターフェース仕様書 v1.4 の4章 |
+| もとにした設計書 | 機能一覧.md v1.0 の1章・4章（F-05〜F-07・F-09）（C-02 は v1.3 の13章）、API設計.md v1.2 の2.3〜2.5・3.3・4.8（C-02 は v1.6）、画面設計.md v1.3 の10〜12章（S-07 は v1.11 の10章）、画面一覧.md v1.0 の2章・7章（S-07・S-08 は v1.4）、データ設計.md v1.0 の2章・5.1・5.3・5.5〜5.7・6章（C-05 は、API設計.md v1.7 の2.4.1・3.3、画面設計.md v1.12 の11章、メッセージ一覧.md v2.0 の3章、データ設計.md v1.1）。S-09 は、画面設計.md v1.13 の12章、画面一覧.md v1.5 の2章・7章、画面レイアウト.md v1.3、メッセージ一覧.md v2.1 の3章（S-09）。C-04 は、API設計.md v1.7 の2.7・3.3、画面設計.md v1.12 の12章、メッセージ一覧.md v2.0 の3章（S-09）、データ設計.md v1.1 の5.6・5.7。C-07 は、API設計.md v1.8 の2.3〜2.7・3.3、画面設計.md v1.13 の11章・13章、機能一覧.md v1.4 の5章、データ設計.md v1.1 の5.7、メッセージ一覧.md v2.1 の3章（S-08）・4章。C-08 は、API設計.md v1.8 の2.3〜2.7・3.3、画面設計.md v1.13 の11章・13章、機能一覧.md v1.4 の5章、データ設計.md v1.1 の5.7、メッセージ一覧.md v2.1 の3章（S-08）・4章。S-08 は、画面設計.md v1.13 の1章・11章・13章・22章、画面一覧.md v1.5 の2章・4章・7章、画面レイアウト.md v1.3、メッセージ一覧.md v2.1 の3章（S-08）、機能一覧.md v1.4 の4章・5章・13章、データ設計.md v1.1 の5.7、権限の対応表.md v1.2、API設計.md v1.8 の2.4.1・3.7。D-01 は、API設計.md v1.8 の2.3〜2.5・3.4・7章、画面設計.md v1.15 の13章、機能一覧.md v1.4 の4章（F-20）・5章、データ設計.md v1.1 の2章・5.1・5.7、メッセージ一覧.md v2.3 の4章。D-02 は、API設計.md v1.8 の2.3・2.4・2.7・3.4・7章、画面設計.md v1.15 の13章、機能一覧.md v1.4 の4章（F-20）・5章、データ設計.md v1.1 の2章・5.7、メッセージ一覧.md v2.3 の3章（S-10）・4章。D-03 は、API設計.md v1.8 の2.3・2.4・3.4・7章、画面設計.md v1.15 の13章、機能一覧.md v1.4 の4章（F-20）・5章、データ設計.md v1.1 の2章・5.7、メッセージ一覧.md v2.3 の3章（S-10）・4章。S-10 は、画面設計.md v1.15 の13章・22章、画面一覧.md v1.5 の2章・4章・5章・7章、画面レイアウト.md v1.3 の S-10、権限の対応表.md v1.2。E-01 は、API設計 v1.8、画面設計 v1.16 の14章、インターフェース仕様書 v1.4 の4章。E-02 は、API設計.md v1.10 の3.5・4.9、画面設計.md v1.17 の14章、機能一覧.md v1.4 の F-09、インターフェース仕様書.md v1.5 の4章 |
 
 ## 1. 概要
 
@@ -31,6 +31,7 @@
 | D-02 | PUT | /api/loans/{貸出履歴のID} | 貸出履歴を直す（借用者・貸出日・返却予定日・返却日・メモ。version を送る） | LOAN_MANAGE | S-10 | [D-02_貸出履歴を直す.md](D-02_貸出履歴を直す.md) |
 | D-03 | DELETE | /api/loans/{貸出履歴のID} | 貸出履歴を取り消す（論理削除） | LOAN_MANAGE | S-10 | [D-03_貸出履歴を取り消す.md](D-03_貸出履歴を取り消す.md) |
 | E-01 | GET | /api/confirmation-csv/template | テンプレートをダウンロードする | CONFIRM_CSV | S-11 | [E-01_テンプレートのダウンロード.md](E-01_テンプレートのダウンロード.md) |
+| E-02 | POST | /api/confirmation-csv | 確認日を入れたCSVを取り込む | CONFIRM_CSV | S-11 | [E-02_確認日のCSV取り込み.md](E-02_確認日のCSV取り込み.md) |
 
 ### 1.2 画面一覧
 
@@ -78,8 +79,11 @@
 
 | R-21 | 貸出履歴を取り消す（D-03）：論理削除（`deleted_at`）。貸出中の行も取り消せ、取り消すとその備品は保管中に戻る（貸出状態は最新の履歴から決まる）。削除済みの備品の履歴も取り消せる。最終確認日・備品の version は変えない。貸出履歴の行だけを押さえる（備品は押さえない）（D-03。2026-12-19） | 画面設計 13章、機能一覧 5章の2 |
 | R-22 | 確認用テンプレート（E-01）：管理中で保管中の備品を、管理番号の順に CSV で出す。値が `=` `+` `-` `@` で始まるときは、先頭に `'` を付ける（E-02 は外して読む） | 画面設計 14章、機能一覧 F-08 |
+| R-23 | 確認日のCSV取り込み（E-02）：確認日のある行の備品の最終確認日を、その日にして version を1増やす（R-9 の「今日」ではなく、CSV の確認日を入れる）。今の最終確認日より古い行は更新しない。1行でもエラーがあれば、何も更新しない。確認日が空の行はチェックしない | 画面設計 14章、機能一覧 F-09 |
 
 C-01 で使うのは R-1〜R-5。C-02 で使うのは R-1〜R-3・R-11・R-12。C-03 で使うのは R-6〜R-8。C-06 で使うのは R-1〜R-3・R-9・R-10。C-05 で使うのは R-1・R-2・R-10・R-13・R-14。C-04 で使うのは R-1・R-2・R-8・R-10・R-15・R-16。C-07 で使うのは R-1・R-2・R-10・R-17。C-08 で使うのは R-1・R-2・R-10・R-18。D-01 で使うのは R-1・R-19。D-02 で使うのは R-1・R-2・R-10・R-20。D-03 で使うのは R-1・R-10・R-21。E-01 で使うのは R-1・R-2・R-22。
+
+E-02 で使うのは R-1・R-10・R-23。
 
 ### 1.4 定期実行
 
@@ -116,6 +120,10 @@ C-01 で使うのは R-1〜R-5。C-02 で使うのは R-1〜R-3・R-11・R-12。
 | api.equipment.management.create.template.controller | EquipmentManagementCreateTemplateController | E-01 の入口（受け取る値がないので RestInDto・ServiceInDto は作らない。CSV のファイルを返す） | E-01 |
 | api.equipment.management.create.template.service | EquipmentManagementCreateTemplateService（インターフェース）・…ServiceImpl | E-01 の業務の処理（管理中で保管中の備品を読み、CSV の中身を作る。読むだけ） | E-01 |
 | api.equipment.management.create.template.model | EquipmentManagementCreateTemplateRestOutDto | E-01 のファイル名と中身 | E-01 |
+| api.equipment.management.importer.confirmation.controller | EquipmentManagementImporterConfirmationController・…RestInDto | E-02 の入口（ファイルを受け取り、形式のチェックをする） | E-02 |
+| api.equipment.management.importer.confirmation.service | EquipmentManagementImporterConfirmationService（インターフェース）・…ServiceImpl・…ServiceInDto | E-02 の業務の処理（`@Transactional`。読み取り・1行目の確認・更新） | E-02 |
+| api.equipment.management.importer.confirmation.validator | EquipmentManagementImporterConfirmationValidator・…ValidatorDto | E-02 の行ごとのチェック | E-02 |
+| api.equipment.management.importer.confirmation.model | EquipmentManagementImporterConfirmationRestOutDto | E-02 の件数 | E-02 |
 | api.equipment.management.entry.itemformanager.controller | EquipmentManagementEntryItemForManagerController・EquipmentManagementEntryItemForManagerRestInDto | C-07 の入口と、受け取る値（形式のチェック。userId・lentOn が空のとき入力欄のエラー） | C-07 |
 | api.equipment.management.entry.itemformanager.service | EquipmentManagementEntryItemForManagerService（インターフェース）・…ServiceImpl・…ServiceInDto | C-07 の業務の処理（`@Transactional`）。ServiceInDto は `BaseServiceInDto` を継承し、あるか（@EquipmentExists(forUpdate = true)）だけを ServiceInDtoChecker に任せる。管理中か・貸出中か・借用者・前回の返却日は、行を押さえたあとで読み、Validator で確かめる | C-07 |
 | api.equipment.management.entry.itemformanager.validator | EquipmentManagementEntryItemForManagerValidator・…ValidatorDto | 管理中か・貸出中でないか・借用者がいるか・貸出日と返却予定日の決まり（今日の日付が要るので Validator）。`validateError` だけを作る | C-07 |
@@ -138,6 +146,9 @@ C-01 で使うのは R-1〜R-5。C-02 で使うのは R-1〜R-3・R-11・R-12。
 | common.text | TextInputs#stripToNull | 文字の項目の直し方（前後の空白を取り除き、空なら null） | C-03・C-04・C-08 |
 | common.csv（E-01 で足す） | CsvWriter | 見出しと行から CSV のバイトの列を作る（BOM・CRLF・引用符・数式の無害化）。common の小さな作業で先に作る | E-01 |
 | dao.criteria（E-01 で足す） | EquipmentCriteria#listManagedExcludingIds | 管理中で、渡した ID に入らない備品を、管理番号の順に読む | E-01 |
+| common.csv（E-02 で足す） | CsvReader | CSV のバイトの列を、行と値に分ける。common の小さな作業で先に作る | E-02 |
+| common.validation（E-02 で足す） | CsvFile・CsvFileCheck | アップロードするCSVの、選んだか・拡張子・大きさ | E-02 |
+| dao.criteria（E-02 で足す） | EquipmentCriteria#listByManagementNos | 管理番号の一覧で、削除されていない備品をまとめて読む | E-02 |
 | dao.criteria | EquipmentCriteria・LoanCriteria（C-05 で足す。common.md 3.22） | C-05 の DB の読み書き（ServiceImpl・チェック用アノテーションは、Mapper を直接使わず、これを呼ぶ）。EquipmentCriteria（findById・findByIdForUpdate・existsById・markDeleted）、LoanCriteria（countLentByEquipmentId）。C-04 は、さらに EquipmentCriteria#updateByIdAndVersion を足す（criteria.md 4.4）。C-01・C-02・C-03・C-06 は、別の作業で、同じ形に直す | C-05（ほかは、直す作業のとき） |
 | dao.mapper・dao.entity | EquipmentMapper・LoanMapper・CategoryMapper・UserMapper と、テーブルの形・Example | MyBatis Generator が作ったもの。足す（insertSelective）、最終確認日を変える（updateByExampleSelective）、IN でまとめて読む（selectByExample）、論理削除する（C-05。updateByExampleSelective）、貸出中の数を数える（C-05。LoanMapper#countByExample）、備品を変える（C-04。updateByExample） | C-01・C-02・C-03・C-04・C-05・C-06 |
 | dao.mapper.custom | EquipmentCustomMapper（countBySearch・selectBySearch・selectByIdForUpdate）、UserCustomMapper（selectIdsByNameContaining）、CategoryCustomMapper（selectByIdForShare）、LoanCustomMapper（selectLatestByEquipmentId を足す。C-02 の貸出履歴の最新5件。LIMIT が Example で書けないため） | Example では書けない SQL（LOWER と LIKE の OR、管理中だけに効かせる条件、FOR UPDATE・FOR SHARE） | C-01・C-02・C-03・C-04（selectByIdForUpdate・selectByIdForShare をそのまま使う）・C-05（selectByIdForUpdate をそのまま使う）・C-06 |
@@ -151,6 +162,7 @@ C-01 で使うのは R-1〜R-5。C-02 で使うのは R-1〜R-3・R-11・R-12。
 | （テスト）api.equipment.management.update.confirmationitem | EquipmentManagementUpdateConfirmationItemApiTest | C-06 のテスト | C-06 |
 | （テスト）api.equipment.management.delete.item | EquipmentManagementDeleteItemApiTest | C-05 のテスト（管理中の削除、警告の2回呼び、貸出中・ない・権限など） | C-05 |
 | （テスト）api.equipment.management.create.template | EquipmentManagementCreateTemplateApiTest | E-01 のテスト | E-01 |
+| （テスト）api.equipment.management.importer.confirmation | EquipmentManagementImporterConfirmationApiTest・…LockTest | E-02 のテスト | E-02 |
 | （テスト）api.equipment.management.entry.itemformanager | EquipmentManagementEntryItemForManagerApiTest・EquipmentManagementEntryItemForManagerLockTest | C-07 のテストと、同じ備品を同時に貸し出す・貸出と返却・削除が同時のときの守り（FOR UPDATE）のテスト | C-07 |
 | （テスト）api.equipment.management.update.itemformanager | EquipmentManagementUpdateItemForManagerApiTest・EquipmentManagementUpdateItemForManagerLockTest | C-08 のテストと、同じ貸出を同時に返す・返却と貸出・削除が同時のときの守り（貸出履歴 → 備品の FOR UPDATE）のテスト | C-08 |
 | （テスト）api.equipment.management.search.history | EquipmentManagementSearchHistoryApiTest | D-01 のテスト（条件・並び・ページ分け・権限など） | D-01 |
@@ -201,6 +213,9 @@ S-07・S-08・S-09・S-10 の分を書く。フォルダは src/features/equipme
 |---|---|
 | common.error.ApiResponse | 成功の返す値を ok で包む（E-01 は CSV を返すので包まない） |
 | common.csv.CsvWriter | E-01 の CSV を作る（新しく作る。詳細は E-01 の3章） |
+| common.csv.CsvReader・CsvFormatException | E-02 がアップロードされた CSV を読む（新しく作る。詳細は E-02 の2.4） |
+| common.validation.CsvFile・common.error.CsvErrorException | E-02 のファイルのチェックと、行のエラー（400） |
+| common.config（Clock・AppProperties） | E-02 の、未来の日付の判断の今日と、`app.csv-max-size` |
 | common.error.BusinessRuleException・ApiMessages | sort・page が決まった値でないとき 400「入力内容に誤りがあります。」 |
 | common.security | C-01・C-02 は `@PreAuthorize("isAuthenticated()")`（ログイン中なら全員。2026-11-28 に人が決めた）。C-03 は EQUIPMENT_CREATE、C-04 は EQUIPMENT_UPDATE、C-06 は CONFIRM_ALL、C-07・C-08・D-02・D-03 は LOAN_MANAGE、D-01 は LOAN_HISTORY_VIEW、E-01 は CONFIRM_CSV |
 | common.calendar.MonthlyConfirmationRule | 今月の1日（SQL の条件）、今月確認済みか（返す値。common.md 3.11） |
@@ -231,9 +246,11 @@ S-07・S-08・S-09・S-10 の分を書く。フォルダは src/features/equipme
 | 17 | 同じ部品・同じルール | 貸出履歴の一覧（D-01）は、C-01 と同じ作り（条件・ページ分け・IN でまとめて読む）。管理番号・借用者の絞り込みと、備品の名前などの読みは、削除済みも読む（IncludingDeleted）。C-02 の最新5件・B-01 の overdue と同じ決め方・並び（R-19） | S-10（画面）、D-02・D-03（同じ画面の修正・取り消し）、common（ページ分けの形） | ①dao.mapper.custom・dao.criteria・dao.entity.custom にメソッド・型を足す（criteria.md の4章に足した）。実装の前に、相手に伝える。②ページ分けの形（items・page・size・totalCount・totalPages）を common に移すかは、4章の No.2 のとおり、別に相談する（D-01 は、C-01 と同じく、RestOutDto に持たせる） ③S-10 の詳細設計は、D-01 の3章（items の項目名）を写す |
 | 18 | 同じ部品・同じルール | 貸出履歴の修正（D-02）・取り消し（D-03）は、B-03・C-08 と同じ順（貸出履歴 → 備品）で行を押さえる（D-03 は貸出履歴だけ）。D-02 は、最初の読みを貸出履歴の FOR UPDATE にする（C-08 と違い、前に普通の SELECT がない。common.md 3.23 の7のとおり）。修正・取り消しでは、備品の最終確認日・version を変えない（C-07・C-08 は変える）。貸出状態・借用者は最新の履歴から決まるので、決め直しの処理はない。貸出履歴は、（貸出日、ID）の順に並べて、となり同士が重ならない（前の返却日 ≦ 次の貸出日）。C-07 の「貸出日は前回の返却日以降」と同じ並び | mine（B-03）、C-07・C-08、I-03、S-10（画面）、G-03〜G-06（ユーザの API。未設計） | ①C-07・C-08 の貸出・返却の登録と、D-02 の直しが同時に動くときの安全は、D-02・D-03 の8章に書いた。②ユーザを削除・変更する API（G-03〜G-06）の設計のとき、ユーザの行を押さえたまま、貸出履歴・備品の行を待たないことを確かめる（D-02 の12章 No.12）。③S-10 の詳細設計は、D-01 の3章と、D-02・D-03 の2章・3章・9章を写す |
 | 19 | 画面 | S-10 は、S-08 の BorrowerSelect.tsx（借用者を選ぶ入力欄）と G-07 を使う。最初に入る人は email が空なので、BorrowerSelect が使う表示の関数 `userOptionLabel` を、email が空のとき氏名だけにする小さな直しが、S-08 の部品に要る（S-10 の10章 No.10）。S-08 の10章 No.13・8章 No.3 の「すべての履歴を見る」の移り先 `/loans?managementNo=A001`（案）は、S-10 の詳細設計で、案のとおりにした（S-08 側の文は、別の小さな直しで「S-10 で決まった」にする） | S-08・S-10 | S-10 の実装のとき、S-08 の部品を直し、もう1人に伝える。S-08 の詳細設計の文の直しは、別の小さな作業（とくに確認してほしい点に書く） |
-| 20 | 同じ形のファイルを作る・読む | E-01 が出す CSV（列の名前と順、BOM、先頭の「'」）を、E-02 が読む。dao には `EquipmentCriteria#listManagedExcludingIds` を足す | importer.confirmation（E-02。これから設計する）、dao（もう1人と共有） | E-02 の設計で、同じ形で読む。読む側は common.csv に足し、列の名前をどこに置くかは、そのとき決める（2人で相談）。dao への追加は、もう1人に伝える（CLAUDE.md 9章） |
+| 20 | 同じ形のファイルを作る・読む | E-01 が出す CSV（列の名前と順、BOM、先頭の「'」）を、E-02 が読む。dao には `EquipmentCriteria#listManagedExcludingIds` を足す | importer.confirmation（E-02）、dao（もう1人と共有） | 読む側は `common.csv.CsvReader`。列の名前は、E-01 と E-02 の ServiceImpl がそれぞれ持ち、E-01 の出したファイルを E-02 に入れるテストで、ずれないことを確かめる（E-02 の12章の No.12）。dao への追加は、もう1人に伝える（CLAUDE.md 9章） |
 | 21 | common に足す | `common.csv.CsvWriter` を新しく作る（common.md の章も足す） | common（もう1人と共有） | 実装の前に、もう1人に相談して、その部品だけの小さな MR を先に main に入れる（CLAUDE.md 9章） |
 | 22 | 画面への影響 | Client の `common/api/client.ts` は、返事を JSON として読むので、CSV のダウンロードができない | S-11、Client の common | S-11 の工程で、ダウンロード用の関数を common に足す（2人で相談）。ファイル名は `filename*` から読み、`Accept` に `application/json` か `*/*` を付ける |
+| 23 | common に足す | E-02 で、`common.csv.CsvReader`・`@CsvFile`・GlobalExceptionHandler の大きさの上限の扱い・errormessage.properties の E00045〜E00054・application.yml の multipart の上限を足す | common（もう1人と共有。I-01〜I-03 も使う） | 実装の前に、もう1人に相談して、common だけの小さな MR を先に main に入れる（CLAUDE.md 9章） |
+| 24 | 同じルール・部品 | E-02 は、B-04 と同じに、備品を ID の順に押さえて、まとめて更新する（`markConfirmedByIds`）。dao に `listByManagementNos` を足す | mine（B-04）、dao（もう1人と共有） | dao への追加は、もう1人に伝える。LockTest で確かめる |
 
 ## 4. 設計書にない判断
 
@@ -267,3 +284,4 @@ S-07・S-08・S-09・S-10 の分を書く。フォルダは src/features/equipme
 | v2.15 | 2026-12-19 | D-03（ZPOP-78。ZPOP-221）の分を足した（版・Jira、1.1 のリンク、1.3 の R-21、2.1 のクラス・テスト、2.4、3章の No.18 の書き足し）。詳細は [D-03_貸出履歴を取り消す.md](D-03_貸出履歴を取り消す.md)。D-02 を取り込んだあとの積み重ねの MR |
 | v2.16 | 2026-12-19 | S-10（ZPOP-112。ZPOP-357）の分を足した（版・Jira、1.2 の S-10、2.2、3章の No.19）。詳細は [S-10_貸出履歴.md](S-10_貸出履歴.md) |
 | v2.17 | 2026-12-25 | E-01（ZPOP-79。ZPOP-225）の分を足した（版・Jira、1.1、1.3 の R-22、2.1、2.4、3章の No.2・20〜22）。詳細は [E-01_テンプレートのダウンロード.md](E-01_テンプレートのダウンロード.md) |
+| v2.18 | 2026-12-28 | E-02（ZPOP-80。ZPOP-229）の分を足した（版・Jira、1.1、1.3 の R-23、2.1、3章の No.23・24）。詳細は [E-02_確認日のCSV取り込み.md](E-02_確認日のCSV取り込み.md) |

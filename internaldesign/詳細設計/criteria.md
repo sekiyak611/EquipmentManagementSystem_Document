@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.19 2026-12-25 |
+| 版 | v1.20 2026-12-28 |
 | Jira | ZPOP-451（子：ZPOP-452 詳細設計、ZPOP-453 実装、ZPOP-454 単体テスト） |
 | 状態 | 作成中 |
 | もとにした設計書 | common.md v1.37 の3.22（決まり）と10章 No.29〜31、CLAUDE.md 4.1・5章（`.claude/rules/java.md`）。この資料は、設計書の「何を作るか」を変えない（API の返す値・メッセージ・状態コードは変えない） |
@@ -141,9 +141,10 @@ C-05 で作成済みの4つ（`findById`・`findByIdForUpdate`・`existsById`・
 | `countGroupByCategoryId()` | EquipmentCustomMapper#countGroupByCategoryId | List&lt;CategoryEquipmentCount&gt; | K-01 ServiceImpl |
 | `listManagedByIds(Collection<Long> ids)` | EquipmentMapper#selectByExample：`andIdIn(ids).andStatusEqualTo("MANAGED").andDeletedAtIsNull()`（管理中の備品だけ） | List&lt;Equipment&gt;。空なら SQL を出さず空 | MyLoanListAssembler |
 | `listManagedExcludingIds(Collection<Long> excludedIds)` | EquipmentMapper#selectByExample：`andStatusEqualTo("MANAGED").andDeletedAtIsNull()`。`excludedIds` が空でなければ `andIdNotIn(excludedIds)` を足す。並び順は `management_no ASC, id ASC`（**E-01 で足す**） | List&lt;Equipment&gt; | E-01 の ServiceImpl |
-| `listByIdsForUpdate(List<Long> ids)` | EquipmentCustomMapper#selectByIdsForUpdate（主キーの順に、まとめて FOR UPDATE。B-04 の8章。**このまとまりの最初の読みにする**） | List&lt;Equipment&gt; | B-04 ServiceImpl |
+| `listByManagementNos(Collection<String> managementNos)` | EquipmentMapper#selectByExample：`andManagementNoIn(managementNos).andDeletedAtIsNull()`。空なら SQL を出さず、空のリストを返す | List&lt;Equipment&gt; | E-02 ServiceImpl |
+| `listByIdsForUpdate(List<Long> ids)` | EquipmentCustomMapper#selectByIdsForUpdate（主キーの順に、まとめて FOR UPDATE。B-04 の8章。**このまとまりの最初の読みにする**） | List&lt;Equipment&gt; | B-04・E-02 ServiceImpl |
 | `markConfirmed(long id, LocalDate lastConfirmedOn, int version, Long updatedBy, LocalDateTime now)` | EquipmentMapper#updateByExampleSelective：`last_confirmed_on`、`version`（新しい値）、`updated_at` = now、`updated_by`。条件 `andIdEqualTo(id).andDeletedAtIsNull()` | 件数 | C-06 ServiceImpl、B-03 ServiceImpl |
-| `markConfirmedByIds(List<Long> ids, LocalDate lastConfirmedOn, LocalDateTime now, long updatedBy)` | EquipmentCustomMapper#updateLastConfirmedOnByIds（まとめて。version を＋1する） | 件数 | B-04 ServiceImpl |
+| `markConfirmedByIds(List<Long> ids, LocalDate lastConfirmedOn, LocalDateTime now, long updatedBy)` | EquipmentCustomMapper#updateLastConfirmedOnByIds（まとめて。version を＋1する） | 件数 | B-04・E-02 ServiceImpl |
 | `countBySearch(EquipmentSearchCondition condition)` | EquipmentCustomMapper#countBySearch（C-01）。`condition` の `lentEquipmentIds` が空（null ではない）なら、SQL を出さず 0（2章 No.9） | long | C-01 ServiceImpl |
 | `listBySearch(EquipmentSearchCondition condition)` | EquipmentCustomMapper#selectBySearch（C-01）。`lentEquipmentIds` が空（null ではない）なら、SQL を出さず空 | List&lt;Equipment&gt; | C-01 ServiceImpl |
 | `countAvailableBySearch(AvailableEquipmentSearchCondition condition)` | EquipmentCustomMapper#countAvailableBySearch（B-05）。管理中（`status = 'MANAGED'`）で削除されておらず、貸出中のIDを除き、種別・キーワードで絞った備品の数。`lentEquipmentIds` が null・空なら、貸出中を除く条件は付けない（C-01 の `countBySearch` とは逆。空でも SQL を出す） | long | B-05 ServiceImpl |
@@ -240,6 +241,7 @@ C-05 で作成済みの1つ（`countLentByEquipmentId`）は、そのまま。�
 | EquipmentMineUpdateItemServiceImpl | EquipmentCriteria#listByIdsForUpdate（**最初の読み**。順番を変えない）→ LoanCriteria#listLentByEquipmentIds → EquipmentCriteria#markConfirmedByIds | B-04 |
 | EquipmentMineUpdateReturnItemServiceImpl | LoanCriteria#findById、EquipmentCriteria#findById、LoanCriteria#markReturned、EquipmentCriteria#markConfirmed（今の順番） | B-03 |
 | EquipmentManagementCreateTemplateServiceImpl | LoanCriteria#listLent、EquipmentCriteria#listManagedExcludingIds、CategoryCriteria#listByIdsIncludingDeleted（**E-01。新しい API なので、5章の「直すクラス」の数は変えていない**） | E-01 |
+| EquipmentManagementImporterConfirmationServiceImpl | EquipmentCriteria#listByManagementNos → #listByIdsForUpdate → #markConfirmedByIds（**E-02。新しい API なので、5章の「直すクラス」の数は変えていない**） | E-02 |
 | HealthServiceImpl | HealthCriteria#ping | A-08 |
 | RoleSearchItemServiceImpl | RoleCriteria#listAllOrdered、RolePermissionCriteria#listByRoleIds、PermissionCriteria#listAllOrdered、UserCriteria#countGroupByRoleId（**H-01。新しい API なので、「直す44クラス」の数は変えない**） | H-01 |
 | RoleSearchItemDetailsServiceImpl | RoleCriteria#findByIdIncludingDeleted、RolePermissionCriteria#listPermissionCodesByRoleId、PermissionCriteria#listByCodesOrdered | H-02 |
@@ -390,3 +392,4 @@ C-05 で直した EquipmentExistsCheck・EquipmentNotLentCheck は、対象外�
 | v1.17 | 2026-12-25 | ZPOP-471（障害。ZPOP-472）：RoleCriteria に `findIdByIdForShare` を足した（4.6。5.1 の行も） |
 | v1.18 | 2026-12-25 | E-01（ZPOP-79。ZPOP-225）の詳細設計で、EquipmentCriteria に `listManagedExcludingIds` を足した（4.4。5.1 の行も）。v1.16・v1.17 は、先に出した H-05・G-03 の MR の版 |
 | v1.19 | 2026-12-25 | G-06（ZPOP-92。ZPOP-277）の詳細設計で、5.1 に G-06 の行を足し、「使う所」に G-06 を足した（新しいメソッドはない） |
+| v1.20 | 2026-12-28 | E-02（ZPOP-80。ZPOP-229）の詳細設計で、EquipmentCriteria に `listByManagementNos` を足し、`listByIdsForUpdate`・`markConfirmedByIds` の「使う所」に E-02 を足した（5.1 の行も） |
