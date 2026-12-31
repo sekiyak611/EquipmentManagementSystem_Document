@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.54 2026-12-31 |
+| 版 | v1.55 2027-01-01 |
 | Jira | ZPOP-193（3.23）、ZPOP-21（雛形：サーバー）、ZPOP-22（雛形：画面）、ZPOP-122（テーブルと最初のデータ）、ZPOP-55・56・57・103（ログインの最小限）、ZPOP-121（S-19 エラー）、ZPOP-123（Slack送信の部品）、ZPOP-124（アカウントロック。common.passwordlink）、ZPOP-72・ZPOP-197（C-05。警告・親の ServiceInDto・メッセージのコード。3.21）、ZPOP-447・ZPOP-448（ユーザID）、ZPOP-456（開発用の備品。4章）、ZPOP-198（Criteria クラス。3.22）、ZPOP-467（3.14・3.23：前のリンクを無効にする書き方のデッドロックの直し。子：ZPOP-468 詳細設計） |
 | もとにした設計書 | internaldesign/API設計.md v1.1 の2章・6章・7章、externaldesign/基本設計書.md v1.5 の4・5・6・9章、externaldesign/画面設計.md 1章・9章、externaldesign/画面一覧.md 7章、CLAUDE.md 3〜5章 |
 
@@ -832,6 +832,7 @@ common には mapper（データベースを読み書きする部品）はない
 | SUCCESS | 200・201・202 | 処理が正常に完了しました。 |
 | VALIDATION_ERROR | 400 | 入力内容に誤りがあります。 |
 | CSV_ERROR | 400 | エラーがあったため、更新していません。直してからもう一度アップロードしてください。 |
+| CSV_ENTRY_ERROR | 400 | エラーがあったため、登録していません。直してからもう一度アップロードしてください。（一括登録 I-01〜I-03。E00104） |
 | BAD_REQUEST | 405・415 など | リクエストの形が正しくありません。（設計書にない。10章の1） |
 | UNAUTHORIZED | 401 | ログインしてください。 |
 | FORBIDDEN | 403 | この操作を行う権限がありません。 |
@@ -849,7 +850,7 @@ common には mapper（データベースを読み書きする部品）はない
 | FieldErrorException(入力欄, 文) ／ FieldErrorException(入力欄のエラーの一覧) | 400 | DB との整合性のチェックの結果を、入力欄の下に出すエラーとして返すとき（新しい形では、ServiceInDtoChecker が payload のないチェックの誤りから作る）。例：種別の名前・頭文字が、ほかの種別ともう重なっている（画面設計 16章） | 決まった文「入力内容に誤りがあります。」。入力欄ごとの文は ErrorItem.ofField(入力欄, 画面設計の文)。受け取った値だけで分かる形式のチェックには使わない（RestInDto の印で行う） |
 | ConflictException(文) | 409 | ほかの人が先に保存した、すでに貸し出されている、すでに返却されている | 画面設計の文を渡す |
 | ForbiddenException(文) | 403 | ほかの人が借りている貸出履歴・備品を操作しようとした（B-03。B-04） | 画面設計の文を渡す（ZPOP-65 で足す。3.20） |
-| CsvErrorException(行のエラーの一覧) | 400 | CSVの行にエラーがある | 決まった文。行ごとの理由は ErrorItem.ofCsvRow(行番号, 管理番号, 理由) |
+| CsvErrorException(行のエラーの一覧) ／ CsvErrorException(文, 行のエラーの一覧) | 400 | CSVの行にエラーがある | 文を渡さなければ CSV_ERROR（E-02 の更新）。一括登録は CSV_ENTRY_ERROR を渡す。行ごとの理由は ErrorItem.ofCsvRow(行番号, 管理番号, 理由)。管理番号がない取り込み（I-01）は null |
 | ServiceUnavailableException() | 503 | A-08 でデータベースにつながらない | 決まった文 |
 | UnauthorizedException(文) | 401 | ログインできなかった（A-01）、ログイン状態が読めなくなった（A-03） | A-01 は画面設計の文「メールアドレスまたはパスワードが違います」、ほかは ApiMessages.UNAUTHORIZED |
 | WarningException(コードの配列) | 200 | 警告（実行する前に、画面に確かめる。C-05 など。Validator の `validateWarning` が投げる） | data に warning と messages（文）。コードは返さない（3.21。API設計 2.4.1） |
@@ -1228,3 +1229,4 @@ EquipmentManagementSystem_Client/
 | v1.52 | 2026-12-31 | E-02 の実装の前の、common の小さな作業（ZPOP-80）：アップロードした CSV を読む部品 CsvReader・CsvFormatException と、ファイルのチェック @CsvFile を足した。アップロードの上限の設定と、超えたときの返し方、E00045〜E00054 の文も足した（1章・2章・3.6・3.23・3.24・3.25・9章） |
 | v1.53 | 2026-12-31 | S-11 の詳細設計（ZPOP-361）：11.3 に、ファイルを受け取る `apiDownload` を足した（部品は、S-11 の実装の前に作る） |
 | v1.54 | 2026-12-31 | S-11 の実装の前の、common の小さな作業：11.3 の `apiDownload` を作った。見本の画面（/_dev/components）にボタン、11.7 の api.spec.ts にテストを足した |
+| v1.55 | 2027-01-01 | I-01 の実装の前の、common の小さな作業（ZPOP-100）：一括登録の行のエラーの全体の文 `CSV_ENTRY_ERROR` と、文を渡せる CsvErrorException を足した（6章）。errormessage.properties に E00100〜E00103 を足した |
