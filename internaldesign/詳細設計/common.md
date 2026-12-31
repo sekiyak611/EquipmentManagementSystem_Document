@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.55 2027-01-01 |
+| 版 | v1.56 2027-01-01 |
 | Jira | ZPOP-193（3.23）、ZPOP-21（雛形：サーバー）、ZPOP-22（雛形：画面）、ZPOP-122（テーブルと最初のデータ）、ZPOP-55・56・57・103（ログインの最小限）、ZPOP-121（S-19 エラー）、ZPOP-123（Slack送信の部品）、ZPOP-124（アカウントロック。common.passwordlink）、ZPOP-72・ZPOP-197（C-05。警告・親の ServiceInDto・メッセージのコード。3.21）、ZPOP-447・ZPOP-448（ユーザID）、ZPOP-456（開発用の備品。4章）、ZPOP-198（Criteria クラス。3.22）、ZPOP-467（3.14・3.23：前のリンクを無効にする書き方のデッドロックの直し。子：ZPOP-468 詳細設計） |
 | もとにした設計書 | internaldesign/API設計.md v1.1 の2章・6章・7章、externaldesign/基本設計書.md v1.5 の4・5・6・9章、externaldesign/画面設計.md 1章・9章、externaldesign/画面一覧.md 7章、CLAUDE.md 3〜5章 |
 
@@ -641,7 +641,7 @@ B-01（一覧）と B-04（確認したあとの最新の一覧。「B-01 と同
 |---|---|---|
 | 1 | categories（種別） | K-03・K-04・C-03・C-04 |
 | 2 | loans（貸出履歴） | B-03（C-07・C-08 も）。**例外は 8** |
-| 3 | equipment（備品） | B-02・B-03・B-04・C-03〜C-06・E-02 |
+| 3 | equipment（備品） | B-02・B-03・B-04・C-03〜C-06・E-02・Slack催促の定期実行（ZPOP-127。[reminder.md](batch/reminder/reminder.md) の1.9） |
 | 別 | users → password_tokens → persistent_logins | A-01・A-04・A-06・A-07・G-06（A-06 は、ユーザの行を先に押さえる順に直す。A-06 v1.2。G-06 は persistent_logins を触らない） |
 
 **守ること**
@@ -1230,3 +1230,4 @@ EquipmentManagementSystem_Client/
 | v1.53 | 2026-12-31 | S-11 の詳細設計（ZPOP-361）：11.3 に、ファイルを受け取る `apiDownload` を足した（部品は、S-11 の実装の前に作る） |
 | v1.54 | 2026-12-31 | S-11 の実装の前の、common の小さな作業：11.3 の `apiDownload` を作った。見本の画面（/_dev/components）にボタン、11.7 の api.spec.ts にテストを足した |
 | v1.55 | 2027-01-01 | I-01 の実装の前の、common の小さな作業（ZPOP-100）：一括登録の行のエラーの全体の文 `CSV_ENTRY_ERROR` と、文を渡せる CsvErrorException を足した（6章）。errormessage.properties に E00100〜E00103 を足した |
+| v1.56 | 2027-01-01 | Slack催促の実装の前の、common の小さな作業（ZPOP-127）：3.23 の「行を押さえる順番」の表の equipment の「該当する処理」に、催促の定期実行を足した（備品の行を内部IDの順にまとめて押さえるため。2人で相談した） |
