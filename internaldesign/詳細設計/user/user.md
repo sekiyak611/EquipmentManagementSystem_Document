@@ -5,7 +5,7 @@
 | 版 | v1.8 2027-01-01 |
 | Jira | ZPOP-93（サブタスク：[詳細設計] ZPOP-281。G-07 の分）、ZPOP-87（サブタスク：[詳細設計] ZPOP-257。G-01 の分）、ZPOP-89（サブタスク：[詳細設計] ZPOP-265。G-03 の分）、ZPOP-88（サブタスク：[詳細設計] ZPOP-261。G-02 の分）、ZPOP-92（サブタスク：[詳細設計] ZPOP-277。G-06 の分）、ZPOP-100（サブタスク：[詳細設計] ZPOP-309。I-01 の分） |
 | 状態 | 作成中（G-07・G-01・G-02・G-03・G-06・I-01 の分だけ。G-04・G-05 と、画面（S-14・S-15）は、それぞれの詳細設計の工程で足す） |
-| もとにした設計書 | 機能一覧.md v1.4 の4章（F-12・F-13・F-18〜F-20）・6章・8章、API設計.md v1.8 の2.3・2.4・3.7、画面設計.md v1.14 の9・11・13・17・18章、データ設計.md v1.1 の2章・5.1・5.2・5.7・5.8。G-06 は、画面設計 v1.17 の9章の⑧・18章、インターフェース仕様書.md v1.5 の3章、データ設計 v1.2 の5.8。I-01 は、API設計 v1.10 の3.9・4.9、画面設計 v1.18 の21章、データ設計 v1.2 の5.1・5.2、機能一覧 v1.4 の F-16 |
+| もとにした設計書 | 機能一覧.md v1.4 の4章（F-12・F-13・F-18〜F-20）・6章・8章、API設計.md v1.8 の2.3・2.4・3.7、画面設計.md v1.14 の9・11・13・17・18章、データ設計.md v1.1 の2章・5.1・5.2・5.7・5.8。G-06 は、画面設計 v1.17 の9章の⑧・18章、インターフェース仕様書.md v1.5 の3章、データ設計 v1.2 の5.8。I-01 は、API設計 v1.11 の3.9・4.9、画面設計 v1.18 の21章、データ設計 v1.2 の5.1・5.2、機能一覧 v1.4 の F-16 |
 
 ## 1. 概要
 
@@ -128,7 +128,7 @@ API ごとのパッケージ（api.user の下。その中を controller・servi
 | dao.criteria | UserCriteria に `existsByUserCode`・`insert`、RoleCriteria に `findDefault` を足す（criteria.md v1.10） | 重なり（ユーザID）の確かめ、users の追加、一般社員の権限（is_default）の読み込み。`UserMapper#insertSelective`・`countByExample`、`RoleMapper#selectByExample` を使う（ここまでは、手で書く Mapper を使わない。手で書く分は次の行）。**user_code が UserMapper・User に入っていること（ZPOP-449）が前提** | G-03 |
 | dao.criteria・dao.mapper.custom | RoleCriteria に `findIdByIdForShare`、RoleCustomMapper に `selectIdForShare` を足す（criteria.md v1.17。ZPOP-471） | users に付ける権限の行を、足し終わるまで押さえる（FOR SHARE）。RoleCustomMapper は H-04 の実装で作るので、そのマージが前提 | G-03 |
 | dao.criteria | UserCriteria に `existsById` を足す（criteria.md v1.11） | ユーザがいて削除されていないかの確かめ（`@UserExists`）。`UserMapper#countByExample` を使う（手で書く Mapper は足さない）。`findById` は今あるもの。**user_code が UserMapper・User に入っていること（ZPOP-449）が前提** | G-02 |
-| dao.criteria | UserCriteria に `listByUserCodes`・`listByEmails` を足す（criteria.md v1.21） | 取り込むユーザID・メールアドレスのうち、使われているものをまとめて読む。`UserMapper#selectByExample` を使う（手で書く Mapper は足さない） | I-01 |
+| dao.criteria | UserCriteria に `listByUserCodes`・`listByEmails` を足す（criteria.md v1.22） | 取り込むユーザID・メールアドレスのうち、使われているものをまとめて読む。`UserMapper#selectByExample` を使う（手で書く Mapper は足さない） | I-01 |
 
 足す共通部品（common）・チェック用アノテーション：G-02 は、common.validation に `UserExists`（中身は `UserExistsCheck`。`UserCriteria#existsById`。G-04〜G-06 も使う予定。G-02 の12章 No.2）を足す（G-03 の3クラスと同じ、先に出す小さな別の作業。3章 No.16）。G-03 は、common.validation に `UserCodeNotDuplicated`（中身は `UserCodeNotDuplicatedCheck`。`UserCriteria#existsByUserCode`）・`UserEmailNotDuplicated`（`UserEmailNotDuplicatedCheck`。`UserCriteria#findByEmail`）と、同時に登録されて重複禁止に当たった例外を入力欄のエラーに変える `UserChecks` を足す（G-03 の12章の No.8。G-04 の email の重なりも使う予定）。**common の追加なので、2人で相談し、その変更だけの小さな作業にして、先に main に入れる**（3章 No.12-2。G-03 の12章 No.17）。G-01・G-07 は、keyword の LIKE の特別な文字を打ち消す部品を、common.text から使う（G-01 の12章の No.5。部品は `common.text.LikeEscaper` としてマージ済み。G-07 も同じ部品を使う（G-07 の12章 No.5）。C-01 の `escapeLike` を直す範囲は、C-01 側の作業で2人が決める）。それ以外はなし。G-06 は、用途 `PasswordLinkPurpose.RESEND` を足し、`PasswordLinkIssuer` の期限の選び方に加える（先に出す小さな別の作業。3章 No.20）。
 
@@ -189,8 +189,8 @@ API ごとのパッケージ（api.user の下。その中を controller・servi
 | 22 | この API を使う画面 | S-15（編集）の「パスワード設定のリンクを送る」が、`dmSent` で文を出し分ける（画面設計 18章）。押す前の確認の窓の文は、設計書にない | S-15（これから作る） | 画面の詳細設計で、確認の窓の文を人と決める |
 | 23 | ほかの API の作り | G-04・G-05 は、users の行を先に押さえる作りにする（G-06 の8章の組み合わせの前提）。G-04 でメールアドレスを変えてから G-06 で送ると、リンクは新しいアドレスの人に届く | G-04・G-05（これから設計する） | G-04・G-05 の詳細設計で確かめる |
 | 24 | common に足す（先に出す別の作業） | errormessage.properties に E00100〜E00103、ApiMessages に一括登録の行のエラーの全体の文（E00104）を足し、CsvErrorException に文を渡せるようにする（I-01 の13章） | common・resources（もう1人と共有） | 2人で相談し、その変更だけの小さな作業にして、先に main に入れる（CLAUDE.md 9章） |
-| 25 | dao.criteria に足す | `UserCriteria` に `listByUserCodes`・`listByEmails` を足す（criteria.md v1.21） | dao.criteria（もう1人と共有） | 実装の MR で足す。足すだけで、もう1人に伝える |
-| 26 | 行を押さえる順番 | I-01 は、すべての権限の行を FOR UPDATE で押さえる（順番の行を最初に）。そのあいだ、G-03・H-03・H-04・H-05 は待つ。H-03 は、最初に順番の行を押さえるように直す。G-03 の8章の「I-01 は権限の行を FOR UPDATE しないこと」とは違う（理由は I-01 の8章） | G-03、api.role（H-03・H-04・H-05） | H-03 の設計は直した。コードは I-01 の実装の前に直す。G-03 の文は、次に G-03 を直すときに合わせる |
+| 25 | dao.criteria に足す | `UserCriteria` に `listByUserCodes`・`listByEmails` を足す（criteria.md v1.22） | dao.criteria（もう1人と共有） | 実装の MR で足す。足すだけで、もう1人に伝える |
+| 26 | 行を押さえる順番 | I-01 は、すべての権限の行を FOR UPDATE で押さえる（順番の行を最初に）。そのあいだ、G-03・H-03・H-04・H-05 は待つ。H-03 は、最初に順番の行を押さえるように直す。G-03 の8章の「I-01 は権限の行を FOR UPDATE しないこと」とは違う（理由は I-01 の8章）。G-03 の8章の「G-03 と H-03 は、権限の行を使わないので待ち合わない」も古くなった（H-03 v1.3 で、順番の行を FOR SHARE で押さえる。共有ロックどうしは待たないが、間に FOR UPDATE を待つ処理があると、後ろに並ぶ） | G-03、api.role（H-03・H-04・H-05） | H-03 の設計は直した。コードは I-01 の実装の前に直す。G-03 の2つの文は、次に G-03 を直すときに合わせる |
 | 27 | この API を使う画面 | S-18 は、行のエラーを、行番号と理由で出す（管理番号の列はない） | S-18（これから作る） | 画面の詳細設計で書く |
 
 ## 4. 設計書にない判断
