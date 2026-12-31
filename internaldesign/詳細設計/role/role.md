@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.12 2026-12-31 |
+| 版 | v1.13 2027-01-01 |
 | Jira | ZPOP-94（H-01）、ZPOP-95（H-02）、ZPOP-96（H-03）、ZPOP-97（H-04）、ZPOP-98（H-05）、ZPOP-99（H-06）、ZPOP-118（S-16）、ZPOP-119（S-17） |
 | 状態 | 作成中（H-01・H-02・H-03・H-04・H-05・H-06・S-16・S-17 の分だけ。ほかの API・画面は、それぞれの詳細設計の工程で足す） |
 | もとにした設計書 | 機能一覧.md v1.2 の4章（F-14・F-15）・8章、API設計.md v1.5 の3.8、データ設計.md v1.0 の2章・5.2〜5.4、権限の対応表.md v1.1 の6章。H-01・S-16 の分は、API設計.md v1.8 の3.8、画面一覧.md v1.5 の2章・4章・7章、画面設計.md v1.15 の19章、データ設計.md v1.1 の2章・5章。H-03 の分は、API設計.md v1.8 の2.3・2.4・3.8、画面設計.md v1.16 の20章、データ設計.md v1.1 の2章・5.2〜5.4、機能一覧.md v1.4 の4章・8章。H-04 の分は、H-03 の分と同じものと、API設計.md v1.8 の2.7、データ設計.md v1.1 の5.1、メッセージ一覧.md v2.4 の S-17。H-05 の分は、H-04 の分と同じ。S-17 の分は、画面設計.md v1.17 の20章、画面一覧.md v1.5 の2章・4章・7章、画面レイアウト.md v1.4、API設計.md v1.10 の3.8、メッセージ一覧.md v2.5 |
@@ -124,7 +124,7 @@ H-03 で dao に足すもの（手で書くもの。実装の前に、もう1人
 
 | パッケージ | クラス・ファイル | 役割 | 使う API |
 |---|---|---|---|
-| dao.criteria | RoleCriteria（足す：`existsByName`・`insert`）、RolePermissionCriteria（足す：`insertAll`）、PermissionCriteria（使う：`listByCodesOrdered`） | RoleEntryItemServiceImpl と、チェック用アノテーションが呼ぶ（criteria.md） | H-03 |
+| dao.criteria | RoleCriteria（足す：`existsByName`・`insert`）、RolePermissionCriteria（足す：`insertAll`）、PermissionCriteria（使う：`listByCodesOrdered`） | RoleEntryItemServiceImpl と、チェック用アノテーションが呼ぶ（criteria.md） | H-03。2027-01-01 から、RoleCriteria の `findDefault`・`findIdByIdForShare` も使う |
 | dao.mapper.custom | RolePermissionCustomMapper（新しく作る：`insertList`。XML は src/main/resources/jp/co/highjunk/equipment/dao/mapper/custom/） | 権限項目をまとめて足す（複数行の INSERT は、MyBatis Generator の Mapper では書けないため） | H-03 |
 
 H-01 で dao に足すもの（手で書くもの。実装の前に、もう1人に伝える。3章の No.6）
@@ -215,7 +215,7 @@ H-05 で足す共通部品（common。足すことは 2026-12-25 にもう1人�
 | 9 | 同じ数え方 | 割り当てている人数（削除されていないユーザ）は、H-05 の「使っている人がいるため削除できません（N人）」と同じ数え方にする | api.role（H-05） | H-05 の詳細設計で、UserCriteria#countByRoleId を同じ条件にした |
 | 10 | common に足す | common.validation に `@RoleNameNotDuplicated` と RoleChecks を足す。errormessage.properties に E00058 を足す（RestInDto の文は、アノテーションに直接書く） | common（もう1人と共有） | 実装の前に、もう1人に伝え、その部品だけの小さな MR を先に main に入れる。詳細設計 common.md 5章の一覧にも足す（CLAUDE.md 9章） |
 | 11 | dao に足す | RolePermissionCustomMapper を新しく作る。RoleCriteria・RolePermissionCriteria にメソッドを足す | dao・dao.criteria（もう1人と共有） | 実装の前に、もう1人に伝える（CLAUDE.md 9章） |
-| 12 | 権限を書き換える処理との関係 | H-03 は、新しい行を足すだけで、今ある行を押さえない。H-04・H-05 は、H-03 と同じ名前の重なりを考える | api.role（H-04・H-05） | H-04 の分は、H-04 の8章に書いた（実機では未確認）。H-05 の分は、H-05 の8章に書いた（実機では未確認） |
+| 12 | 権限を書き換える処理との関係 | H-03 は、最初に順番の行（一般社員の権限の行）を FOR SHARE で押さえてから、新しい行を足す（2027-01-01 から。I-01 のため）。H-04・H-05・I-01 とは1つずつ動く | api.role（H-04・H-05）、api.user（I-01） | H-03 の8章。コードは、I-01 の実装の前に直す（実機では未確認） |
 | 13 | common に足す | common.validation に `@RoleVersionMatches`・`@PermissionManagerRemains` を足す。errormessage.properties に E00074・E00075 を足す | common（もう1人と共有） | 足すことは 2026-12-25 に人が決めた（もう1人と相談済み）。その部品だけの小さな MR を先に main に入れる。詳細設計 common.md 5章の一覧にも足す（CLAUDE.md 9章） |
 | 14 | dao に足す | RoleCustomMapper を新しく作る。RoleCriteria・RolePermissionCriteria にメソッドを足す | dao・dao.criteria（もう1人と共有） | 実装の前に、もう1人に伝える（CLAUDE.md 9章） |
 | 15 | 同じ行を最初に押さえる | 「権限を管理できる人」の数に関わる処理は、最初に一般社員の権限の行を FOR UPDATE で押さえ、READ_COMMITTED で数える。その行より前に、数える・確かめる SELECT を出さない（H-04 の8章） | api.role（H-05）、api.user（G-04・G-05。もう1人の担当を含む） | H-05 は、H-05 の8章で同じにした。G-04・G-05 の詳細設計の8章で同じにする。G-04 は、ユーザの権限を変えるときは必ず（「権限を管理する」に関わらない付け替えも含めて）最初にこの行を押さえ、付ける権限が削除されていないことを確かめる（H-05 の8章）。G-04 は、G-03 との組み合わせも確かめる（H-04 の8章）。common.md 3.23 に足すのは、2人で相談してから。数える処理を common にまとめるかも、そのときに決める |
@@ -246,3 +246,4 @@ H-05 で足す共通部品（common。足すことは 2026-12-25 にもう1人�
 | v1.10 | 2026-12-25 | ZPOP-472：3章の No.18 の、G-03 の直しの進め方を直した |
 | v1.11 | 2026-12-25 | H-05 の実装の前の、common の小さな作業：2.1 と 3章の No.16・17 を、もう1人と相談済みに直した |
 | v1.12 | 2026-12-31 | S-17 の分を足した（ZPOP-385。版・Jira・状態、1.2、2.2、3章の No.4・19・20） |
+| v1.13 | 2027-01-01 | ZPOP-309：H-03 が最初に順番の行を押さえるようにした（2.4・3章の No.12） |
