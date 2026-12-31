@@ -2,10 +2,10 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.11 2026-12-25 |
-| Jira | ZPOP-94（H-01）、ZPOP-95（H-02）、ZPOP-96（H-03）、ZPOP-97（H-04）、ZPOP-98（H-05）、ZPOP-99（H-06）、ZPOP-118（S-16） |
-| 状態 | 作成中（H-01・H-02・H-03・H-04・H-05・H-06・S-16 の分だけ。ほかの API・画面は、それぞれの詳細設計の工程で足す） |
-| もとにした設計書 | 機能一覧.md v1.2 の4章（F-14・F-15）・8章、API設計.md v1.5 の3.8、データ設計.md v1.0 の2章・5.2〜5.4、権限の対応表.md v1.1 の6章。H-01・S-16 の分は、API設計.md v1.8 の3.8、画面一覧.md v1.5 の2章・4章・7章、画面設計.md v1.15 の19章、データ設計.md v1.1 の2章・5章。H-03 の分は、API設計.md v1.8 の2.3・2.4・3.8、画面設計.md v1.16 の20章、データ設計.md v1.1 の2章・5.2〜5.4、機能一覧.md v1.4 の4章・8章。H-04 の分は、H-03 の分と同じものと、API設計.md v1.8 の2.7、データ設計.md v1.1 の5.1、メッセージ一覧.md v2.4 の S-17。H-05 の分は、H-04 の分と同じ |
+| 版 | v1.12 2026-12-31 |
+| Jira | ZPOP-94（H-01）、ZPOP-95（H-02）、ZPOP-96（H-03）、ZPOP-97（H-04）、ZPOP-98（H-05）、ZPOP-99（H-06）、ZPOP-118（S-16）、ZPOP-119（S-17） |
+| 状態 | 作成中（H-01・H-02・H-03・H-04・H-05・H-06・S-16・S-17 の分だけ。ほかの API・画面は、それぞれの詳細設計の工程で足す） |
+| もとにした設計書 | 機能一覧.md v1.2 の4章（F-14・F-15）・8章、API設計.md v1.5 の3.8、データ設計.md v1.0 の2章・5.2〜5.4、権限の対応表.md v1.1 の6章。H-01・S-16 の分は、API設計.md v1.8 の3.8、画面一覧.md v1.5 の2章・4章・7章、画面設計.md v1.15 の19章、データ設計.md v1.1 の2章・5章。H-03 の分は、API設計.md v1.8 の2.3・2.4・3.8、画面設計.md v1.16 の20章、データ設計.md v1.1 の2章・5.2〜5.4、機能一覧.md v1.4 の4章・8章。H-04 の分は、H-03 の分と同じものと、API設計.md v1.8 の2.7、データ設計.md v1.1 の5.1、メッセージ一覧.md v2.4 の S-17。H-05 の分は、H-04 の分と同じ。S-17 の分は、画面設計.md v1.17 の20章、画面一覧.md v1.5 の2章・4章・7章、画面レイアウト.md v1.4、API設計.md v1.10 の3.8、メッセージ一覧.md v2.5 |
 
 ## 1. 概要
 
@@ -29,11 +29,12 @@
 
 ### 1.2 画面一覧
 
-写したもと：画面一覧.md v1.5 の2章（S-17 は、その詳細設計の工程で足す）
+写したもと：画面一覧.md v1.5 の2章
 
 | ID | 名前 | URL | 使う人 | スマートフォン優先 | 詳細設計 |
 |---|---|---|---|---|---|
 | S-16 | 権限一覧 | /roles | 総務（権限を見る） | いいえ | [S-16_権限一覧.md](S-16_権限一覧.md) |
+| S-17 | 権限登録・編集 | /roles/new、/roles/{権限のID}/edit | 総務（権限を管理する） | いいえ | [S-17_権限登録・編集.md](S-17_権限登録・編集.md) |
 
 ### 1.3 業務のルール
 
@@ -148,7 +149,7 @@ H-03 で足す共通部品（common。足すことは 2026-12-25 に人が決め
 
 ### 2.2 Client
 
-S-16 の分を書く（S-17 の分は、その詳細設計の工程で足す）。
+S-16・S-17 の分を書く。
 
 | ファイル | 役割 | 使う画面 |
 |---|---|---|
@@ -160,6 +161,13 @@ S-16 の分を書く（S-17 の分は、その詳細設計の工程で足す）�
 | src/common/components/menuItems.ts（1行足す） | メニュー「権限一覧」 | S-16 |
 | tests/role/role-list.spec.ts | 画面のテスト | S-16 |
 | tests/page-map.txt（1行足す） | 画面とテストの対応表（CLAUDE.md 6章） | S-16 |
+| src/features/role/pages/RoleFormPage.tsx | 画面（登録・編集） | S-17 |
+| src/features/role/components/RoleForm.tsx・PermissionCheckboxGroups.tsx・roleFormValues.ts | 入力欄、権限項目のチェック、入力の値の扱い | S-17 |
+| src/features/role/api.ts（足す：getPermissions・getRole・createRole・updateRole・deleteRole） | API の呼び出し | S-17 |
+| src/features/role/types.ts（足す：PermissionResponse・RoleDetailResponse・RoleCreateRequest・RoleUpdateRequest） | API で受け渡す値の型 | S-17 |
+| src/routes.tsx（2行足す） | URL と画面の対応 | S-17 |
+| tests/role/role-form.spec.ts | 画面のテスト | S-17 |
+| tests/page-map.txt（S-17 の行を足し、role-form.spec.ts と role-list.spec.ts を並べる。S-16 の行にも role-form.spec.ts を足す） | 画面とテストの対応表 | S-17 |
 
 ### 2.3 足す Enum（common.constant）
 
@@ -199,7 +207,7 @@ H-05 で足す共通部品（common。足すことは 2026-12-25 にもう1人�
 | 1 | common に足す | common.validation に `@RoleExists`（RoleExistsCheck）を足す | common（もう1人と共有） | 実装の前に、もう1人に伝え、その部品だけの小さな MR を先に main に入れる。詳細設計 common.md 5章の一覧にも1行足し、同じ MR に入れる（CLAUDE.md 9章）。H-03〜H-05・G-03・G-04 も同じ部品を使う |
 | 2 | 同じテーブルを読む | role_permissions・roles・permissions を、ログイン中の人の権限項目を作る処理が読んでいる | common.security（LoginUserInfoAssembler。A-03） | 読むだけなので、対応なし。権限項目の持ち方（テーブルの形）を変えるときは、ここも直す |
 | 3 | 同じ形にそろえる | 権限項目のコードの並び順（permissions.sort_order）を、H-01（含む権限項目）・H-06（権限項目の一覧）と同じにする | api.role（H-01・H-06） | H-06 は、同じ順にそろえた（H-06 の5章 No.1）。H-01 も、同じ順にそろえた（H-01 の5章 No.2） |
-| 4 | この API を使う画面 | S-17（編集）が、H-02 の返す値（H-02 の3章の形）と H-06 の返す値（H-06 の3章の形。code・name・group）をつないで、チェックを付ける。「説明」は name で足りる扱い（H-06 の12章の No.1） | role の画面（S-17。これから作る） | 返す値の形を変えるときは、使っている画面も直す |
+| 4 | この API を使う画面 | S-17（編集）が、H-02 の返す値（H-02 の3章の形）と H-06 の返す値（H-06 の3章の形。code・name・group）をつないで、チェックを付ける。「説明」は name で足りる扱い（H-06 の12章の No.1） | role の画面（S-17） | 返す値の形を変えるときは、使っている画面も直す |
 | 5 | Flyway・Enum | 変更なし | ― | 対応なし |
 | 6 | dao に足す | UserCustomMapper#countGroupByRoleId と dao.entity.custom.RoleUserCount を足す。UserCriteria（ユーザの担当と共有）にメソッドを1つ足す | dao・dao.criteria（もう1人と共有） | 実装の前に、もう1人に伝える（CLAUDE.md 9章） |
 | 7 | この API を使う画面 | S-16・S-14・S-15 が、H-01 の返す値（H-01 の3章の形）を使う | role の S-16、user の S-14・S-15 | 返す値の形を変えるときは、使っている画面も直す |
@@ -214,6 +222,8 @@ H-05 で足す共通部品（common。足すことは 2026-12-25 にもう1人�
 | 16 | dao に足す | RoleCriteria に `markDeleted`、UserCriteria（ユーザの担当と共有）に `countByRoleId` を足す | dao.criteria（もう1人と共有） | 2026-12-25 にもう1人と相談済み。`countByRoleId` は共通部品の小さな MR で先に入れ、`markDeleted` は実装の MR で足す（CLAUDE.md 9章） |
 | 17 | common に足す | common.validation に `@RoleNotDefault`・`@RoleNotInUse` を足し、errormessage.properties に E00072・E00073 を足す | common（もう1人と共有） | 足すことは 2026-12-25 にもう1人と相談済み。その部品だけの小さな MR を先に main に入れる。詳細設計 common.md 5章の一覧にも足す（CLAUDE.md 9章） |
 | 18 | 直しが要る | G-03 は、users に付ける権限の行（指定された権限でも一般社員の権限でも）を FOR SHARE で読んでから、users に足す形に直す。直さないと、削除と同時の登録で、削除済みの権限を持つユーザができる。I-01 は、最初に順番の行を押さえ、そのあとで使うほかの権限の行を押さえる（H-05 の8章） | api.user（G-03。もう1人が作った機能）、api.importer（I-01） | 直すことは 2026-12-25 に人が決め、もう1人に相談した（こちらで直す）。障害 ZPOP-471 として、詳細設計の修正の MR（ZPOP-472）とコードの直しを出し、H-05 の実装より先に main に入れる |
+| 19 | S-16 のテストとの関係 | tests/role/role-list.spec.ts は、S-16 から /roles/new・/roles/{id}/edit に移って戻ることを確かめている。S-17 を足すと、移った先が「ページが見つかりません。」ではなく S-17 になり、H-02・H-06 が呼ばれる | role の S-16（テスト） | page-map.txt の S-17 の行に role-list.spec.ts も並べ、S-16 の行には role-form.spec.ts を足して（保存・削除のあとに S-16 に移るため）、MR のチェックで確かめる。落ちたら、S-16 の確かめる中身は変えずに直す |
+| 20 | 保存のあとに、ログイン中の人を読み直す | S-17 は、common/auth の getMe・setMe を使う（common は変えない） | common.auth | 対応なし |
 
 ## 4. 設計書にない判断
 
@@ -235,3 +245,4 @@ H-05 で足す共通部品（common。足すことは 2026-12-25 にもう1人�
 | v1.9 | 2026-12-25 | H-05 の分を足した（ZPOP-301。版・Jira・状態、1.1、1.3、2.1、3章の No.9・12・15〜18、4章） |
 | v1.10 | 2026-12-25 | ZPOP-472：3章の No.18 の、G-03 の直しの進め方を直した |
 | v1.11 | 2026-12-25 | H-05 の実装の前の、common の小さな作業：2.1 と 3章の No.16・17 を、もう1人と相談済みに直した |
+| v1.12 | 2026-12-31 | S-17 の分を足した（ZPOP-385。版・Jira・状態、1.2、2.2、3章の No.4・19・20） |
