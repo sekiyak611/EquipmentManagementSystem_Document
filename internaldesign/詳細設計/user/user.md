@@ -2,10 +2,10 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.7 2026-12-25 |
-| Jira | ZPOP-93（サブタスク：[詳細設計] ZPOP-281。G-07 の分）、ZPOP-87（サブタスク：[詳細設計] ZPOP-257。G-01 の分）、ZPOP-89（サブタスク：[詳細設計] ZPOP-265。G-03 の分）、ZPOP-88（サブタスク：[詳細設計] ZPOP-261。G-02 の分）、ZPOP-92（サブタスク：[詳細設計] ZPOP-277。G-06 の分） |
-| 状態 | 作成中（G-07・G-01・G-02・G-03・G-06 の分だけ。G-04・G-05・I-01 と、画面（S-14・S-15）は、それぞれの詳細設計の工程で足す） |
-| もとにした設計書 | 機能一覧.md v1.4 の4章（F-12・F-13・F-18〜F-20）・6章・8章、API設計.md v1.8 の2.3・2.4・3.7、画面設計.md v1.14 の9・11・13・17・18章、データ設計.md v1.1 の2章・5.1・5.2・5.7・5.8。G-06 は、画面設計 v1.17 の9章の⑧・18章、インターフェース仕様書.md v1.5 の3章、データ設計 v1.2 の5.8 |
+| 版 | v1.8 2027-01-01 |
+| Jira | ZPOP-93（サブタスク：[詳細設計] ZPOP-281。G-07 の分）、ZPOP-87（サブタスク：[詳細設計] ZPOP-257。G-01 の分）、ZPOP-89（サブタスク：[詳細設計] ZPOP-265。G-03 の分）、ZPOP-88（サブタスク：[詳細設計] ZPOP-261。G-02 の分）、ZPOP-92（サブタスク：[詳細設計] ZPOP-277。G-06 の分）、ZPOP-100（サブタスク：[詳細設計] ZPOP-309。I-01 の分） |
+| 状態 | 作成中（G-07・G-01・G-02・G-03・G-06・I-01 の分だけ。G-04・G-05 と、画面（S-14・S-15）は、それぞれの詳細設計の工程で足す） |
+| もとにした設計書 | 機能一覧.md v1.4 の4章（F-12・F-13・F-18〜F-20）・6章・8章、API設計.md v1.8 の2.3・2.4・3.7、画面設計.md v1.14 の9・11・13・17・18章、データ設計.md v1.1 の2章・5.1・5.2・5.7・5.8。G-06 は、画面設計 v1.17 の9章の⑧・18章、インターフェース仕様書.md v1.5 の3章、データ設計 v1.2 の5.8。I-01 は、API設計 v1.11 の3.9・4.9、画面設計 v1.18 の21章、データ設計 v1.2 の5.1・5.2、機能一覧 v1.4 の F-16 |
 
 ## 1. 概要
 
@@ -20,9 +20,11 @@ G-01 は、F-12（ユーザ一覧）で、ユーザを探して一覧にする A
 
 G-06 は、F-13 の「パスワード設定用のリンクの送り直し」の API（総務。権限項目「ユーザを編集する」）。
 
+I-01 は、F-16（移行）の、今のExcelのユーザを CSV でまとめて登録する API（総務。権限項目「ユーザを登録する」）。パスワード設定用のリンクは送らない。
+
 ### 1.1 API一覧
 
-写したもと：API設計.md v1.8 の3.7。このファイルには、詳細設計を書いた API だけを載せる（G-04・G-05・I-01 は、それぞれの詳細設計の工程で足す）。
+写したもと：API設計.md v1.8 の3.7（I-01 の行は v1.11 の3.9）。このファイルには、詳細設計を書いた API だけを載せる（G-04・G-05 は、それぞれの詳細設計の工程で足す）。
 
 | ID | 操作 | URL | 内容 | 権限項目 | 画面 | パッケージ（クラス名の頭） | 詳細設計 |
 |---|---|---|---|---|---|---|---|
@@ -31,10 +33,11 @@ G-06 は、F-13 の「パスワード設定用のリンクの送り直し」の 
 | G-03 | POST | /api/users | ユーザを登録する（ユーザID userCode・氏名・メールアドレス・権限を受け取る）。パスワード設定用のリンクをDMで送る | USER_CREATE（権限 roleId を入れるときは PERMISSION_MANAGE も） | S-15 | api.user.entry.item（UserEntryItem） | [G-03_ユーザを登録する.md](G-03_ユーザを登録する.md) |
 | G-06 | POST | /api/users/{ユーザのID}/password-link | パスワード設定用のリンクを送り直す | USER_UPDATE | S-15 | api.user.update.itempassword（UserUpdateItemPassword） | [G-06_パスワード設定用のリンクを送り直す.md](G-06_パスワード設定用のリンクを送り直す.md) |
 | G-07 | GET | /api/users/options | 借用者を選ぶための候補（ID・氏名・メールアドレスだけ）を、氏名かメールアドレスで探す | LOAN_MANAGE | S-08、S-10のダイアログ | api.user.search.itemlist（UserSearchItemList） | [G-07_借用者の候補を探す.md](G-07_借用者の候補を探す.md) |
+| I-01 | POST | /api/imports/users | ユーザのCSVを取り込む | USER_CREATE | S-18 | api.user.importer.item（UserImporterItem） | [I-01_ユーザのCSV取り込み.md](I-01_ユーザのCSV取り込み.md) |
 
 ### 1.2 画面一覧
 
-なし（G-07・G-01・G-02・G-03・G-06 は API だけ。S-14・S-15 は、画面の詳細設計の工程で足す。G-07 を使う S-08・S-10 のダイアログは、equipment.management の画面の詳細設計で書く）
+なし（G-07・G-01・G-02・G-03・G-06・I-01 は API だけ。S-14・S-15・S-18 は、画面の詳細設計の工程で足す。G-07 を使う S-08・S-10 のダイアログは、equipment.management の画面の詳細設計で書く）
 
 ### 1.3 業務のルール
 
@@ -56,8 +59,9 @@ G-06 は、F-13 の「パスワード設定用のリンクの送り直し」の 
 | R-12 | DMを送れなくても、登録は取り消さない。送れなかったことは、画面に知らせる（送り直しは G-06）。 | 画面設計 18章 |
 | R-13 | ユーザ1人を返す G-02 は、「ユーザを見る」（USER_VIEW）か「ユーザを編集する」（USER_UPDATE）のどちらかを持つ人が呼べる（S-15 の編集を開ける人が、中の読み込みで 403 にならないように）。返すのは、id・userCode・name・email・roleId・version だけ。 | API設計 3.7（v1.5 の履歴）、画面設計 18章 |
 | R-14 | パスワード設定用のリンクの送り直し（G-06）：「ユーザを編集する」（USER_UPDATE）を持つ人が、削除されていないユーザに送る。前のリンクは無効になる。今のパスワードは、本人が新しいパスワードを決めるまで変わらない。DM は、総務が送ったときの文（用途 RESEND。30分） | 画面設計 18章・9章の⑧ |
+| R-15 | ユーザの一括登録（I-01）：1行でもエラーがあれば、何も登録しない。「権限を管理する」を持たない人の取り込みは、全員が一般社員。DM は送らず、パスワード設定用のリンクも作らない | 画面設計 21.1、機能一覧 F-16 |
 
-G-07 で使うのは R-1〜R-4。G-01 で使うのは R-1・R-3・R-5〜R-7。G-02 で使うのは R-1・R-3（保存してある小文字のメールアドレスをそのまま返す）・R-13。G-03 で使うのは R-1・R-3・R-8〜R-12。G-06 で使うのは R-1・R-14。ほかのユーザの API（G-04・G-05）で使うルールは、それぞれの詳細設計の工程で足す。
+G-07 で使うのは R-1〜R-4。G-01 で使うのは R-1・R-3・R-5〜R-7。G-02 で使うのは R-1・R-3（保存してある小文字のメールアドレスをそのまま返す）・R-13。G-03 で使うのは R-1・R-3・R-8〜R-12。G-06 で使うのは R-1・R-14。I-01 で使うのは R-1・R-3・R-8〜R-10・R-15（R-11・R-12 は使わない）。ほかのユーザの API（G-04・G-05）で使うルールは、それぞれの詳細設計の工程で足す。
 
 ### 1.4 定期実行
 
@@ -65,11 +69,11 @@ G-07 で使うのは R-1〜R-4。G-01 で使うのは R-1・R-3・R-5〜R-7。G-
 
 ## 2. クラス・ファイル構成
 
-パッケージの頭の `jp.co.highjunk.equipment` は省いて書く。名前の付け方は CLAUDE.md 5章の命名規則。G-07・G-01・G-02・G-03・G-06（Server）の分を書く。
+パッケージの頭の `jp.co.highjunk.equipment` は省いて書く。名前の付け方は CLAUDE.md 5章の命名規則。G-07・G-01・G-02・G-03・G-06・I-01（Server）の分を書く。I-01 は、api.user.importer.item の中を controller・service・validator・model に分ける。
 
 ### 2.1 Server
 
-API ごとのパッケージ（api.user の下。その中を controller・service・model に分ける。G-07・G-01 は業務チェックがないので validator は作らない。G-03 だけ validator を作る。CLAUDE.md 4.1）
+API ごとのパッケージ（api.user の下。その中を controller・service・model に分ける。G-07・G-01 は業務チェックがないので validator は作らない。validator を作るのは G-03 と I-01。CLAUDE.md 4.1）
 
 | パッケージ | クラス・ファイル | 役割 | 使う API |
 |---|---|---|---|
@@ -106,6 +110,11 @@ API ごとのパッケージ（api.user の下。その中を controller・servi
 | 〃 | UserUpdateItemPasswordServiceInDto | G-06 で Service に渡す値（id（`@UserExists`）・loginUserId） | G-06 |
 | api.user.update.itempassword.model | UserUpdateItemPasswordRestOutDto | G-06 で返す値（dmSent） | G-06 |
 | （テスト）api.user.update.itempassword | UserUpdateItemPasswordApiTest・UserUpdateItemPasswordLockTest | G-06 のテスト | G-06 |
+| api.user.importer.item.controller | UserImporterItemController・UserImporterItemRestInDto | I-01 の入口。`@PreAuthorize("hasAuthority('USER_CREATE')")`。ファイルのチェック（`@CsvFile`） | I-01 |
+| api.user.importer.item.service | UserImporterItemService（interface）・UserImporterItemServiceImpl・UserImporterItemServiceInDto | CSV を読み、権限の行を押さえ、チェックして、users に足す（`@Transactional`） | I-01 |
+| api.user.importer.item.validator | UserImporterItemValidator・UserImporterItemValidatorDto | 行ごとのチェック | I-01 |
+| api.user.importer.item.model | UserImporterItemRestOutDto | I-01 で返す値（createdCount） | I-01 |
+| （テスト）api.user.importer.item | UserImporterItemApiTest・UserImporterItemLockTest | I-01 のテスト | I-01 |
 
 使う dao（MyBatis Generator が作ったものは使わない。手で書くものを足す）
 
@@ -119,6 +128,7 @@ API ごとのパッケージ（api.user の下。その中を controller・servi
 | dao.criteria | UserCriteria に `existsByUserCode`・`insert`、RoleCriteria に `findDefault` を足す（criteria.md v1.10） | 重なり（ユーザID）の確かめ、users の追加、一般社員の権限（is_default）の読み込み。`UserMapper#insertSelective`・`countByExample`、`RoleMapper#selectByExample` を使う（ここまでは、手で書く Mapper を使わない。手で書く分は次の行）。**user_code が UserMapper・User に入っていること（ZPOP-449）が前提** | G-03 |
 | dao.criteria・dao.mapper.custom | RoleCriteria に `findIdByIdForShare`、RoleCustomMapper に `selectIdForShare` を足す（criteria.md v1.17。ZPOP-471） | users に付ける権限の行を、足し終わるまで押さえる（FOR SHARE）。RoleCustomMapper は H-04 の実装で作るので、そのマージが前提 | G-03 |
 | dao.criteria | UserCriteria に `existsById` を足す（criteria.md v1.11） | ユーザがいて削除されていないかの確かめ（`@UserExists`）。`UserMapper#countByExample` を使う（手で書く Mapper は足さない）。`findById` は今あるもの。**user_code が UserMapper・User に入っていること（ZPOP-449）が前提** | G-02 |
+| dao.criteria | UserCriteria に `listByUserCodes`・`listByEmails` を足す（criteria.md v1.22） | 取り込むユーザID・メールアドレスのうち、使われているものをまとめて読む。`UserMapper#selectByExample` を使う（手で書く Mapper は足さない） | I-01 |
 
 足す共通部品（common）・チェック用アノテーション：G-02 は、common.validation に `UserExists`（中身は `UserExistsCheck`。`UserCriteria#existsById`。G-04〜G-06 も使う予定。G-02 の12章 No.2）を足す（G-03 の3クラスと同じ、先に出す小さな別の作業。3章 No.16）。G-03 は、common.validation に `UserCodeNotDuplicated`（中身は `UserCodeNotDuplicatedCheck`。`UserCriteria#existsByUserCode`）・`UserEmailNotDuplicated`（`UserEmailNotDuplicatedCheck`。`UserCriteria#findByEmail`）と、同時に登録されて重複禁止に当たった例外を入力欄のエラーに変える `UserChecks` を足す（G-03 の12章の No.8。G-04 の email の重なりも使う予定）。**common の追加なので、2人で相談し、その変更だけの小さな作業にして、先に main に入れる**（3章 No.12-2。G-03 の12章 No.17）。G-01・G-07 は、keyword の LIKE の特別な文字を打ち消す部品を、common.text から使う（G-01 の12章の No.5。部品は `common.text.LikeEscaper` としてマージ済み。G-07 も同じ部品を使う（G-07 の12章 No.5）。C-01 の `escapeLike` を直す範囲は、C-01 側の作業で2人が決める）。それ以外はなし。G-06 は、用途 `PasswordLinkPurpose.RESEND` を足し、`PasswordLinkIssuer` の期限の選び方に加える（先に出す小さな別の作業。3章 No.20）。
 
@@ -147,6 +157,8 @@ API ごとのパッケージ（api.user の下。その中を controller・servi
 | common.passwordlink.PasswordLinkIssuer（PasswordLinkPurpose.RESEND。**足す**） | G-06 が、パスワード設定用のリンクを作る（common.md 3.14） |
 | common.slack.SlackSender | G-06 が、DM を送る（common.md 3.13。`@Transactional` の外） |
 | common.validation.UserExists・ServiceInDtoChecker | G-06 が、ユーザがいて削除されていないかを確かめる（404） |
+| common.csv.CsvReader・common.validation.CsvFile | I-01 が、CSV のファイルのチェックと読み込みに使う（common.md 3.25。すでにある） |
+| common.text.TextInputs・common.validation.UserChecks・UserCodeNotDuplicated.MESSAGE・UserEmailNotDuplicated.MESSAGE | I-01 が、値の直しと、行のエラーの文に使う（すでにある） |
 
 ## 3. ほかのまとまりへの影響
 
@@ -176,10 +188,14 @@ API ごとのパッケージ（api.user の下。その中を controller・servi
 | 21 | 画面を直す | S-03 の見出しを、用途が RESEND のときも「パスワードの設定」にする（画面の型 `PasswordLinkPurpose`、テストの道具 `tests/support/passwordLink.ts`、`tests/auth/password-set.spec.ts` にも足す） | Client の features/auth（S-03） | 画面設計・S-03 の詳細設計は直した。コードは、G-06 の実装とあわせて、小さな MR で直す |
 | 22 | この API を使う画面 | S-15（編集）の「パスワード設定のリンクを送る」が、`dmSent` で文を出し分ける（画面設計 18章）。押す前の確認の窓の文は、設計書にない | S-15（これから作る） | 画面の詳細設計で、確認の窓の文を人と決める |
 | 23 | ほかの API の作り | G-04・G-05 は、users の行を先に押さえる作りにする（G-06 の8章の組み合わせの前提）。G-04 でメールアドレスを変えてから G-06 で送ると、リンクは新しいアドレスの人に届く | G-04・G-05（これから設計する） | G-04・G-05 の詳細設計で確かめる |
+| 24 | common に足す（先に出す別の作業） | errormessage.properties に E00100〜E00103、ApiMessages に一括登録の行のエラーの全体の文（E00104）を足し、CsvErrorException に文を渡せるようにする（I-01 の13章） | common・resources（もう1人と共有） | 2人で相談し、その変更だけの小さな作業にして、先に main に入れる（CLAUDE.md 9章） |
+| 25 | dao.criteria に足す | `UserCriteria` に `listByUserCodes`・`listByEmails` を足す（criteria.md v1.22） | dao.criteria（もう1人と共有） | 実装の MR で足す。足すだけで、もう1人に伝える |
+| 26 | 行を押さえる順番 | I-01 は、すべての権限の行を FOR UPDATE で押さえる（順番の行を最初に）。そのあいだ、G-03・H-03・H-04・H-05 は待つ。H-03 は、最初に順番の行を押さえるように直す。G-03 の8章の「I-01 は権限の行を FOR UPDATE しないこと」とは違う（理由は I-01 の8章）。G-03 の8章の「G-03 と H-03 は、権限の行を使わないので待ち合わない」も古くなった（H-03 v1.3 で、順番の行を FOR SHARE で押さえる。共有ロックどうしは待たないが、間に FOR UPDATE を待つ処理があると、後ろに並ぶ） | G-03、api.role（H-03・H-04・H-05） | H-03 の設計は直した。コードは I-01 の実装の前に直す。G-03 の2つの文は、次に G-03 を直すときに合わせる |
+| 27 | この API を使う画面 | S-18 は、行のエラーを、行番号と理由で出す（管理番号の列はない） | S-18（これから作る） | 画面の詳細設計で書く |
 
 ## 4. 設計書にない判断
 
-なし（G-07 の判断は、[G-07_借用者の候補を探す.md](G-07_借用者の候補を探す.md) の12章、G-01 の判断は、[G-01_ユーザを探す.md](G-01_ユーザを探す.md) の12章、G-03 の判断は、[G-03_ユーザを登録する.md](G-03_ユーザを登録する.md) の12章、G-02 の判断は、[G-02_ユーザ1人を返す.md](G-02_ユーザ1人を返す.md) の12章、G-06 の判断は、[G-06_パスワード設定用のリンクを送り直す.md](G-06_パスワード設定用のリンクを送り直す.md) の12章）
+なし（I-01 の判断は、[I-01_ユーザのCSV取り込み.md](I-01_ユーザのCSV取り込み.md) の12章、G-07 の判断は、[G-07_借用者の候補を探す.md](G-07_借用者の候補を探す.md) の12章、G-01 の判断は、[G-01_ユーザを探す.md](G-01_ユーザを探す.md) の12章、G-03 の判断は、[G-03_ユーザを登録する.md](G-03_ユーザを登録する.md) の12章、G-02 の判断は、[G-02_ユーザ1人を返す.md](G-02_ユーザ1人を返す.md) の12章、G-06 の判断は、[G-06_パスワード設定用のリンクを送り直す.md](G-06_パスワード設定用のリンクを送り直す.md) の12章）
 
 ## 変更履歴
 
@@ -193,3 +209,4 @@ API ごとのパッケージ（api.user の下。その中を controller・servi
 | v1.5 | 2026-12-19 | G-02 の分を足した（ZPOP-88。ZPOP-261）。1.1・1.2・1.3（R-13）・2.1・2.2・2.4・3章（No.10・11 の直しと No.16〜18）・4章 |
 | v1.6 | 2026-12-25 | ZPOP-471（ZPOP-472）：G-03 の直しに合わせて、dao に足すものと、3章の No.15 を直した |
 | v1.7 | 2026-12-25 | G-06 の分を足した（ZPOP-92。ZPOP-277）。1章・1.1・1.2・1.3（R-14）・2.1・2.2・2.4・3章（No.20〜23）・4章。v1.6 と3章の No.19 は、先に出した G-03 の直しの MR の分 |
+| v1.8 | 2027-01-01 | I-01 の分を足した（ZPOP-100。ZPOP-309）。1章・1.1・1.3（R-15）・2.1・2.4・3章（No.24〜27）・4章 |
