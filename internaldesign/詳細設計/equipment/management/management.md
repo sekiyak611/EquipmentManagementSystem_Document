@@ -2,10 +2,10 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v2.18 2026-12-28 |
-| Jira | ZPOP-68（C-01）、ZPOP-69（C-02）、ZPOP-70（C-03）、ZPOP-73（C-06）、ZPOP-72（C-05）、ZPOP-109（S-07）、ZPOP-71（C-04）、ZPOP-111（S-09）。C-07（ZPOP-74）、C-08（ZPOP-75）、S-08（ZPOP-110）。D-01（ZPOP-76）、D-02（ZPOP-77）、D-03（ZPOP-78）。S-10（ZPOP-112。ZPOP-357）、E-01（ZPOP-79）、E-02（ZPOP-80。ZPOP-229） |
+| 版 | v2.19 2026-12-31 |
+| Jira | ZPOP-68（C-01）、ZPOP-69（C-02）、ZPOP-70（C-03）、ZPOP-73（C-06）、ZPOP-72（C-05）、ZPOP-109（S-07）、ZPOP-71（C-04）、ZPOP-111（S-09）。C-07（ZPOP-74）、C-08（ZPOP-75）、S-08（ZPOP-110）。D-01（ZPOP-76）、D-02（ZPOP-77）、D-03（ZPOP-78）。S-10（ZPOP-112。ZPOP-357）、E-01（ZPOP-79）、E-02（ZPOP-80。ZPOP-229）。S-11（ZPOP-113。ZPOP-361） |
 | 状態 | 作成中 |
-| もとにした設計書 | 機能一覧.md v1.0 の1章・4章（F-05〜F-07・F-09）（C-02 は v1.3 の13章）、API設計.md v1.2 の2.3〜2.5・3.3・4.8（C-02 は v1.6）、画面設計.md v1.3 の10〜12章（S-07 は v1.11 の10章）、画面一覧.md v1.0 の2章・7章（S-07・S-08 は v1.4）、データ設計.md v1.0 の2章・5.1・5.3・5.5〜5.7・6章（C-05 は、API設計.md v1.7 の2.4.1・3.3、画面設計.md v1.12 の11章、メッセージ一覧.md v2.0 の3章、データ設計.md v1.1）。S-09 は、画面設計.md v1.13 の12章、画面一覧.md v1.5 の2章・7章、画面レイアウト.md v1.3、メッセージ一覧.md v2.1 の3章（S-09）。C-04 は、API設計.md v1.7 の2.7・3.3、画面設計.md v1.12 の12章、メッセージ一覧.md v2.0 の3章（S-09）、データ設計.md v1.1 の5.6・5.7。C-07 は、API設計.md v1.8 の2.3〜2.7・3.3、画面設計.md v1.13 の11章・13章、機能一覧.md v1.4 の5章、データ設計.md v1.1 の5.7、メッセージ一覧.md v2.1 の3章（S-08）・4章。C-08 は、API設計.md v1.8 の2.3〜2.7・3.3、画面設計.md v1.13 の11章・13章、機能一覧.md v1.4 の5章、データ設計.md v1.1 の5.7、メッセージ一覧.md v2.1 の3章（S-08）・4章。S-08 は、画面設計.md v1.13 の1章・11章・13章・22章、画面一覧.md v1.5 の2章・4章・7章、画面レイアウト.md v1.3、メッセージ一覧.md v2.1 の3章（S-08）、機能一覧.md v1.4 の4章・5章・13章、データ設計.md v1.1 の5.7、権限の対応表.md v1.2、API設計.md v1.8 の2.4.1・3.7。D-01 は、API設計.md v1.8 の2.3〜2.5・3.4・7章、画面設計.md v1.15 の13章、機能一覧.md v1.4 の4章（F-20）・5章、データ設計.md v1.1 の2章・5.1・5.7、メッセージ一覧.md v2.3 の4章。D-02 は、API設計.md v1.8 の2.3・2.4・2.7・3.4・7章、画面設計.md v1.15 の13章、機能一覧.md v1.4 の4章（F-20）・5章、データ設計.md v1.1 の2章・5.7、メッセージ一覧.md v2.3 の3章（S-10）・4章。D-03 は、API設計.md v1.8 の2.3・2.4・3.4・7章、画面設計.md v1.15 の13章、機能一覧.md v1.4 の4章（F-20）・5章、データ設計.md v1.1 の2章・5.7、メッセージ一覧.md v2.3 の3章（S-10）・4章。S-10 は、画面設計.md v1.15 の13章・22章、画面一覧.md v1.5 の2章・4章・5章・7章、画面レイアウト.md v1.3 の S-10、権限の対応表.md v1.2。E-01 は、API設計 v1.8、画面設計 v1.16 の14章、インターフェース仕様書 v1.4 の4章。E-02 は、API設計.md v1.10 の3.5・4.9、画面設計.md v1.17 の14章、機能一覧.md v1.4 の F-09、インターフェース仕様書.md v1.5 の4章 |
+| もとにした設計書 | 機能一覧.md v1.0 の1章・4章（F-05〜F-07・F-09）（C-02 は v1.3 の13章）、API設計.md v1.2 の2.3〜2.5・3.3・4.8（C-02 は v1.6）、画面設計.md v1.3 の10〜12章（S-07 は v1.11 の10章）、画面一覧.md v1.0 の2章・7章（S-07・S-08 は v1.4）、データ設計.md v1.0 の2章・5.1・5.3・5.5〜5.7・6章（C-05 は、API設計.md v1.7 の2.4.1・3.3、画面設計.md v1.12 の11章、メッセージ一覧.md v2.0 の3章、データ設計.md v1.1）。S-09 は、画面設計.md v1.13 の12章、画面一覧.md v1.5 の2章・7章、画面レイアウト.md v1.3、メッセージ一覧.md v2.1 の3章（S-09）。C-04 は、API設計.md v1.7 の2.7・3.3、画面設計.md v1.12 の12章、メッセージ一覧.md v2.0 の3章（S-09）、データ設計.md v1.1 の5.6・5.7。C-07 は、API設計.md v1.8 の2.3〜2.7・3.3、画面設計.md v1.13 の11章・13章、機能一覧.md v1.4 の5章、データ設計.md v1.1 の5.7、メッセージ一覧.md v2.1 の3章（S-08）・4章。C-08 は、API設計.md v1.8 の2.3〜2.7・3.3、画面設計.md v1.13 の11章・13章、機能一覧.md v1.4 の5章、データ設計.md v1.1 の5.7、メッセージ一覧.md v2.1 の3章（S-08）・4章。S-08 は、画面設計.md v1.13 の1章・11章・13章・22章、画面一覧.md v1.5 の2章・4章・7章、画面レイアウト.md v1.3、メッセージ一覧.md v2.1 の3章（S-08）、機能一覧.md v1.4 の4章・5章・13章、データ設計.md v1.1 の5.7、権限の対応表.md v1.2、API設計.md v1.8 の2.4.1・3.7。D-01 は、API設計.md v1.8 の2.3〜2.5・3.4・7章、画面設計.md v1.15 の13章、機能一覧.md v1.4 の4章（F-20）・5章、データ設計.md v1.1 の2章・5.1・5.7、メッセージ一覧.md v2.3 の4章。D-02 は、API設計.md v1.8 の2.3・2.4・2.7・3.4・7章、画面設計.md v1.15 の13章、機能一覧.md v1.4 の4章（F-20）・5章、データ設計.md v1.1 の2章・5.7、メッセージ一覧.md v2.3 の3章（S-10）・4章。D-03 は、API設計.md v1.8 の2.3・2.4・3.4・7章、画面設計.md v1.15 の13章、機能一覧.md v1.4 の4章（F-20）・5章、データ設計.md v1.1 の2章・5.7、メッセージ一覧.md v2.3 の3章（S-10）・4章。S-10 は、画面設計.md v1.15 の13章・22章、画面一覧.md v1.5 の2章・4章・5章・7章、画面レイアウト.md v1.3 の S-10、権限の対応表.md v1.2。E-01 は、API設計 v1.8、画面設計 v1.16 の14章、インターフェース仕様書 v1.4 の4章。E-02 は、API設計.md v1.10 の3.5・4.9、画面設計.md v1.17 の14章、機能一覧.md v1.4 の F-09、インターフェース仕様書.md v1.5 の4章。S-11 は、画面設計.md v1.17 の1章・14章・22章、画面一覧.md v1.5 の2章・4章・7章、API設計.md v1.10 の2.3・2.4・2.6・3.5・4.9、メッセージ一覧.md v2.5、権限の対応表.md v1.2 |
 
 ## 1. 概要
 
@@ -43,6 +43,7 @@
 | S-08 | 備品詳細 | /equipment/:id（画面一覧 2章の案のとおり） | 社員全員（ログイン中なら全員。ボタンごとに権限項目） | いいえ（PC を前提に、スマートフォンでも崩れない。貸出履歴は、PC では表、スマートフォンでは1件ずつのカード。2026-12-16 に人が決めた） | [S-08_備品詳細.md](S-08_備品詳細.md) |
 | S-09 | 備品登録・編集 | /equipment/new（登録）、/equipment/:id/edit（編集）（画面一覧 2章の案のとおり） | 総務（登録は EQUIPMENT_CREATE、編集は EQUIPMENT_UPDATE） | いいえ（PCだけ） | [S-09_備品登録・編集.md](S-09_備品登録・編集.md) |
 | S-10 | 貸出履歴 | /loans（画面一覧 2章の案のとおり） | 総務（LOAN_HISTORY_VIEW。「修正」「取り消し」は LOAN_MANAGE） | いいえ（PC を前提に、スマートフォンでも崩れない。広い表は横にスクロール） | [S-10_貸出履歴.md](S-10_貸出履歴.md) |
+| S-11 | 最終確認日の一括更新 | /equipment/confirm（画面一覧 2章の案のとおり） | 総務（CONFIRM_CSV） | いいえ（PCだけ） | [S-11_最終確認日の一括更新.md](S-11_最終確認日の一括更新.md) |
 
 ### 1.3 業務のルール
 
@@ -173,7 +174,7 @@ E-02 で使うのは R-1・R-10・R-23。
 
 ### 2.2 Client
 
-S-07・S-08・S-09・S-10 の分を書く。フォルダは src/features/equipment/management/、テストは tests/equipment/management/。
+S-07・S-08・S-09・S-10・S-11 の分を書く。フォルダは src/features/equipment/management/、テストは tests/equipment/management/。
 
 | ファイル | 役割 | 使う画面 |
 |---|---|---|
@@ -192,6 +193,11 @@ S-07・S-08・S-09・S-10 の分を書く。フォルダは src/features/equipme
 | components/LoanHistorySearchForm.tsx・LoanHistoryTable.tsx・LoanEditDialog.tsx・loanHistoryConditions.ts・loanHistoryDisplay.ts | 探す条件、表、修正のダイアログ、探す条件の型と URL との変換、表の表示の決まりと修正の入力チェック。借用者を選ぶ入力欄は、S-08 の BorrowerSelect.tsx を使う | S-10 |
 | api.ts・types.ts（S-10 の分） | getLoanHistory（D-01）・updateLoanHistory（D-02）・deleteLoanHistory（D-03）と、その型。getUserOptions（G-07）は、S-08 のものを使う | S-10 |
 | （共有）routes.tsx・common/components/menuItems.ts（S-10 の分） | `/loans` の1行、メニュー「貸出履歴」（LOAN_HISTORY_VIEW）の1行を足す（実装の前に相手に伝える） | S-10 |
+| pages/ConfirmationUpdatePage.tsx | S-11 の画面全体（権限の確かめ、テンプレートのダウンロード、ファイルの選択と入力チェック、アップロード） | S-11 |
+| components/ConfirmationResult.tsx | 「3. 結果」の中身（件数、または、エラーの一覧） | S-11 |
+| api.ts・types.ts（S-11 の分） | getConfirmationTemplate（E-01）・updateConfirmationsByCsv（E-02）と、ConfirmationUploadResponse | S-11 |
+| （共有）common/api/client.ts（S-11 の分） | ファイルを受け取る `apiDownload` を足す（common.md 11.3。実装の前に、common だけの小さな MR で足す） | S-11 |
+| （共有）routes.tsx・common/components/menuItems.ts（S-11 の分） | `/equipment/confirm` の1行、メニュー「最終確認日の一括更新」（CONFIRM_CSV）の1行を足す（実装の前に相手に伝える） | S-11 |
 | （共有）routes.tsx・common/components/menuItems.ts | `/equipment` の1行、メニュー「備品一覧」（権限項目なし。全員）の1行を足す | S-07 |
 | （共有）common/components/TopPlaceholderPage.tsx | `/` を開いたとき、homePage に合わせて移す。/my-equipment に移す分は、Client #19（ZPOP-442）で入った。/equipment に移す分は、S-07 の実装 MR（Client #21。ZPOP-346）の中で、1行足した（S-07 の10章 No.3） | S-07（S-05 と共通） |
 
@@ -248,7 +254,7 @@ S-07・S-08・S-09・S-10 の分を書く。フォルダは src/features/equipme
 | 19 | 画面 | S-10 は、S-08 の BorrowerSelect.tsx（借用者を選ぶ入力欄）と G-07 を使う。最初に入る人は email が空なので、BorrowerSelect が使う表示の関数 `userOptionLabel` を、email が空のとき氏名だけにする小さな直しが、S-08 の部品に要る（S-10 の10章 No.10）。S-08 の10章 No.13・8章 No.3 の「すべての履歴を見る」の移り先 `/loans?managementNo=A001`（案）は、S-10 の詳細設計で、案のとおりにした（S-08 側の文は、別の小さな直しで「S-10 で決まった」にする） | S-08・S-10 | S-10 の実装のとき、S-08 の部品を直し、もう1人に伝える。S-08 の詳細設計の文の直しは、別の小さな作業（とくに確認してほしい点に書く） |
 | 20 | 同じ形のファイルを作る・読む | E-01 が出す CSV（列の名前と順、BOM、先頭の「'」）を、E-02 が読む。dao には `EquipmentCriteria#listManagedExcludingIds` を足す | importer.confirmation（E-02）、dao（もう1人と共有） | 読む側は `common.csv.CsvReader`。列の名前は、E-01 と E-02 の ServiceImpl がそれぞれ持ち、E-01 の出したファイルを E-02 に入れるテストで、ずれないことを確かめる（E-02 の12章の No.12）。dao への追加は、もう1人に伝える（CLAUDE.md 9章） |
 | 21 | common に足す | `common.csv.CsvWriter` を新しく作る（common.md の章も足す） | common（もう1人と共有） | 実装の前に、もう1人に相談して、その部品だけの小さな MR を先に main に入れる（CLAUDE.md 9章） |
-| 22 | 画面への影響 | Client の `common/api/client.ts` は、返事を JSON として読むので、CSV のダウンロードができない | S-11、Client の common | S-11 の工程で、ダウンロード用の関数を common に足す（2人で相談）。ファイル名は `filename*` から読み、`Accept` に `application/json` か `*/*` を付ける |
+| 22 | 画面への影響 | Client の `common/api/client.ts` は、返事を JSON として読むので、CSV のダウンロードができない | S-11、Client の common | S-11 の詳細設計（ZPOP-361）で、ダウンロード用の関数 `apiDownload` を決めた（common.md 11.3）。ファイル名は `filename*` から読み、`Accept` は `application/json`。実装の前に、2人で相談して、common だけの小さな MR で足す。そのとき、Client の `.claude/rules/react.md` 4.3 の「使う関数」の行に `apiDownload` を足すかも確かめる（決まりの変更なので、別の小さな MR） |
 | 23 | common に足す | E-02 で、`common.csv.CsvReader`・`@CsvFile`・GlobalExceptionHandler の大きさの上限の扱い・errormessage.properties の E00045〜E00054・application.yml の multipart の上限を足す | common（もう1人と共有。I-01〜I-03 も使う） | 実装の前に、もう1人に相談して、common だけの小さな MR を先に main に入れる（CLAUDE.md 9章） |
 | 24 | 同じルール・部品 | E-02 は、B-04 と同じに、備品を ID の順に押さえて、まとめて更新する（`markConfirmedByIds`）。dao に `listByManagementNos` を足す | mine（B-04）、dao（もう1人と共有） | dao への追加は、もう1人に伝える。LockTest で確かめる |
 
@@ -285,3 +291,4 @@ S-07・S-08・S-09・S-10 の分を書く。フォルダは src/features/equipme
 | v2.16 | 2026-12-19 | S-10（ZPOP-112。ZPOP-357）の分を足した（版・Jira、1.2 の S-10、2.2、3章の No.19）。詳細は [S-10_貸出履歴.md](S-10_貸出履歴.md) |
 | v2.17 | 2026-12-25 | E-01（ZPOP-79。ZPOP-225）の分を足した（版・Jira、1.1、1.3 の R-22、2.1、2.4、3章の No.2・20〜22）。詳細は [E-01_テンプレートのダウンロード.md](E-01_テンプレートのダウンロード.md) |
 | v2.18 | 2026-12-28 | E-02（ZPOP-80。ZPOP-229）の分を足した（版・Jira、1.1、1.3 の R-23、2.1、3章の No.23・24）。詳細は [E-02_確認日のCSV取り込み.md](E-02_確認日のCSV取り込み.md) |
+| v2.19 | 2026-12-31 | S-11（ZPOP-113。ZPOP-361）の分を足した（版・Jira、1.2 の S-11、2.2、3章の No.22）。詳細は [S-11_最終確認日の一括更新.md](S-11_最終確認日の一括更新.md) |
