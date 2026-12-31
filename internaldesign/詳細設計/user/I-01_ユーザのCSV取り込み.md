@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.0 2027-01-01 |
+| 版 | v1.1 2027-01-01 |
 | Jira | ZPOP-100（サブタスク：[詳細設計] ZPOP-309） |
 | 状態 | 作成中（12章のうち、人の確認が「まだ」のものは、MR のレビューで確かめる） |
 | まとまり | [user](user.md)（api.user） |
@@ -22,7 +22,7 @@
 | URL | /api/imports/users |
 | 内容 | ユーザのCSVを取り込む |
 | 権限項目 | USER_CREATE |
-| 使う画面 | S-18（画面の詳細設計は、画面の工程で書く） |
+| 使う画面 | S-18（[S-18_ユーザの一括登録.md](S-18_ユーザの一括登録.md)） |
 | パッケージ | api.user.importer.item（API_パッケージとクラス名_決定版.md のとおり。`import` は Java の予約語なので `importer`） |
 | クラス名の頭（`<頭>`） | UserImporterItem |
 | Controller のメソッド | `controller.<頭>Controller#importCsv` |
@@ -337,3 +337,4 @@ No.4 の「読めない」は、`CsvReader` が `CsvFormatException` を投げ�
 | 版 | 日付 | 内容 |
 |---|---|---|
 | v1.0 | 2027-01-01 | 初版（ZPOP-309） |
+| v1.1 | 2027-01-01 | ZPOP-389：1章の「使う画面」に、S-18 の詳細設計へのリンクを足した |
