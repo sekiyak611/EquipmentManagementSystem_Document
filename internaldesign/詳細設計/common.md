@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.51 2026-12-28 |
+| 版 | v1.52 2026-12-31 |
 | Jira | ZPOP-193（3.23）、ZPOP-21（雛形：サーバー）、ZPOP-22（雛形：画面）、ZPOP-122（テーブルと最初のデータ）、ZPOP-55・56・57・103（ログインの最小限）、ZPOP-121（S-19 エラー）、ZPOP-123（Slack送信の部品）、ZPOP-124（アカウントロック。common.passwordlink）、ZPOP-72・ZPOP-197（C-05。警告・親の ServiceInDto・メッセージのコード。3.21）、ZPOP-447・ZPOP-448（ユーザID）、ZPOP-456（開発用の備品。4章）、ZPOP-198（Criteria クラス。3.22）、ZPOP-467（3.14・3.23：前のリンクを無効にする書き方のデッドロックの直し。子：ZPOP-468 詳細設計） |
 | もとにした設計書 | internaldesign/API設計.md v1.1 の2章・6章・7章、externaldesign/基本設計書.md v1.5 の4・5・6・9章、externaldesign/画面設計.md 1章・9章、externaldesign/画面一覧.md 7章、CLAUDE.md 3〜5章 |
 
@@ -20,7 +20,7 @@
 | ログの設定 | logback-spring.xml | 作成済み（ZPOP-21） |
 | テスト用の部品 | TestFlywayConfig、CsrfTestHelper | 作成済み（ZPOP-21） |
 | common.slack | Slack送信の部品と、テスト用の偽物・送った内容を読み出すAPI | 作成済み（ZPOP-123。3.13） |
-| common.csv | CSVの読み書き | 書く側は作成済み（CsvWriter。3.24）。読む側は、使う機能のタスクで足す |
+| common.csv | CSVの読み書き | 書く側（CsvWriter。3.24）と読む側（CsvReader。3.25）は作成済み |
 | common.calendar | 祝日・催促日の計算、「今月確認済み」の判定 | 作成済み（「今月確認済み」の判定：2026-11-11。3.11。祝日と催促日の計算：ZPOP-126。3.18） |
 | common.passwordlink | パスワード設定用のリンク | 作成済み（ZPOP-124。3.14。リンクを作るところまで。A-04・A-05・A-06 ほかが使う） |
 | common.security（パスワードの決まり） | よく使われるパスワードの照らし合わせ（PasswordBlocklist）と、形式のチェック用の印（common.validation の NewPasswordFormat・PasswordConfirmed） | 作成済み（ZPOP-60。3.15。A-06・A-07 が使う） |
@@ -87,6 +87,8 @@
 | common.slack | SlackApiSender・SlackClientConfig | 本物のSlackに送る中身と、Slackにつなぐ部品（3.13）。`app.test-support.enabled` が false のときだけ動く |
 | common.slack | FakeSlackSender・SentSlackMessage・SentSlackMessagesResponse・SlackTestSupportController | テスト用の偽物と、送った内容を読み出すAPI（3.13）。`app.test-support.enabled` が true のときだけ動く |
 | common.csv | CsvWriter | CSV のファイルの中身を作る（3.24。最初に使うのは E-01） |
+| common.csv | CsvReader・CsvFormatException | CSV のファイルの中身を、行と値に分ける／読めないときの例外（3.25。最初に使うのは E-02） |
+| common.validation | CsvFile・CsvFileCheck | アップロードする CSV のファイルのチェック（選んでいるか・拡張子・大きさ）。RestInDto に付ける（3.25） |
 | common.constant | HealthState | A-08 の state の値（UP）。health の詳細設計に書く。ほかの Enum も、ここに足す |
 
 | ファイル | 役割 |
@@ -107,7 +109,7 @@
 |---|---|---|
 | （いちばん上） | TestFlywayConfig | テストを始める前に、テスト用のデータベースのテーブルを消して作り直す |
 | testsupport | CsrfTestHelper | テストで POST・PUT・DELETE を送るときに、画面と同じやり方で CSRF の合言葉を付ける |
-| common.error | ErrorTestController | エラーの返し方を確かめるために、わざとエラーを起こすAPI（/api/test-errors/…） |
+| common.error | ErrorTestController | エラーの返し方を確かめるために、わざとエラーを起こすAPI（/api/test-errors/…。アップロードの大きさの上限を確かめる1つだけ、/test-errors/upload） |
 | common.web | （src/test/resources/static/index.html） | 画面を配る仕組みを確かめるための、テスト用の index.html |
 
 ### 2.3 Mapper・返す値・Enum の置き場所
@@ -220,6 +222,7 @@ CsrfCookieFilter は Bean として登録していない。そのため、「こ
 | JSONが壊れている・必要な値がない・数字の欄に文字（HttpMessageNotReadableException など3つ） | `{壊れたJSON`、`?page=abc` | 400 | 入力内容に誤りがあります。 | null |
 | 権限の確認で止められた（AccessDeniedException） | `@PreAuthorize` | 401 か 403（3.5） | ログインしてください。／この操作を行う権限がありません。 | null |
 | ログインが必要（AuthenticationException） | | 401 | ログインしてください。 | null |
+| アップロードが、Spring の受け付ける上限を超えた（MaxUploadSizeExceededException） | 10MB を超えるファイル、全体で 11MB を超える送信（3.25） | 400 | 入力内容に誤りがあります。 | file の欄に E00047 の文 |
 | Spring が用意したエラーで、番号が400番台（ErrorResponse の仲間） | 存在しないアドレス（404）、使えない操作の種類（405） | Spring が決めた番号 | 404 は「対象が見つかりません。」、400 は「入力内容に誤りがあります。」、ほかは「リクエストの形が正しくありません。」 | null |
 | データベースが、デッドロックで処理をやめた（DeadlockLoserDataAccessException。ServiceInDto のチェックの中で起きて、ValidationException などに包まれて届いたときも、原因（cause）をたどって、この行に当てる。待ち時間切れ（1205。CannotAcquireLockException）は、デッドロックではないので、500 のまま） | 設計の見落とし（3.23。起きてはいけない） | 503 | ただいま操作が重なっています。時間をおいて、もう一度お試しください。（E00095。API設計 v1.8） | null。ERROR で「デッドロック（設計の見落とし）」とログに残し、スタックトレースも残す |
 | 上のどれでもない | プログラムの不具合 | 500 | 問題が発生しました。時間をおいて、もう一度お試しください。続く場合は総務に連絡してください。 | null |
@@ -638,7 +641,7 @@ B-01（一覧）と B-04（確認したあとの最新の一覧。「B-01 と同
 |---|---|---|
 | 1 | categories（種別） | K-03・K-04・C-03・C-04 |
 | 2 | loans（貸出履歴） | B-03（C-07・C-08 も）。**例外は 8** |
-| 3 | equipment（備品） | B-02・B-03・B-04・C-03〜C-06 |
+| 3 | equipment（備品） | B-02・B-03・B-04・C-03〜C-06・E-02 |
 | 別 | users → password_tokens → persistent_logins | A-01・A-04・A-06・A-07・G-06（A-06 は、ユーザの行を先に押さえる順に直す。A-06 v1.2。G-06 は persistent_logins を触らない） |
 
 **守ること**
@@ -678,7 +681,7 @@ B-01（一覧）と B-04（確認したあとの最新の一覧。「B-01 と同
 
 - 役目：見出しと行（文字の一覧）から、CSV のファイルの中身（バイトの列）を作る。`CsvWriter.write(List<String> header, List<List<String>> rows)` を呼ぶ。
 - 列の名前と順、ファイル名、返し方（Content-Type など）は、この部品は持たない。使う API が決める。
-- CSV を読む側は、まだない。使う API（E-02・I-01〜I-03）の作業で、common.csv に足す。
+- CSV を読む側は、3.25。
 
 | 決まり | 内容 |
 |---|---|
@@ -690,6 +693,35 @@ B-01（一覧）と B-04（確認したあとの最新の一覧。「B-01 と同
 | 行が0件 | 見出しの行だけになる |
 
 - **読む側を作るときの注意**：読んだ値が、1つ以上の `'` のあとに `=` `+` `-` `@` がある形のときだけ、先頭の `'` を1つ外すと元の値に戻る（`'abc` のような値は外さない）。どの列で外すかは、読む API の詳細設計で決める。
+
+### 3.25 アップロードした CSV を読む部品（common.csv.CsvReader・common.validation の @CsvFile。2026-12-31）
+
+写したもと：画面設計.md v1.17 の14章（ファイルのチェックと文）、メッセージ一覧.md の E00045〜E00047。ほかの形は、[E-02](equipment/management/E-02_確認日のCSV取り込み.md) の2.4・6.1・9章で決めた。
+
+**ファイルのチェック（`@CsvFile`）**：RestInDto の `MultipartFile` に付ける。上から順に確かめ、最初の1つだけを返す。文はコードから直した形で返す（形式のチェックの誤りは、コードのままだと文に直らないため）。
+
+| 順 | 確かめること | 文 |
+|---|---|---|
+| 1 | ファイルがあり、ファイル名が空でない | E00045 |
+| 2 | ファイル名の終わりが `.csv`（大文字でもよい） | E00046 |
+| 3 | 大きさが `app.csv-max-size`（1MB）以下 | E00047 |
+
+**受け付ける上限**：`spring.servlet.multipart.max-file-size` は 10MB、`max-request-size` は 11MB。1MB を超えたファイルが 3 のチェックまで届くように、大きくしてある。これも超えたら、GlobalExceptionHandler が同じ形で返す（3.6。400、file の欄に E00047）。ただし、上限を大きく超える送信（15MB）は、サーバーが受け取りきる前に接続を切るため、400 が相手に届かないことを確かめた（2026-12-31。テスト用のサーバーと Java の送信部品。ブラウザでは確かめていないので、画面が「つながりません」になるというのは**推測**）。
+
+**1項目の見出しの上限**：`server.tomcat.max-part-header-size` は 2KB。見出しにはファイル名が入る。Tomcat の既定の 512 バイトでは、長い日本語のファイル名が超え、小さいファイルでも「大きすぎます」になる（2026-12-31 に確かめた）。
+
+**読む部品（`CsvReader.read(byte[] content)`）**：行の一覧（1行は値の一覧）を返す。
+
+| 決まり | 内容 |
+|---|---|
+| 文字コード | UTF-8 として正しければ UTF-8、そうでなければ Shift_JIS（CP932）。先頭の BOM は読み飛ばす |
+| 区切り・改行 | カンマ区切り。改行は CRLF・LF・CR。最後の行の後ろの改行は、行を増やさない |
+| 引用符 | `"` で始まる値は、次の `"` まで。中のカンマ・改行は値の一部で、`""` は `"`。`"` で始まらない値の途中の `"` は、ただの文字 |
+| 空の行 | そのまま返す（値が空の文字1つの行になる）。行番号がずれないようにするため |
+| 読めないとき | `CsvFormatException`。UTF-8 としても CP932 としても読めない／`"` が閉じていない／閉じる `"` の後ろが、カンマ・改行・終わりでない |
+
+- 列の名前の確かめ、値の直し（前後の空白、CsvWriter が足した `'` を外すなど。3.24）、空の行を読み飛ばすことは、この部品は行わない。使う API が決める。
+- `CsvFormatException` は、使う API の ServiceImpl が受けて、入力欄のエラーにする（E-02 は E00048）。
 
 ## 4. データベース
 
@@ -897,6 +929,9 @@ API設計 6章の「データベースの接続先・ユーザ名・パスワー
 | common.calendar.HolidayCalendarApiTest | 単体（データベースを使う） | V3 で入れた祝日（1,067件。最初・最後の日）／祝日・平日の判定（最後の日より後は平日扱い）／「その日かそれより前の平日」（土日・祝日・ゴールデンウィークの続き）／実際の祝日での催促日・催促の日時・催促を送ってよい日（25日が祝日のときは祝日を足して確かめる） |
 | common.calendar.ReminderCalendarTest | 単体（時計を止める。祝日は偽物） | 催促日（25日が平日・土曜・日曜・祝日・祝日が続くとき）／催促の日時（日本時間。cron の時刻。毎日1回の形でなければ 9:00。cron の誤りで作れない）／今月の催促の日時を過ぎたか（前日・前の分・ちょうど・あと。土日にずれた月。設定の時刻）／今月（月末・年の変わり目）／催促を送ってよい日か（催促日の前・当日・あと・土日祝日・月の替わり） |
 | common.csv.CsvWriterTest | 単体 | BOM・カンマ・CRLF／行が0件なら見出しだけ／null は空／要るときだけ引用符／数式の無害化（`'` がすでに続く値を含む。全角と途中の記号には足さない）／無害化のあとに引用符 |
+| common.csv.CsvReaderTest | 単体 | 改行3種・空の値と行／引用符（中のカンマ・改行・`""`・途中の `"`）／BOM・CP932／0バイト／読めない文字コード・引用符の誤り／CsvWriter が作ったものを読み戻す |
+| common.validation.CsvFileCheckTest | 単体 | 未選択・名前が空／拡張子（大文字・.csv でない）／1MB ちょうどと1バイト超え／確かめる順 |
+| common.error.MultipartLimitTest | 単体（本物のサーバーを起動） | 5MB は API まで届く／10MB を超えると 400 と E00047 の文／255文字の日本語のファイル名でも受け付ける |
 | api.equipment.mine.search.item.EquipmentMineSearchItemApiTest | API（データベースを使う） | B-01：401・403／借りていないとき／1件の形・null／今月確認済み・並び順（未確認が上、貸出日の古い順）／期限超過（昨日・今日・明日・なし）／自分の分だけ（ほかの人・返却済み・取り消し）／管理中でない・削除された備品は出ない／すべて確認済み／催促の日時（+09:00 の形） |
 
 テストを書くときの決まり（CLAUDE.md 6章）：
@@ -1180,3 +1215,4 @@ EquipmentManagementSystem_Client/
 | v1.49 | 2026-12-25 | H-05 の実装の前の、common の小さな作業：5章に、権限のチェック用アノテーション（RoleNotDefault・RoleNotInUse）を足した |
 | v1.50 | 2026-12-25 | G-06 の実装の前の、common の小さな作業（ZPOP-92）：リンクの用途に RESEND（総務が送る。有効期限は reset-validity）を足した（2章・3.13・3.14・3.23・7章・9章） |
 | v1.51 | 2026-12-28 | E-01 の実装の前の、common の小さな作業（ZPOP-79）：CSV を作る部品 common.csv.CsvWriter を足した（1章・2.1・3.24・9章） |
+| v1.52 | 2026-12-31 | E-02 の実装の前の、common の小さな作業（ZPOP-80）：アップロードした CSV を読む部品 CsvReader・CsvFormatException と、ファイルのチェック @CsvFile を足した。アップロードの上限の設定と、超えたときの返し方、E00045〜E00054 の文も足した（1章・2章・3.6・3.23・3.24・3.25・9章） |
