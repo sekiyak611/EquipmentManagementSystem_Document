@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.22 2027-01-01 |
+| 版 | v1.23 2027-01-01 |
 | Jira | ZPOP-451（子：ZPOP-452 詳細設計、ZPOP-453 実装、ZPOP-454 単体テスト） |
 | 状態 | 作成中 |
 | もとにした設計書 | common.md v1.37 の3.22（決まり）と10章 No.29〜31、CLAUDE.md 4.1・5章（`.claude/rules/java.md`）。この資料は、設計書の「何を作るか」を変えない（API の返す値・メッセージ・状態コードは変えない） |
@@ -60,6 +60,9 @@
 | HolidayCriteria | holidays（なし） | HolidayMapper | |
 | PersistentLoginCriteria | persistent_logins（なし） | PersistentLoginMapper | |
 | HealthCriteria | なし（テーブルを使わない） | HealthCustomMapper | 「テーブルごとに1つ」の例外（4.1 の HealthCustomMapper と同じ。人の確認あり。9章 No.2） |
+| ReminderRunCriteria | reminder_runs（なし） | ReminderRunMapper | ZPOP-127 で作る（4.8） |
+| ReminderLogCriteria | reminder_logs（なし） | ReminderLogMapper | ZPOP-127 で作る（4.8） |
+| ReminderLogItemCriteria | reminder_log_items（なし） | ReminderLogItemMapper | ZPOP-127 で作る（4.8） |
 
 `deleted_at` がある表は、読む・書き換えるときに、削除されていない行（`deleted_at IS NULL`）だけを対象にする（名前に `IncludingDeleted` があるものを除く。common.md 3.22）。
 
@@ -82,7 +85,7 @@
 |---|---|---|---|
 | `findByEmail(String email)` | UserMapper#selectByExample：`andEmailEqualTo(email).andDeletedAtIsNull()`。先頭の1件。メールは、呼ぶ側が小文字にしてから渡す（2章 No.8） | User。なければ null | A-01 ServiceImpl、A-04 ServiceImpl、RememberMeUserDetailsService、PasswordLinkTestSupportService、UserEmailNotDuplicatedCheck（G-03） |
 | `findById(long id)` | UserMapper#selectByExample：`andIdEqualTo(id).andDeletedAtIsNull()` | User。なければ（削除済みも）null | A-03 ServiceImpl、LoginUserRefresherImpl、A-07 ServiceImpl、PasswordLinkVerifier、LoginFailureRecorder、LoginRememberMe、G-02 ServiceImpl、G-06 |
-| `listByIdsIncludingDeleted(Collection<Long> ids)` | UserMapper#selectByExample：`andIdIn(ids)`。**削除済みのユーザも読む**（貸出履歴の借用者の氏名に、削除済みのユーザも出すため。C-02 の7章） | List&lt;User&gt;。ids が空なら、SQL を出さず空（2章 No.9） | EquipmentSummaryAssembler、C-02 ServiceImpl |
+| `listByIdsIncludingDeleted(Collection<Long> ids)` | UserMapper#selectByExample：`andIdIn(ids)`。**削除済みのユーザも読む**（貸出履歴の借用者の氏名に、削除済みのユーザも出すため。C-02 の7章） | List&lt;User&gt;。ids が空なら、SQL を出さず空（2章 No.9） | EquipmentSummaryAssembler、C-02 ServiceImpl・ReminderTargetCollector（ZPOP-127） |
 | `findIdByIdForUpdateIncludingDeleted(long id)` | UserCustomMapper#selectIdForUpdate：`SELECT id FROM users WHERE id = ? FOR UPDATE`（削除済みも押さえる。今のとおり）。ロックは、呼んだ側のトランザクションが終わるまで続く | Long。なければ null | A-04 の AuthPasswordResetRequestsLinkIssuer、A-06 の AuthPasswordTokensUsePasswordSetter（v1.2 で足す）、G-06 |
 | `incrementFailedLoginCount(long id, LocalDateTime now)` | UserCustomMapper#incrementFailedLoginCount（`failed_login_count + 1`、`updated_at`。`locked_at IS NULL AND deleted_at IS NULL`） | 書き換えた件数 | LoginFailureRecorder |
 | `lockAccount(long id, LocalDateTime now)` | UserMapper#updateByExampleSelective：`locked_at = now`、`updated_at = now`。条件 `andIdEqualTo(id).andLockedAtIsNull()` | 件数（0なら、同時にロックされた） | LoginFailureRecorder |
@@ -124,7 +127,7 @@
 | `existsByName(String name, Long excludeId)` | CategoryMapper#countByExample：`andNameEqualTo(name).andDeletedAtIsNull()`。`excludeId` が null でなければ `andIdNotEqualTo(excludeId)` を足す（自分を除く）。1 以上 | boolean | CategoryNameNotDuplicatedCheck |
 | `existsByInitial(String initial, Long excludeId)` | 同じ形：`andInitialEqualTo(initial).andDeletedAtIsNull()`（＋自分を除く） | boolean | CategoryInitialNotDuplicatedCheck |
 | `listAllOrdered()` | CategoryMapper#selectByExample：`andDeletedAtIsNull()`、並び `` `initial` IS NULL, `initial`, `name` ``（頭文字の無いものを最後。今の ORDER_BY を移す） | List&lt;Category&gt; | K-01 ServiceImpl |
-| `listByIdsIncludingDeleted(Collection<Long> ids)` | CategoryMapper#selectByExample：`andIdIn(ids)`（削除済みも読む。備品が指していれば、消した種別の名前も出すため。C-01 の7章。今のとおり） | List&lt;Category&gt;。空なら SQL を出さず空 | EquipmentSummaryAssembler、B-05 ServiceImpl、E-01 ServiceImpl |
+| `listByIdsIncludingDeleted(Collection<Long> ids)` | CategoryMapper#selectByExample：`andIdIn(ids)`（削除済みも読む。備品が指していれば、消した種別の名前も出すため。C-01 の7章。今のとおり） | List&lt;Category&gt;。空なら SQL を出さず空 | EquipmentSummaryAssembler、B-05 ServiceImpl、E-01 ServiceImpl・ReminderTargetCollector（ZPOP-127） |
 | `insert(Category row)` | CategoryMapper#insertSelective（version は入れず、テーブルの初期値 0。null の列は入れない）。DuplicateKeyException はそのまま通す（2章 No.3） | 件数（`row` に id が入る） | K-02 ServiceImpl |
 | `updateByIdAndVersion(long id, int version, Category row)` | CategoryMapper#updateByExample（生成列以外の全部の列。`row` は、読んだ行の、変える列だけを書き換えたもの）。条件 `andIdEqualTo(id).andVersionEqualTo(version).andDeletedAtIsNull()`（楽観ロック）。DuplicateKeyException はそのまま通す | 件数（0 なら、呼ぶ側が 409） | K-03 ServiceImpl |
 | `markDeleted(long id, Long updatedBy, int version, LocalDateTime now)` | CategoryMapper#updateByExampleSelective：`deleted_at`・`updated_at` = now、`updated_by`、`version`（新しい値）。条件 `andIdEqualTo(id).andDeletedAtIsNull()` | 件数（0 なら、呼ぶ側が NotFoundException） | K-04 ServiceImpl |
@@ -141,10 +144,10 @@ C-05 で作成済みの4つ（`findById`・`findByIdForUpdate`・`existsById`・
 | `countByCategoryId(long categoryId)` | EquipmentMapper#countByExample：`andCategoryIdEqualTo(categoryId).andDeletedAtIsNull()`（押さえない普通の読み方） | long | K-03 ServiceImpl、CategoryNotInUseCheck（K-04 v2.3 で、`countByCategoryIdForShare` から直す） |
 | `countByCategoryIdForShare(long categoryId)` | EquipmentCustomMapper#countByCategoryIdForShare（`deleted_at IS NULL`、FOR SHARE） | long | CategoryNotInUseCheck（K-04）。**K-04 を普通の読み方に直すとき（K-04 v2.3。common.md 3.23 の4）、使わなくなる**。直しはServer の MR #63（Draft）（K-04 は `countByCategoryId` を使い、このメソッドと `EquipmentCustomMapper#countByCategoryIdForShare` を消す） |
 | `countGroupByCategoryId()` | EquipmentCustomMapper#countGroupByCategoryId | List&lt;CategoryEquipmentCount&gt; | K-01 ServiceImpl |
-| `listManagedByIds(Collection<Long> ids)` | EquipmentMapper#selectByExample：`andIdIn(ids).andStatusEqualTo("MANAGED").andDeletedAtIsNull()`（管理中の備品だけ） | List&lt;Equipment&gt;。空なら SQL を出さず空 | MyLoanListAssembler |
+| `listManagedByIds(Collection<Long> ids)` | EquipmentMapper#selectByExample：`andIdIn(ids).andStatusEqualTo("MANAGED").andDeletedAtIsNull()`（管理中の備品だけ） | List&lt;Equipment&gt;。空なら SQL を出さず空 | MyLoanListAssembler・ReminderTargetCollector（ZPOP-127） |
 | `listManagedExcludingIds(Collection<Long> excludedIds)` | EquipmentMapper#selectByExample：`andStatusEqualTo("MANAGED").andDeletedAtIsNull()`。`excludedIds` が空でなければ `andIdNotIn(excludedIds)` を足す。並び順は `management_no ASC, id ASC`（**E-01 で足す**） | List&lt;Equipment&gt; | E-01 の ServiceImpl |
 | `listByManagementNos(Collection<String> managementNos)` | EquipmentMapper#selectByExample：`andManagementNoIn(managementNos).andDeletedAtIsNull()`。空なら SQL を出さず、空のリストを返す | List&lt;Equipment&gt; | E-02 ServiceImpl |
-| `listByIdsForUpdate(List<Long> ids)` | EquipmentCustomMapper#selectByIdsForUpdate（主キーの順に、まとめて FOR UPDATE。B-04 の8章。**このまとまりの最初の読みにする**） | List&lt;Equipment&gt; | B-04・E-02 ServiceImpl |
+| `listByIdsForUpdate(List<Long> ids)` | EquipmentCustomMapper#selectByIdsForUpdate（主キーの順に、まとめて FOR UPDATE。B-04 の8章。**このまとまりの最初の読みにする**） | List&lt;Equipment&gt; | B-04・E-02 ServiceImpl・ReminderRecorder（ZPOP-127） |
 | `markConfirmed(long id, LocalDate lastConfirmedOn, int version, Long updatedBy, LocalDateTime now)` | EquipmentMapper#updateByExampleSelective：`last_confirmed_on`、`version`（新しい値）、`updated_at` = now、`updated_by`。条件 `andIdEqualTo(id).andDeletedAtIsNull()` | 件数 | C-06 ServiceImpl、B-03 ServiceImpl |
 | `markConfirmedByIds(List<Long> ids, LocalDate lastConfirmedOn, LocalDateTime now, long updatedBy)` | EquipmentCustomMapper#updateLastConfirmedOnByIds（まとめて。version を＋1する） | 件数 | B-04・E-02 ServiceImpl |
 | `countBySearch(EquipmentSearchCondition condition)` | EquipmentCustomMapper#countBySearch（C-01）。`condition` の `lentEquipmentIds` が空（null ではない）なら、SQL を出さず 0（2章 No.9） | long | C-01 ServiceImpl |
@@ -165,7 +168,7 @@ C-05 で作成済みの1つ（`countLentByEquipmentId`）は、そのまま。�
 | `findById(long id)` | LoanMapper#selectByExample：`andIdEqualTo(id).andDeletedAtIsNull()` | Loan。なければ null | B-03 ServiceImpl（行を押さえたあとの最新の値） |
 | `findByIdForUpdate(long id)` | LoanCustomMapper#selectByIdForUpdate（`deleted_at IS NULL`、FOR UPDATE） | Loan。なければ null | `@LoanExists(forUpdate)`、LoanBorrowedBySelfCheck、LoanEquipmentManagedCheck、LoanNotReturnedCheck、D-02・D-03 の ServiceImpl（2回目の読み。普通の `findById` にしない） |
 | `existsById(long id)` | LoanMapper#countByExample：`andIdEqualTo(id).andDeletedAtIsNull()` が 1 以上 | boolean | `@LoanExists`（押さえないとき） |
-| `listLent()` | LoanMapper#selectByExample：`andReturnedOnIsNull().andDeletedAtIsNull()`（貸出中の全部） | List&lt;Loan&gt; | C-01・B-05・E-01 ServiceImpl |
+| `listLent()` | LoanMapper#selectByExample：`andReturnedOnIsNull().andDeletedAtIsNull()`（貸出中の全部） | List&lt;Loan&gt; | C-01・B-05・E-01 ServiceImpl・ReminderTargetCollector（ZPOP-127） |
 | `listLentByEquipmentId(long equipmentId)` | 同：`andEquipmentIdEqualTo(equipmentId).andReturnedOnIsNull().andDeletedAtIsNull()`（0〜1件） | List&lt;Loan&gt; | C-02 ServiceImpl、C-06 ServiceImpl |
 | `listLentByEquipmentIds(Collection<Long> equipmentIds)` | 同：`andEquipmentIdIn(equipmentIds)…`。ロックはかけない普通の読み方（B-04 の8章：備品を押さえたあとに読む） | List&lt;Loan&gt;。空なら SQL を出さず空 | B-04 ServiceImpl |
 | `listLentByUserId(long userId)` | 同：`andUserIdEqualTo(userId)…` | List&lt;Loan&gt; | MyLoanListAssembler |
@@ -214,6 +217,22 @@ C-05 で作成済みの1つ（`countLentByEquipmentId`）は、そのまま。�
 | `PersistentLoginCriteria#deleteByUsername(String username)` | PersistentLoginMapper#deleteByExample：`andUsernameEqualTo(username)` | 件数 | RememberMeTokenRepository（その人の「ログインしたまま」を全部消す） |
 | `PersistentLoginCriteria#deleteBySeries(String series)` | PersistentLoginMapper#deleteByPrimaryKey | 件数 | RememberMeTokenRepository（この端末の分だけ） |
 | `HealthCriteria#ping()` | HealthCustomMapper#selectOne（`SELECT 1`）。DataAccessException は、そのまま通す（呼ぶ側が ServiceUnavailableException にする） | int | A-08 ServiceImpl |
+
+### 4.8 ReminderRunCriteria・ReminderLogCriteria・ReminderLogItemCriteria（催促の記録）
+
+ZPOP-127（Slack催促の定期実行。batch/reminder/reminder.md）で足すメソッド。
+
+| メソッド | 中で呼ぶ Mapper と条件 | 返す値 | 使う所 |
+|---|---|---|---|
+| `ReminderRunCriteria#findByTargetMonth(String targetMonth)` | ReminderRunMapper#selectByExample：`andTargetMonthEqualTo(targetMonth)` | ReminderRun。なければ null | ReminderRecorder |
+| `ReminderRunCriteria#findById(long id)` | ReminderRunMapper#selectByPrimaryKey | ReminderRun。なければ null | ReminderRecorder |
+| `ReminderRunCriteria#insert(ReminderRun row)` | ReminderRunMapper#insert（id は自動で入る） | 件数 | ReminderRecorder |
+| `ReminderRunCriteria#update(ReminderRun row)` | ReminderRunMapper#updateByPrimaryKey | 件数 | ReminderRecorder |
+| `ReminderRunCriteria#updateForRetry(ReminderRun row, LocalDateTime startedBefore)` | ReminderRunMapper#updateByExample（finished_at を空にできるように、全部の列を書く）：`andIdEqualTo(row.getId()).andSuccessCountEqualTo(0).andFailureCountGreaterThan(0).andStartedAtLessThan(startedBefore)`（startedBefore は今日の0:00） | 件数（0なら、送り直しの条件に合わない） | ReminderRecorder |
+| `ReminderLogCriteria#findById(long id)` | ReminderLogMapper#selectByPrimaryKey | ReminderLog。なければ null | ReminderRecorder |
+| `ReminderLogCriteria#insert(ReminderLog row)` | ReminderLogMapper#insert（id は自動で入る） | 件数 | ReminderRecorder |
+| `ReminderLogCriteria#update(ReminderLog row)` | ReminderLogMapper#updateByPrimaryKey（failure_reason を空にできるように、全部の列を書く） | 件数 | ReminderRecorder |
+| `ReminderLogItemCriteria#insert(ReminderLogItem row)` | ReminderLogItemMapper#insert | 件数 | ReminderRecorder |
 
 ## 5. 直す44クラスの対応表
 
@@ -398,3 +417,4 @@ C-05 で直した EquipmentExistsCheck・EquipmentNotLentCheck は、対象外�
 | v1.20 | 2026-12-28 | E-02（ZPOP-80。ZPOP-229）の詳細設計で、EquipmentCriteria に `listByManagementNos` を足し、`listByIdsForUpdate`・`markConfirmedByIds` の「使う所」に E-02 を足した（5.1 の行も） |
 | v1.21 | 2027-01-01 | ZPOP-309：H-03 が `findDefault`・`findIdByIdForShare` を使うようにした（4.6・5.1） |
 | v1.22 | 2027-01-01 | I-01（ZPOP-100。ZPOP-309）の詳細設計で、UserCriteria に `listByUserCodes`・`listByEmails` を足し、`insert`・RoleCriteria の「使う所」に I-01 を足した（5.1 の行も） |
+| v1.23 | 2027-01-01 | ZPOP-417：Slack催促の定期実行の詳細設計で、ReminderRunCriteria・ReminderLogCriteria・ReminderLogItemCriteria を足した（3章・4.8）。今あるメソッドの「使う所」に、催促を足した（4.1・4.3〜4.5） |
