@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.53 2026-12-31 |
+| 版 | v1.54 2026-12-31 |
 | Jira | ZPOP-193（3.23）、ZPOP-21（雛形：サーバー）、ZPOP-22（雛形：画面）、ZPOP-122（テーブルと最初のデータ）、ZPOP-55・56・57・103（ログインの最小限）、ZPOP-121（S-19 エラー）、ZPOP-123（Slack送信の部品）、ZPOP-124（アカウントロック。common.passwordlink）、ZPOP-72・ZPOP-197（C-05。警告・親の ServiceInDto・メッセージのコード。3.21）、ZPOP-447・ZPOP-448（ユーザID）、ZPOP-456（開発用の備品。4章）、ZPOP-198（Criteria クラス。3.22）、ZPOP-467（3.14・3.23：前のリンクを無効にする書き方のデッドロックの直し。子：ZPOP-468 詳細設計） |
 | もとにした設計書 | internaldesign/API設計.md v1.1 の2章・6章・7章、externaldesign/基本設計書.md v1.5 の4・5・6・9章、externaldesign/画面設計.md 1章・9章、externaldesign/画面一覧.md 7章、CLAUDE.md 3〜5章 |
 
@@ -1056,14 +1056,14 @@ EquipmentManagementSystem_Client/
 4. 呼び出しごとの指定（`apiGet(path, options)`・`apiPost(path, body, options)` の options）：`redirectOnUnauthorized: false` にすると、401 のときにログイン画面へ移さず、ApiError を投げるだけにする。使ってよいのは、ログインしているかを確かめるだけの A-03（common/auth の getMe）と、ログアウトの A-02（ログインが切れていても、redirect を付けずにログイン画面へ移すため）だけ。
 5. 401 のときにログイン画面へ移す処理は、common/auth の AuthProvider が `setUnauthorizedHandler` で入れる（11.9）。
 
-**ファイルを受け取る（apiDownload）**：API が JSON ではなくファイルそのものを返すとき（API設計 2.6。今は E-01）に使う。S-11 の実装の前に、common だけの小さな作業で足す（2人で相談する。まだ作っていない）。
+**ファイルを受け取る（apiDownload）**：API が JSON ではなくファイルそのものを返すとき（API設計 2.6。今は E-01）に使う。S-11 の実装の前の、common の小さな作業で足した（2026-12-31。2人で相談済み）。
 
 `apiDownload(path): Promise<{ blob: Blob; fileName: string }>`
 
 1. GET で呼ぶ。`Accept` はほかの呼び出しと同じ `application/json`（E-01 は、この指定でも CSV を返す。失敗は 2.4 の形の JSON で返る）。クッキーを送ること、合言葉の取得を待つこと（上の2）も、ほかの呼び出しと同じ。
 2. 失敗（200番台でない）は、ほかの呼び出しと同じ扱い：JSON を読んで `ApiError`、401 はログイン画面に移す、JSON でなければ上の文の `ApiError`。
 3. つながらない（fetch、または本文を受け取る途中で失敗した）：status 0 の `ApiError`。
-4. 成功：本文を `Blob`（バイトのまま。BOM も残る）で受け取る。ファイル名は、`Content-Disposition` の `filename*=UTF-8''…` を `decodeURIComponent` で戻したもの。なければ `filename="…"`、それもなければ `download`。
+4. 成功：本文を `Blob`（バイトのまま。BOM も残る）で受け取る。ファイル名は、`Content-Disposition` の `filename*=UTF-8''…` を `decodeURIComponent` で戻したもの。なければ（戻せないときも）`filename="…"`、それもなければ `download`。
 5. ファイルの保存（画面に出すこと）は、呼んだ画面がする。
 
 **useApi.ts**：画面を開いたときに読み込む値を持っておく部品。`const { data, loading, error, reload } = useApi(() => apiGet(...), [依存する値])` のように使う。
@@ -1115,7 +1115,7 @@ EquipmentManagementSystem_Client/
 |---|---|
 | tests/common/shell.spec.ts | ヘッダーに「備品管理」が出て、押すとトップに戻る／スマートフォンでも横にスクロールしない |
 | tests/common/error-page.spec.ts | S-19（11.10）：ないアドレス（ログインの前後とも）、開くときの API が 500・つながらない・403・404 のときの文と「最初の画面へ」、401 はログイン画面に移る、画面の不具合（/_dev/crash）。アドレスは変わらず、ヘッダーは残り、詳しい中身は出さない |
-| tests/common/api.spec.ts | 画面からAPIを呼べる（/api/health の data を読める）／POST に CSRF の合言葉が付く（クッキーがないところからでも、403 にならない）／ログインが必要なAPIで 401 が返ると、/login?redirect=… に移る |
+| tests/common/api.spec.ts | 画面からAPIを呼べる（/api/health の data を読める）／POST に CSRF の合言葉が付く（クッキーがないところからでも、403 にならない）／ログインが必要なAPIで 401 が返ると、/login?redirect=… に移る／ファイルを受け取れる（apiDownload。日本語のファイル名と BOM、ファイル名がないとき、401・403・JSON でない答え・つながらない） |
 | tests/common/components.spec.ts | 完了の帯は緑で出て5秒で消える／操作できなかったときの帯は赤で出て、×を押すまで残る／確認ダイアログは「キャンセル」と窓の外で閉じ、実行すると処理が1回だけ動く／押したボタンは処理が終わるまで押せない／日付は 2026/11/02 と 2026/11/02（月）、空の値は「―」 |
 
 ### 11.9 ログイン中の人（common/auth。ZPOP-55・56・57・103）
@@ -1227,3 +1227,4 @@ EquipmentManagementSystem_Client/
 | v1.51 | 2026-12-28 | E-01 の実装の前の、common の小さな作業（ZPOP-79）：CSV を作る部品 common.csv.CsvWriter を足した（1章・2.1・3.24・9章） |
 | v1.52 | 2026-12-31 | E-02 の実装の前の、common の小さな作業（ZPOP-80）：アップロードした CSV を読む部品 CsvReader・CsvFormatException と、ファイルのチェック @CsvFile を足した。アップロードの上限の設定と、超えたときの返し方、E00045〜E00054 の文も足した（1章・2章・3.6・3.23・3.24・3.25・9章） |
 | v1.53 | 2026-12-31 | S-11 の詳細設計（ZPOP-361）：11.3 に、ファイルを受け取る `apiDownload` を足した（部品は、S-11 の実装の前に作る） |
+| v1.54 | 2026-12-31 | S-11 の実装の前の、common の小さな作業：11.3 の `apiDownload` を作った。見本の画面（/_dev/components）にボタン、11.7 の api.spec.ts にテストを足した |
