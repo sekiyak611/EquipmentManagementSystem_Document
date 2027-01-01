@@ -2,10 +2,10 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.1 2027-01-01 |
-| Jira | ZPOP-81（詳細設計 ZPOP-233）・ZPOP-82（詳細設計 ZPOP-237） |
+| 版 | v1.2 2027-01-01 |
+| Jira | ZPOP-81（詳細設計 ZPOP-233）・ZPOP-82（詳細設計 ZPOP-237）・ZPOP-114（詳細設計 ZPOP-365） |
 | 状態 | 作成中 |
-| もとにした設計書 | 機能一覧.md v1.5 の4章（F-11）・7章、API設計.md v1.12 の3.5、画面一覧.md v1.5 の2章・7章、画面設計.md v1.19 の15章、データ設計.md v1.2 の5.10〜5.12 |
+| もとにした設計書 | 機能一覧.md v1.5 の4章（F-11）・7章、API設計.md v1.12 の3.5、画面一覧.md v1.5 の2章・7章、画面設計.md v1.20 の15章、データ設計.md v1.2 の5.10〜5.12 |
 
 催促の記録を**読む**まとまり。記録を作る側は、Slack催促の定期実行（[batch/reminder/reminder.md](../../batch/reminder/reminder.md)）。
 
@@ -30,7 +30,7 @@
 
 | ID | 名前 | URL | 使う人 | スマートフォン優先 | 詳細設計 |
 |---|---|---|---|---|---|
-| S-12 | 催促履歴 | /reminders（案） | 総務 | いいえ（PCを前提に作るが、スマートフォンでも表示が崩れないようにする） | 未作成（ZPOP-365 で書く） |
+| S-12 | 催促履歴 | /reminders（案） | 総務 | いいえ（PCを前提に作るが、スマートフォンでも表示が崩れないようにする） | [S-12_催促履歴.md](S-12_催促履歴.md) |
 
 ### 1.3 業務のルール
 
@@ -81,7 +81,15 @@ E-03 は、受け取る値と業務チェックがないので、RestInDto・Ser
 
 ### 2.2 Client
 
-なし（画面は S-12 の詳細設計で書く）
+| フォルダ・ファイル（src/features/equipment/reminder/） | 役割 |
+|---|---|
+| pages/ReminderHistoryPage.tsx | 画面全体（S-12） |
+| components/ReminderLatestSummary.tsx・ReminderSearchForm.tsx・ReminderLogTable.tsx | 直近の結果・探す条件・一覧 |
+| components/reminderConditions.ts・reminderDisplay.ts | 探す条件と URL の変換・表示の形と画面の文 |
+| api.ts・types.ts | E-03・E-04 の呼び出しと型 |
+| （テスト）tests/equipment/reminder/reminder-history.spec.ts | 画面のテスト |
+
+共有ファイル（routes.tsx・menuItems.ts・tests/page-map.txt）は、1行ずつ足す（S-12 の10章 No.11）。
 
 ### 2.3 足す Enum（common.constant）
 
@@ -119,3 +127,4 @@ E-03 は、受け取る値と業務チェックがないので、RestInDto・Ser
 |---|---|---|
 | v1.0 | 2027-01-01 | 初版（ZPOP-233。E-03 の分） |
 | v1.1 | 2027-01-01 | ZPOP-237：E-04 の分（API一覧のリンク・クラス・SQL・Enum）を足した |
+| v1.2 | 2027-01-01 | ZPOP-365：S-12 の分（画面一覧のリンク・Client のファイル）を足した |
