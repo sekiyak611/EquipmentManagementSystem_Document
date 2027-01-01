@@ -2,8 +2,8 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.57 2027-01-01 |
-| Jira | ZPOP-193（3.23）、ZPOP-21（雛形：サーバー）、ZPOP-22（雛形：画面）、ZPOP-122（テーブルと最初のデータ）、ZPOP-55・56・57・103（ログインの最小限）、ZPOP-121（S-19 エラー）、ZPOP-123（Slack送信の部品）、ZPOP-124（アカウントロック。common.passwordlink）、ZPOP-72・ZPOP-197（C-05。警告・親の ServiceInDto・メッセージのコード。3.21）、ZPOP-447・ZPOP-448（ユーザID）、ZPOP-456（開発用の備品。4章）、ZPOP-198（Criteria クラス。3.22）、ZPOP-467（3.14・3.23：前のリンクを無効にする書き方のデッドロックの直し。子：ZPOP-468 詳細設計）、ZPOP-487（日付の確かめを common/format に移す） |
+| 版 | v1.58 2027-01-01 |
+| Jira | ZPOP-193（3.23）、ZPOP-21（雛形：サーバー）、ZPOP-22（雛形：画面）、ZPOP-122（テーブルと最初のデータ）、ZPOP-55・56・57・103（ログインの最小限）、ZPOP-121（S-19 エラー）、ZPOP-123（Slack送信の部品）、ZPOP-124（アカウントロック。common.passwordlink）、ZPOP-72・ZPOP-197（C-05。警告・親の ServiceInDto・メッセージのコード。3.21）、ZPOP-447・ZPOP-448（ユーザID）、ZPOP-456（開発用の備品。4章）、ZPOP-198（Criteria クラス。3.22）、ZPOP-467（3.14・3.23：前のリンクを無効にする書き方のデッドロックの直し。子：ZPOP-468 詳細設計）、ZPOP-487（日付の確かめを common/format に移す）、ZPOP-488（CSV を送る画面の部品。11.11） |
 | もとにした設計書 | internaldesign/API設計.md v1.1 の2章・6章・7章、externaldesign/基本設計書.md v1.5 の4・5・6・9章、externaldesign/画面設計.md 1章・9章、externaldesign/画面一覧.md 7章、CLAUDE.md 3〜5章 |
 
 ## 1. 概要
@@ -1033,6 +1033,8 @@ EquipmentManagementSystem_Client/
 │  │  ├─ components/SubmitButton.tsx   押したら処理が終わるまで押せないボタン（11.6）
 │  │  ├─ components/TopPlaceholderPage.tsx 仮のトップ画面（ログインが要る。S-05・S-07 ができたら置き換える）
 │  │  ├─ components/ErrorPage.tsx      エラー画面 S-19（11.10）
+│  │  ├─ components/csvFile.ts         CSV を送る前のファイルの確かめ（11.11）
+│  │  ├─ components/CsvRowErrorTable.tsx CSV の行のエラーの一覧の表（11.11）
 │  │  ├─ format/format.ts              日付・空の値の表示の形（画面設計 1.3）、日本時間の今日の日付 todayInJapanIso、日付の確かめ isRealIsoDate・日付の入力欄の上限 DATE_INPUT_MAX（11.2 の下の説明）
 │  │  └─ theme/theme.ts                MUI のテーマ（11.4）
 │  ├─ dev/ComponentSamplePage.tsx      共通部品の見本の画面。開発とテストのときだけ開ける（11.7）
@@ -1159,6 +1161,36 @@ EquipmentManagementSystem_Client/
 - 不具合の詳しい中身（サーバーの message、画面の例外の中身）は画面に出さない（画面設計 22章）。画面の例外の中身は、React Router がブラウザの記録（console）に残す。
 - **/_dev/crash**：開くと必ず例外を投げる見本の画面。画面の不具合のときに S-19 が出ることをテストで確かめるために置く（/_dev/components と同じく、開発とテストのときだけ開ける）。
 
+### 11.11 CSV を送る画面の部品（common/components。ZPOP-488）
+
+写したもと：画面設計.md v1.20 の14章・21章、メッセージ一覧.md v2.7（文は一字も変えずに写す）
+
+CSV をアップロードする画面（S-11・S-18）で、同じものを使う。S-20・S-21 でも使う見込み（推測。ファイルの確かめの条件と文は、画面設計の14章と21.1にしか書かれていないので、それぞれの詳細設計の工程で人に確かめる）。もとは S-11 の `pages/ConfirmationUpdatePage.tsx` と `components/ConfirmationResult.tsx` の中にあった。
+
+**csvFile.ts の `checkCsvFile(file: File | null): string | null`**（送る前のファイルの確かめ）
+
+選んだファイルを、上から順に確かめ、最初の1つの文を返す。誤りがなければ null。中身（列名と行）は確かめない（サーバーが確かめる）。
+
+| 順 | 誤り | 返す文 |
+|---|---|---|
+| 1 | ファイルを選んでいない | 「ファイルを選んでください」 |
+| 2 | 拡張子が .csv でない（大文字の .CSV は通る） | 「CSVファイルを選んでください」 |
+| 3 | 1MB（1,048,576 バイト。ちょうどは通る）を超える | 「ファイルが大きすぎます（1MBまで）」 |
+
+**CsvRowErrorTable.tsx の `CsvRowErrorTable`**（行のエラーの一覧の表）
+
+| 受け取る値 | 型 | 内容 |
+|---|---|---|
+| errors | `ErrorItem[]`（common/api） | 行のエラー。返った順に、全部出す |
+| withManagementNo | boolean | 管理番号の列を出すか（S-11 は true、S-18 は false） |
+| testIdPrefix | string | テストで使う印（data-testid）の頭。表は `<頭>-errors`、行は `<頭>-error-row`（S-11 は `confirmation`、S-18 は `user-import`） |
+
+- 列は、「行番号」、「管理番号」（withManagementNo が true のときだけ。空なら「―」）、「理由」。
+- 折り返しと幅の指定は、**見出しのセルだけ**に付ける（「行番号」「管理番号」は `whiteSpace: 'nowrap'`、「理由」は `minWidth: 240`）。本文のセルには付けない。
+- `<TableContainer component={Paper} variant="outlined">`（枠線あり）と、小さい表（`size="small"`）。狭い画面では、画面全体は横にスクロールさせず、表だけを横にスクロールする。
+- 表の上に出す全体の文（赤字）は、この部品に入れない（使う画面が出す）。
+- 行の key は、行番号と順番（同じ行番号が並ぶことがあるため）。
+
 ### 11.8 設計書にない判断（画面）
 
 1. **見本の画面（/_dev/components）を置いた**（11.7）。開発とテストのときだけ開ける。
@@ -1233,3 +1265,4 @@ EquipmentManagementSystem_Client/
 | v1.55 | 2027-01-01 | I-01 の実装の前の、common の小さな作業（ZPOP-100）：一括登録の行のエラーの全体の文 `CSV_ENTRY_ERROR` と、文を渡せる CsvErrorException を足した（6章）。errormessage.properties に E00100〜E00103 を足した |
 | v1.56 | 2027-01-01 | Slack催促の実装の前の、common の小さな作業（ZPOP-127）：3.23 の「行を押さえる順番」の表の equipment の「該当する処理」に、催促の定期実行を足した（備品の行を内部IDの順にまとめて押さえるため。2人で相談した） |
 | v1.57 | 2027-01-01 | ZPOP-487：11.2 に、common/format の isRealIsoDate と DATE_INPUT_MAX を足した。equipment/management のフォルダから移す（S-12 も使うため）。画面・API の動きは変えない |
+| v1.58 | 2027-01-01 | ZPOP-488：11.11 を足し、11.2 のファイルの一覧に csvFile.ts と CsvRowErrorTable.tsx を足した。S-11 の中にあったものを移す（S-18 も使うため）。画面・API の動きは変えない。2人で相談した |

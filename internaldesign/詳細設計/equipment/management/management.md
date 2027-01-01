@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v2.20 2026-12-31 |
+| 版 | v2.21 2027-01-01 |
 | Jira | ZPOP-68（C-01）、ZPOP-69（C-02）、ZPOP-70（C-03）、ZPOP-73（C-06）、ZPOP-72（C-05）、ZPOP-109（S-07）、ZPOP-71（C-04）、ZPOP-111（S-09）。C-07（ZPOP-74）、C-08（ZPOP-75）、S-08（ZPOP-110）。D-01（ZPOP-76）、D-02（ZPOP-77）、D-03（ZPOP-78）。S-10（ZPOP-112。ZPOP-357）、E-01（ZPOP-79）、E-02（ZPOP-80。ZPOP-229）。S-11（ZPOP-113。ZPOP-361） |
 | 状態 | 作成中 |
 | もとにした設計書 | 機能一覧.md v1.0 の1章・4章（F-05〜F-07・F-09）（C-02 は v1.3 の13章）、API設計.md v1.2 の2.3〜2.5・3.3・4.8（C-02 は v1.6）、画面設計.md v1.3 の10〜12章（S-07 は v1.11 の10章）、画面一覧.md v1.0 の2章・7章（S-07・S-08 は v1.4）、データ設計.md v1.0 の2章・5.1・5.3・5.5〜5.7・6章（C-05 は、API設計.md v1.7 の2.4.1・3.3、画面設計.md v1.12 の11章、メッセージ一覧.md v2.0 の3章、データ設計.md v1.1）。S-09 は、画面設計.md v1.13 の12章、画面一覧.md v1.5 の2章・7章、画面レイアウト.md v1.3、メッセージ一覧.md v2.1 の3章（S-09）。C-04 は、API設計.md v1.7 の2.7・3.3、画面設計.md v1.12 の12章、メッセージ一覧.md v2.0 の3章（S-09）、データ設計.md v1.1 の5.6・5.7。C-07 は、API設計.md v1.8 の2.3〜2.7・3.3、画面設計.md v1.13 の11章・13章、機能一覧.md v1.4 の5章、データ設計.md v1.1 の5.7、メッセージ一覧.md v2.1 の3章（S-08）・4章。C-08 は、API設計.md v1.8 の2.3〜2.7・3.3、画面設計.md v1.13 の11章・13章、機能一覧.md v1.4 の5章、データ設計.md v1.1 の5.7、メッセージ一覧.md v2.1 の3章（S-08）・4章。S-08 は、画面設計.md v1.13 の1章・11章・13章・22章、画面一覧.md v1.5 の2章・4章・7章、画面レイアウト.md v1.3、メッセージ一覧.md v2.1 の3章（S-08）、機能一覧.md v1.4 の4章・5章・13章、データ設計.md v1.1 の5.7、権限の対応表.md v1.2、API設計.md v1.8 の2.4.1・3.7。D-01 は、API設計.md v1.8 の2.3〜2.5・3.4・7章、画面設計.md v1.15 の13章、機能一覧.md v1.4 の4章（F-20）・5章、データ設計.md v1.1 の2章・5.1・5.7、メッセージ一覧.md v2.3 の4章。D-02 は、API設計.md v1.8 の2.3・2.4・2.7・3.4・7章、画面設計.md v1.15 の13章、機能一覧.md v1.4 の4章（F-20）・5章、データ設計.md v1.1 の2章・5.7、メッセージ一覧.md v2.3 の3章（S-10）・4章。D-03 は、API設計.md v1.8 の2.3・2.4・3.4・7章、画面設計.md v1.15 の13章、機能一覧.md v1.4 の4章（F-20）・5章、データ設計.md v1.1 の2章・5.7、メッセージ一覧.md v2.3 の3章（S-10）・4章。S-10 は、画面設計.md v1.15 の13章・22章、画面一覧.md v1.5 の2章・4章・5章・7章、画面レイアウト.md v1.3 の S-10、権限の対応表.md v1.2。E-01 は、API設計 v1.8、画面設計 v1.16 の14章、インターフェース仕様書 v1.4 の4章。E-02 は、API設計.md v1.10 の3.5・4.9、画面設計.md v1.17 の14章、機能一覧.md v1.4 の F-09、インターフェース仕様書.md v1.5 の4章。S-11 は、画面設計.md v1.17 の1章・14章・22章、画面一覧.md v1.5 の2章・4章・7章、API設計.md v1.10 の2.3・2.4・2.6・3.5・4.9、メッセージ一覧.md v2.5、権限の対応表.md v1.2 |
@@ -193,8 +193,9 @@ S-07・S-08・S-09・S-10・S-11 の分を書く。フォルダは src/features/
 | components/LoanHistorySearchForm.tsx・LoanHistoryTable.tsx・LoanEditDialog.tsx・loanHistoryConditions.ts・loanHistoryDisplay.ts | 探す条件、表、修正のダイアログ、探す条件の型と URL との変換、表の表示の決まりと修正の入力チェック。借用者を選ぶ入力欄は、S-08 の BorrowerSelect.tsx を使う | S-10 |
 | api.ts・types.ts（S-10 の分） | getLoanHistory（D-01）・updateLoanHistory（D-02）・deleteLoanHistory（D-03）と、その型。getUserOptions（G-07）は、S-08 のものを使う | S-10 |
 | （共有）routes.tsx・common/components/menuItems.ts（S-10 の分） | `/loans` の1行、メニュー「貸出履歴」（LOAN_HISTORY_VIEW）の1行を足す（実装の前に相手に伝える） | S-10 |
-| pages/ConfirmationUpdatePage.tsx | S-11 の画面全体（権限の確かめ、テンプレートのダウンロード、ファイルの選択と入力チェック、アップロード） | S-11 |
-| components/ConfirmationResult.tsx | 「3. 結果」の中身（件数、または、エラーの一覧） | S-11 |
+| pages/ConfirmationUpdatePage.tsx | S-11 の画面全体（権限の確かめ、テンプレートのダウンロード、ファイルの選択と入力チェック（common の checkCsvFile）、アップロード） | S-11 |
+| components/ConfirmationResult.tsx | 「3. 結果」の中身（件数、または、全体の文とエラーの一覧。一覧の表は common の CsvRowErrorTable） | S-11 |
+| （共有）common/components/csvFile.ts・CsvRowErrorTable.tsx | 送る前のファイルの確かめと、行のエラーの一覧の表（common.md 11.11。S-11 の中から移す。ZPOP-488） | S-11 |
 | api.ts・types.ts（S-11 の分） | getConfirmationTemplate（E-01）・updateConfirmationsByCsv（E-02）と、ConfirmationUploadResponse | S-11 |
 | （共有）common/api/client.ts（S-11 の分） | ファイルを受け取る `apiDownload`（common.md 11.3。common の小さな作業で足した） | S-11 |
 | （共有）routes.tsx・common/components/menuItems.ts（S-11 の分） | `/equipment/confirm` の1行、メニュー「最終確認日の一括更新」（CONFIRM_CSV）の1行を足す（実装の前に相手に伝える） | S-11 |
@@ -293,3 +294,4 @@ S-07・S-08・S-09・S-10・S-11 の分を書く。フォルダは src/features/
 | v2.18 | 2026-12-28 | E-02（ZPOP-80。ZPOP-229）の分を足した（版・Jira、1.1、1.3 の R-23、2.1、3章の No.23・24）。詳細は [E-02_確認日のCSV取り込み.md](E-02_確認日のCSV取り込み.md) |
 | v2.19 | 2026-12-31 | S-11（ZPOP-113。ZPOP-361）の分を足した（版・Jira、1.2 の S-11、2.2、3章の No.22）。詳細は [S-11_最終確認日の一括更新.md](S-11_最終確認日の一括更新.md) |
 | v2.20 | 2026-12-31 | `apiDownload` を common の小さな作業で作ったので、2.2 と 3章の No.22 を直した |
+| v2.21 | 2027-01-01 | ZPOP-488：S-11 のファイルの確かめと、エラーの一覧の表を common/components に移すので、2.2 を直した |
