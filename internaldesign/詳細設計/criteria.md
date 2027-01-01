@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.24 2027-01-01 |
+| 版 | v1.25 2027-01-01 |
 | Jira | ZPOP-451（子：ZPOP-452 詳細設計、ZPOP-453 実装、ZPOP-454 単体テスト） |
 | 状態 | 作成中 |
 | もとにした設計書 | common.md v1.37 の3.22（決まり）と10章 No.29〜31、CLAUDE.md 4.1・5章（`.claude/rules/java.md`）。この資料は、設計書の「何を作るか」を変えない（API の返す値・メッセージ・状態コードは変えない） |
@@ -61,7 +61,7 @@
 | PersistentLoginCriteria | persistent_logins（なし） | PersistentLoginMapper | |
 | HealthCriteria | なし（テーブルを使わない） | HealthCustomMapper | 「テーブルごとに1つ」の例外（4.1 の HealthCustomMapper と同じ。人の確認あり。9章 No.2） |
 | ReminderRunCriteria | reminder_runs（なし） | ReminderRunMapper | ZPOP-127 で作る（4.8） |
-| ReminderLogCriteria | reminder_logs（なし） | ReminderLogMapper | ZPOP-127 で作る（4.8） |
+| ReminderLogCriteria | reminder_logs（なし） | ReminderLogMapper、ReminderLogCustomMapper | ZPOP-127 で作る（4.8）。ZPOP-82 で探すメソッドを足す |
 | ReminderLogItemCriteria | reminder_log_items（なし） | ReminderLogItemMapper | ZPOP-127 で作る（4.8） |
 
 `deleted_at` がある表は、読む・書き換えるときに、削除されていない行（`deleted_at IS NULL`）だけを対象にする（名前に `IncludingDeleted` があるものを除く。common.md 3.22）。
@@ -85,7 +85,7 @@
 |---|---|---|---|
 | `findByEmail(String email)` | UserMapper#selectByExample：`andEmailEqualTo(email).andDeletedAtIsNull()`。先頭の1件。メールは、呼ぶ側が小文字にしてから渡す（2章 No.8） | User。なければ null | A-01 ServiceImpl、A-04 ServiceImpl、RememberMeUserDetailsService、PasswordLinkTestSupportService、UserEmailNotDuplicatedCheck（G-03） |
 | `findById(long id)` | UserMapper#selectByExample：`andIdEqualTo(id).andDeletedAtIsNull()` | User。なければ（削除済みも）null | A-03 ServiceImpl、LoginUserRefresherImpl、A-07 ServiceImpl、PasswordLinkVerifier、LoginFailureRecorder、LoginRememberMe、G-02 ServiceImpl、G-06 |
-| `listByIdsIncludingDeleted(Collection<Long> ids)` | UserMapper#selectByExample：`andIdIn(ids)`。**削除済みのユーザも読む**（貸出履歴の借用者の氏名に、削除済みのユーザも出すため。C-02 の7章） | List&lt;User&gt;。ids が空なら、SQL を出さず空（2章 No.9） | EquipmentSummaryAssembler、C-02 ServiceImpl・ReminderTargetCollector（ZPOP-127） |
+| `listByIdsIncludingDeleted(Collection<Long> ids)` | UserMapper#selectByExample：`andIdIn(ids)`。**削除済みのユーザも読む**（貸出履歴の借用者の氏名に、削除済みのユーザも出すため。C-02 の7章） | List&lt;User&gt;。ids が空なら、SQL を出さず空（2章 No.9） | EquipmentSummaryAssembler、C-02 ServiceImpl・ReminderTargetCollector（ZPOP-127）・E-04 ServiceImpl |
 | `findIdByIdForUpdateIncludingDeleted(long id)` | UserCustomMapper#selectIdForUpdate：`SELECT id FROM users WHERE id = ? FOR UPDATE`（削除済みも押さえる。今のとおり）。ロックは、呼んだ側のトランザクションが終わるまで続く | Long。なければ null | A-04 の AuthPasswordResetRequestsLinkIssuer、A-06 の AuthPasswordTokensUsePasswordSetter（v1.2 で足す）、G-06 |
 | `incrementFailedLoginCount(long id, LocalDateTime now)` | UserCustomMapper#incrementFailedLoginCount（`failed_login_count + 1`、`updated_at`。`locked_at IS NULL AND deleted_at IS NULL`） | 書き換えた件数 | LoginFailureRecorder |
 | `lockAccount(long id, LocalDateTime now)` | UserMapper#updateByExampleSelective：`locked_at = now`、`updated_at = now`。条件 `andIdEqualTo(id).andLockedAtIsNull()` | 件数（0なら、同時にロックされた） | LoginFailureRecorder |
@@ -94,7 +94,7 @@
 | `changePassword(long id, String expectedHash, String passwordHash, LocalDateTime sessionValidAfter, LocalDateTime now)` | UserCustomMapper#changePassword（A-07。読んだあとに変わっていたら書き換えない） | 件数 | A-07 ServiceImpl |
 | `countBySearch(UserSearchCondition condition)` | UserCustomMapper#countBySearch（G-01） | long | G-01 ServiceImpl |
 | `listBySearch(UserSearchCondition condition)` | UserCustomMapper#selectBySearch（G-01） | List&lt;User&gt; | G-01 ServiceImpl |
-| `listIdsByNameContainingIncludingDeleted(String keywordPattern)` | UserCustomMapper#selectIdsByNameContaining（C-01。借用者の氏名で探す） | List&lt;Long&gt; | C-01 ServiceImpl |
+| `listIdsByNameContainingIncludingDeleted(String keywordPattern)` | UserCustomMapper#selectIdsByNameContaining（C-01。借用者の氏名で探す） | List&lt;Long&gt; | C-01 ServiceImpl・E-04 ServiceImpl |
 | `listIdsByNameOrEmailContainingIncludingDeleted(String keywordPattern)` | UserCustomMapper#selectIdsByNameOrEmailContaining（**D-01 で足す**。`LOWER(name) LIKE ? ESCAPE '!' OR LOWER(email) LIKE ? ESCAPE '!'`。削除済みも読む。keywordPattern は、呼ぶ側が小文字にして、`%`・`_`・`!` を `!` で逃がし、前後に `%` を付けたもの。`listIdsByNameContainingIncludingDeleted` と同じ） | List&lt;Long&gt; | D-01 ServiceImpl |
 | `listOptionsByKeyword(String keywordPattern, int limit)` | UserCustomMapper#selectOptionsByKeyword（G-07） | List&lt;UserOption&gt; | G-07 ServiceImpl |
 | `existsByUserCode(String userCode)` | UserMapper#countByExample：`andUserCodeEqualTo(userCode).andDeletedAtIsNull()` が 1 以上（**G-03 で足す**。ユーザID。大文字・小文字は照合順序で区別する） | boolean | UserCodeNotDuplicatedCheck（G-03） |
@@ -155,7 +155,7 @@ C-05 で作成済みの4つ（`findById`・`findByIdForUpdate`・`existsById`・
 | `countAvailableBySearch(AvailableEquipmentSearchCondition condition)` | EquipmentCustomMapper#countAvailableBySearch（B-05）。管理中（`status = 'MANAGED'`）で削除されておらず、貸出中のIDを除き、種別・キーワードで絞った備品の数。`lentEquipmentIds` が null・空なら、貸出中を除く条件は付けない（C-01 の `countBySearch` とは逆。空でも SQL を出す） | long | B-05 ServiceImpl |
 | `listAvailableBySearch(AvailableEquipmentSearchCondition condition)` | EquipmentCustomMapper#selectAvailableBySearch（B-05）。同じ条件で、管理番号の順（`management_no ASC, id ASC`）に、`offset` 件を飛ばして `limit` 件。読む列は、id・management_no・category_id・maker・model・size・resolution・height_adjustable・pivot だけ（ほかの列は null） | List&lt;Equipment&gt; | B-05 ServiceImpl |
 | `listIdsByManagementNoContainingIncludingDeleted(String keywordPattern)` | EquipmentCustomMapper#selectIdsByManagementNoContaining（**D-01 で足す**。`LOWER(management_no) LIKE ? ESCAPE '!'`。削除済みの備品も読む。keywordPattern の作り方は `UserCriteria#listIdsByNameOrEmailContainingIncludingDeleted` と同じ） | List&lt;Long&gt; | D-01 ServiceImpl |
-| `listByIdsIncludingDeleted(Collection<Long> ids)` | EquipmentMapper#selectByExample：`andIdIn(ids)`（**D-01 で足す**。削除済みの備品も読む。履歴の備品の管理番号などを出すため。`CategoryCriteria#listByIdsIncludingDeleted` と同じ形） | List&lt;Equipment&gt;。ids が空なら、SQL を出さず空 | D-01 ServiceImpl（D-02 ServiceImpl も使う） |
+| `listByIdsIncludingDeleted(Collection<Long> ids)` | EquipmentMapper#selectByExample：`andIdIn(ids)`（**D-01 で足す**。削除済みの備品も読む。履歴の備品の管理番号などを出すため。`CategoryCriteria#listByIdsIncludingDeleted` と同じ形） | List&lt;Equipment&gt;。ids が空なら、SQL を出さず空 | D-01 ServiceImpl（D-02 ServiceImpl も使う）・E-04 ServiceImpl |
 
 `findById` は、C-02・C-04・C-06・B-03・C-05 の ServiceImpl と、EquipmentManagedCheck・（C-04 で足す）EquipmentVersionMatchesCheck が使う。C-04 は、ほかに `findByIdForUpdate`・`CategoryCriteria#findByIdForShare`・`LoanCriteria#countLentByEquipmentId`・`listLentByEquipmentId` を、いまあるまま使う（今 `selectByPrimaryKey`・`selectByExample` で読んでいる所。削除済みは、どれも「ない」として扱っているので、`deleted_at IS NULL` で同じ）。
 
@@ -220,7 +220,7 @@ C-05 で作成済みの1つ（`countLentByEquipmentId`）は、そのまま。�
 
 ### 4.8 ReminderRunCriteria・ReminderLogCriteria・ReminderLogItemCriteria（催促の記録）
 
-ZPOP-127（Slack催促の定期実行。batch/reminder/reminder.md）で足すメソッド。`findLatest` は、ZPOP-81（E-03。equipment/reminder/E-03_直近の催促の結果.md）で足す。
+ZPOP-127（Slack催促の定期実行。batch/reminder/reminder.md）で足すメソッド。`findLatest` は、ZPOP-81（E-03。equipment/reminder/E-03_直近の催促の結果.md）で足す。`countBySearch`・`listBySearch`・`listByLogIds` は、ZPOP-82（E-04。equipment/reminder/E-04_催促の宛先ごとの記録を探す.md）で足す。
 
 | メソッド | 中で呼ぶ Mapper と条件 | 返す値 | 使う所 |
 |---|---|---|---|
@@ -234,6 +234,9 @@ ZPOP-127（Slack催促の定期実行。batch/reminder/reminder.md）で足す�
 | `ReminderLogCriteria#insert(ReminderLog row)` | ReminderLogMapper#insert（id は自動で入る） | 件数 | ReminderRecorder |
 | `ReminderLogCriteria#update(ReminderLog row)` | ReminderLogMapper#updateByPrimaryKey（failure_reason を空にできるように、全部の列を書く） | 件数 | ReminderRecorder |
 | `ReminderLogItemCriteria#insert(ReminderLogItem row)` | ReminderLogItemMapper#insert | 件数 | ReminderRecorder |
+| `ReminderLogCriteria#countBySearch(ReminderLogSearchCondition condition)` | ReminderLogCustomMapper#countBySearch（**E-04 で足す**。`user_id IN`（条件があるときだけ）、`sent_at` の範囲、`result`）。`userIds` が空（null ではない）なら、SQL を出さず 0（2章 No.9） | long | E-04 ServiceImpl |
+| `ReminderLogCriteria#listBySearch(ReminderLogSearchCondition condition)` | ReminderLogCustomMapper#selectBySearch（**E-04 で足す**。同じ条件＋ `ORDER BY sent_at DESC, id DESC`＋ `LIMIT ? OFFSET ?`）。`userIds` が空（null ではない）なら、SQL を出さず空 | List&lt;ReminderLog&gt;（id・user_id・sent_at・result・failure_reason だけ） | E-04 ServiceImpl |
+| `ReminderLogItemCriteria#listByLogIds(Collection<Long> logIds)` | ReminderLogItemMapper#selectByExample：`andLogIdIn(logIds)`（**E-04 で足す**） | List&lt;ReminderLogItem&gt;。空なら SQL を出さず空 | E-04 ServiceImpl |
 
 ## 5. 直す44クラスの対応表
 
@@ -420,3 +423,4 @@ C-05 で直した EquipmentExistsCheck・EquipmentNotLentCheck は、対象外�
 | v1.22 | 2027-01-01 | I-01（ZPOP-100。ZPOP-309）の詳細設計で、UserCriteria に `listByUserCodes`・`listByEmails` を足し、`insert`・RoleCriteria の「使う所」に I-01 を足した（5.1 の行も） |
 | v1.23 | 2027-01-01 | ZPOP-417：Slack催促の定期実行の詳細設計で、ReminderRunCriteria・ReminderLogCriteria・ReminderLogItemCriteria を足した（3章・4.8）。今あるメソッドの「使う所」に、催促を足した（4.1・4.3〜4.5） |
 | v1.24 | 2027-01-01 | ZPOP-233：E-03 の詳細設計で、ReminderRunCriteria に `findLatest` を足した（4.8） |
+| v1.25 | 2027-01-01 | ZPOP-237：E-04 の詳細設計で、ReminderLogCriteria に `countBySearch`・`listBySearch`、ReminderLogItemCriteria に `listByLogIds` を足した（3章・4.8） |

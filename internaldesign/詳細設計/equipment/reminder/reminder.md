@@ -2,10 +2,10 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.0 2027-01-01 |
-| Jira | ZPOP-81（詳細設計 ZPOP-233） |
+| 版 | v1.1 2027-01-01 |
+| Jira | ZPOP-81（詳細設計 ZPOP-233）・ZPOP-82（詳細設計 ZPOP-237） |
 | 状態 | 作成中 |
-| もとにした設計書 | 機能一覧.md v1.5 の4章（F-11）・7章、API設計.md v1.12 の3.5、画面一覧.md v1.5 の2章・7章、画面設計.md v1.19 の15章、データ設計.md v1.2 の5.10 |
+| もとにした設計書 | 機能一覧.md v1.5 の4章（F-11）・7章、API設計.md v1.12 の3.5、画面一覧.md v1.5 の2章・7章、画面設計.md v1.19 の15章、データ設計.md v1.2 の5.10〜5.12 |
 
 催促の記録を**読む**まとまり。記録を作る側は、Slack催促の定期実行（[batch/reminder/reminder.md](../../batch/reminder/reminder.md)）。
 
@@ -22,7 +22,7 @@
 | ID | 操作 | URL | 内容 | 権限項目 | 画面 | パッケージ（クラス名の頭） | 詳細設計 |
 |---|---|---|---|---|---|---|---|
 | E-03 | GET | /api/reminder-runs/latest | 直近の催促の結果（人数・成功・失敗）を返す | REMINDER_LOG_VIEW | S-12 | api.equipment.reminder.search.item（EquipmentReminderSearchItem） | [E-03_直近の催促の結果.md](E-03_直近の催促の結果.md) |
-| E-04 | GET | /api/reminder-logs | 催促の宛先ごとの記録を探す | REMINDER_LOG_VIEW | S-12 | api.equipment.reminder.search.itemdetails（EquipmentReminderSearchItemDetails） | 未作成（ZPOP-237 で書く） |
+| E-04 | GET | /api/reminder-logs | 催促の宛先ごとの記録を探す | REMINDER_LOG_VIEW | S-12 | api.equipment.reminder.search.itemdetails（EquipmentReminderSearchItemDetails） | [E-04_催促の宛先ごとの記録を探す.md](E-04_催促の宛先ごとの記録を探す.md) |
 
 ### 1.2 画面一覧
 
@@ -49,7 +49,7 @@
 
 ## 2. クラス・ファイル構成
 
-パッケージの頭の `jp.co.highjunk.equipment` は省いて書く。E-04 のクラスは、E-04 の詳細設計で足す。
+パッケージの頭の `jp.co.highjunk.equipment` は省いて書く。
 
 ### 2.1 Server
 
@@ -59,16 +59,23 @@
 | api.equipment.reminder.search.item.service | `EquipmentReminderSearchItemService`（interface）、`EquipmentReminderSearchItemServiceImpl` | 直近の実行を読み、返す値にする（`@Service`） | E-03 |
 | api.equipment.reminder.search.item.model | `EquipmentReminderSearchItemRestOutDto` | 画面に返す値 | E-03 |
 | （テスト）api.equipment.reminder.search.item | `EquipmentReminderSearchItemApiTest` | API のテスト | E-03 |
+| api.equipment.reminder.search.itemdetails.controller | `EquipmentReminderSearchItemDetailsController`、`EquipmentReminderSearchItemDetailsRestInDto` | API の入口。受け取った値を確かめ、Service を呼ぶ | E-04 |
+| api.equipment.reminder.search.itemdetails.service | `EquipmentReminderSearchItemDetailsService`（interface）、`EquipmentReminderSearchItemDetailsServiceImpl`、`EquipmentReminderSearchItemDetailsServiceInDto` | 記録を探して、返す値にする（`@Service`） | E-04 |
+| api.equipment.reminder.search.itemdetails.model | `EquipmentReminderSearchItemDetailsRestOutDto` | 画面に返す値 | E-04 |
+| （テスト）api.equipment.reminder.search.itemdetails | `EquipmentReminderSearchItemDetailsApiTest` | API のテスト | E-04 |
 | （テスト）testsupport | `EquipmentReminderApiTestBase` | このまとまりの API のテストで使うデータの入れ方と後始末 | E-03（E-04 も使う） |
 
-受け取る値と業務チェックがないので、RestInDto・ServiceInDto・Validator は作らない（CLAUDE.md 5章）。
+E-03 は、受け取る値と業務チェックがないので、RestInDto・ServiceInDto・Validator は作らない（CLAUDE.md 5章）。E-04 は、業務チェックがないので、Validator は作らない。
 
 | パッケージ | クラス・ファイル | 使い方 | 使う API |
 |---|---|---|---|
 | dao.criteria | ReminderRunCriteria（足すメソッド：`findLatest`） | ServiceImpl が呼ぶ。中で Mapper・Example を使う | E-03 |
 | dao.mapper | ReminderRunMapper | Criteria クラスの中から読む | E-03 |
 | dao.entity | ReminderRun、ReminderRunExample | テーブルの1行の形と、取得の条件 | E-03 |
-| dao.mapper.custom | なし | | |
+| dao.criteria | ReminderLogCriteria（足すメソッド：`countBySearch`・`listBySearch`）、ReminderLogItemCriteria（足すメソッド：`listByLogIds`） | ServiceImpl が呼ぶ | E-04 |
+| dao.criteria | UserCriteria（`listIdsByNameContainingIncludingDeleted`・`listByIdsIncludingDeleted`）、EquipmentCriteria（`listByIdsIncludingDeleted`） | すでにあるメソッドを使う | E-04 |
+| dao.mapper.custom | ReminderLogCustomMapper（新しく作る。XML も） | LIMIT・OFFSET のある検索（Example で書けない） | E-04 |
+| dao.entity.custom | ReminderLogSearchCondition（新しく作る） | 探す条件 | E-04 |
 
 足す・使うチェック用アノテーション：なし
 
@@ -80,7 +87,7 @@
 
 | Enum | 値 | 意味（設計書の言葉） | 使う所 |
 |---|---|---|---|
-| なし | | | |
+| `ReminderResultFilter`（新しく足す） | ALL・SUCCESS・FAILURE | 探す条件の結果（すべて／成功／失敗） | E-04 |
 
 ### 2.4 使う共通部品
 
@@ -89,15 +96,18 @@
 | common.error.ApiResponse | 返す値を包む |
 | common.constant.PermissionCode | `REMINDER_LOG_VIEW` |
 | common.config（Clock） | 日時を返すときの時間帯（日本時間） |
+| common.constant.ReminderResult | E-04 の結果（SUCCESS・FAILURE。すでにある） |
+| common.validation.BaseServiceInDto・common.text.TextInputs・LikeEscaper・common.error.BusinessRuleException | E-04 の探す条件（D-01 と同じ使い方） |
 
 ## 3. ほかのまとまりへの影響
 
 | No. | 種類 | 内容 | 相手（まとまり・部品） | 対応 |
 |---|---|---|---|---|
-| 1 | 同じテーブル | reminder_runs を書くのは batch.reminder だけ。このまとまりは読むだけ | batch.reminder | 記録の作り方が変わるときは、E-03・E-04 も直す |
-| 2 | dao.criteria | ReminderRunCriteria に `findLatest` を足す（相手に伝える。CLAUDE.md 9章） | dao.criteria | criteria.md に足した |
-| 3 | common | 変更なし | ― | ― |
+| 1 | 同じテーブル | reminder_runs・reminder_logs・reminder_log_items を書くのは batch.reminder だけ。このまとまりは読むだけ | batch.reminder | 記録の作り方が変わるときは、E-03・E-04 も直す |
+| 2 | dao.criteria | ReminderRunCriteria に `findLatest`、ReminderLogCriteria に `countBySearch`・`listBySearch`、ReminderLogItemCriteria に `listByLogIds` を足す（相手に伝える。CLAUDE.md 9章） | dao.criteria | criteria.md に足した |
+| 3 | common | 新しい Enum `ReminderResultFilter` を足すだけ（相手に伝える） | common.constant | E-04 の実装の MR に入れる |
 | 4 | Flyway | 変更なし（テーブルは V1 にある） | ― | ― |
+| 5 | dao.mapper.custom | `ReminderLogCustomMapper` を新しく作る（相手に伝える） | dao | E-04 の実装の MR に入れる |
 
 ## 4. 設計書にない判断
 
@@ -108,3 +118,4 @@
 | 版 | 日付 | 内容 |
 |---|---|---|
 | v1.0 | 2027-01-01 | 初版（ZPOP-233。E-03 の分） |
+| v1.1 | 2027-01-01 | ZPOP-237：E-04 の分（API一覧のリンク・クラス・SQL・Enum）を足した |
