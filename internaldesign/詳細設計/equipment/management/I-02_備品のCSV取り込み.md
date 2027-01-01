@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.1 2027-01-02 |
+| 版 | v1.2 2027-01-02 |
 | Jira | ZPOP-101（サブタスク：[詳細設計] ZPOP-313） |
 | 状態 | 作成中（12章のうち、人の確認が「まだ」のものは、MR のレビューで確かめる） |
 | まとまり | [management](management.md)（api.equipment.management） |
@@ -22,7 +22,7 @@
 | URL | /api/imports/equipment |
 | 内容 | 備品のCSVを取り込む |
 | 権限項目 | EQUIPMENT_CREATE（備品を登録する） |
-| 使う画面 | S-20（まだ。ZPOP-425） |
+| 使う画面 | [S-20 備品の一括登録（移行）](S-20_備品の一括登録.md) |
 | パッケージ | api.equipment.management.importer.item（API_パッケージとクラス名_決定版.md のとおり。`import` は Java の予約語なので `importer`） |
 | クラス名の頭（`<頭>`） | EquipmentManagementImporterItem |
 | Controller のメソッド | `controller.<頭>Controller#importCsv` |
@@ -361,3 +361,4 @@ No.4 の「読めない」は、`CsvReader` が `CsvFormatException` を投げ�
 |---|---|---|
 | v1.0 | 2027-01-01 | 初版（ZPOP-313） |
 | v1.1 | 2027-01-02 | 実装の AI レビューで分かった順番の穴を直した：種別の一覧は、順番の行を押さえたあとで読み直す（4章の7、7章、8章、12章の No.18、13章。`CategoryCriteria#listAllOrderedById` を足す）。LockTest は単体テストの工程で作ると直し、⑤を足した。取り込みの時間の実測を書いた（8章）。READ_COMMITTED の理由に読み直しを足し、13章の済んだ作業に「済」と書いた |
+| v1.2 | 2027-01-02 | S-20 の詳細設計を書いたので、1章の「使う画面」にリンクを足した（ZPOP-427） |
