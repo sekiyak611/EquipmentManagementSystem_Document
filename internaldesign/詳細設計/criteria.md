@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.27 2027-01-02 |
+| 版 | v1.28 2027-01-02 |
 | Jira | ZPOP-451（子：ZPOP-452 詳細設計、ZPOP-453 実装、ZPOP-454 単体テスト） |
 | 状態 | 作成中 |
 | もとにした設計書 | common.md v1.37 の3.22（決まり）と10章 No.29〜31、CLAUDE.md 4.1・5章（`.claude/rules/java.md`）。この資料は、設計書の「何を作るか」を変えない（API の返す値・メッセージ・状態コードは変えない） |
@@ -127,6 +127,7 @@
 | `existsByName(String name, Long excludeId)` | CategoryMapper#countByExample：`andNameEqualTo(name).andDeletedAtIsNull()`。`excludeId` が null でなければ `andIdNotEqualTo(excludeId)` を足す（自分を除く）。1 以上 | boolean | CategoryNameNotDuplicatedCheck |
 | `existsByInitial(String initial, Long excludeId)` | 同じ形：`andInitialEqualTo(initial).andDeletedAtIsNull()`（＋自分を除く） | boolean | CategoryInitialNotDuplicatedCheck |
 | `listAllOrdered()` | CategoryMapper#selectByExample：`andDeletedAtIsNull()`、並び `` `initial` IS NULL, `initial`, `name` ``（頭文字の無いものを最後。今の ORDER_BY を移す） | List&lt;Category&gt; | K-01・K-02（v2.3）・I-02 ServiceImpl |
+| `listAllOrderedById()` | CategoryMapper#selectByExample：`andDeletedAtIsNull()`、並び `id`（**I-02 で足す**。順番の行を押さえたあとの読み直し。`listAllOrdered` と同じ読みにすると、MyBatis が覚えた結果を返すため） | List&lt;Category&gt; | I-02 ServiceImpl |
 | `listByIdsIncludingDeleted(Collection<Long> ids)` | CategoryMapper#selectByExample：`andIdIn(ids)`（削除済みも読む。備品が指していれば、消した種別の名前も出すため。C-01 の7章。今のとおり） | List&lt;Category&gt;。空なら SQL を出さず空 | EquipmentSummaryAssembler、B-05 ServiceImpl、E-01 ServiceImpl・ReminderTargetCollector（ZPOP-127） |
 | `insert(Category row)` | CategoryMapper#insertSelective（version は入れず、テーブルの初期値 0。null の列は入れない）。DuplicateKeyException はそのまま通す（2章 No.3） | 件数（`row` に id が入る） | K-02 ServiceImpl |
 | `updateByIdAndVersion(long id, int version, Category row)` | CategoryMapper#updateByExample（生成列以外の全部の列。`row` は、読んだ行の、変える列だけを書き換えたもの）。条件 `andIdEqualTo(id).andVersionEqualTo(version).andDeletedAtIsNull()`（楽観ロック）。DuplicateKeyException はそのまま通す | 件数（0 なら、呼ぶ側が 409） | K-03 ServiceImpl |
@@ -267,7 +268,7 @@ ZPOP-127（Slack催促の定期実行。batch/reminder/reminder.md）で足す�
 | EquipmentMineUpdateReturnItemServiceImpl | LoanCriteria#findById、EquipmentCriteria#findById、LoanCriteria#markReturned、EquipmentCriteria#markConfirmed（今の順番） | B-03 |
 | EquipmentManagementCreateTemplateServiceImpl | LoanCriteria#listLent、EquipmentCriteria#listManagedExcludingIds、CategoryCriteria#listByIdsIncludingDeleted（**E-01。新しい API なので、5章の「直すクラス」の数は変えていない**） | E-01 |
 | EquipmentManagementImporterConfirmationServiceImpl | EquipmentCriteria#listByManagementNos → #listByIdsForUpdate → #markConfirmedByIds（**E-02。新しい API なので、5章の「直すクラス」の数は変えていない**） | E-02 |
-| EquipmentManagementImporterItemServiceImpl | CategoryCriteria#listAllOrdered → #findByIdForUpdate（ID の順）→ EquipmentCriteria#listByManagementNos → #insert（**I-02。新しい API なので、5章の「直すクラス」の数は変えていない**） | I-02 |
+| EquipmentManagementImporterItemServiceImpl | CategoryCriteria#listAllOrdered → #findByIdForUpdate（順番の行）→ #listAllOrderedById → #findByIdForUpdate（ID の順）→ EquipmentCriteria#listByManagementNos → #insert（**I-02。新しい API なので、5章の「直すクラス」の数は変えていない**） | I-02 |
 | HealthServiceImpl | HealthCriteria#ping | A-08 |
 | RoleSearchItemServiceImpl | RoleCriteria#listAllOrdered、RolePermissionCriteria#listByRoleIds、PermissionCriteria#listAllOrdered、UserCriteria#countGroupByRoleId（**H-01。新しい API なので、「直す44クラス」の数は変えない**） | H-01 |
 | RoleSearchItemDetailsServiceImpl | RoleCriteria#findByIdIncludingDeleted、RolePermissionCriteria#listPermissionCodesByRoleId、PermissionCriteria#listByCodesOrdered | H-02 |
@@ -427,3 +428,4 @@ C-05 で直した EquipmentExistsCheck・EquipmentNotLentCheck は、対象外�
 | v1.25 | 2027-01-01 | ZPOP-237：E-04 の詳細設計で、ReminderLogCriteria に `countBySearch`・`listBySearch`、ReminderLogItemCriteria に `listByLogIds` を足した（3章・4.8） |
 | v1.26 | 2027-01-01 | ZPOP-313：I-02 の詳細設計で、CategoryCriteria の `listAllOrdered`・`findByIdForUpdate`、EquipmentCriteria の `insert`・`listByManagementNos` の「使う所」に I-02 を足した（4.3・4.4・5章。足すメソッドはない）。K-02 v2.3 の分として、EquipmentCategoryEntryItemServiceImpl の「使う所」に、`listAllOrdered` → `findByIdForShare` を足した |
 | v1.27 | 2027-01-02 | ZPOP-489：5章の K-02 の行の「コードは I-02 の実装の前に直す」を、直した課題（ZPOP-491）に書き換えた |
+| v1.28 | 2027-01-02 | ZPOP-313：I-02 の詳細設計の修正（v1.1）で、CategoryCriteria に `listAllOrderedById` を足すと決めた（4.3・5章） |

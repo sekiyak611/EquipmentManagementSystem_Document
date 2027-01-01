@@ -2,13 +2,13 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.0 2027-01-01 |
+| 版 | v1.1 2027-01-02 |
 | Jira | ZPOP-101（サブタスク：[詳細設計] ZPOP-313） |
 | 状態 | 作成中（12章のうち、人の確認が「まだ」のものは、MR のレビューで確かめる） |
 | まとまり | [management](management.md)（api.equipment.management） |
 | もとにした設計書 | API設計.md v1.13 の2.3・2.4・2.6・3.9・4.9・6章・7章、画面設計.md v1.21 の12章・14章・21章、データ設計.md v1.2 の2章・5.5・5.6・7章、機能一覧.md v1.6 の F-06・F-16・13章、インターフェース仕様書.md v1.8 の4章、メッセージ一覧.md v2.9 の3章、common.md（3.22・3.23・3.25）、category/K-02_種別を追加する.md v2.3 の8章 |
 
-画面設計 v1.21・メッセージ一覧 v2.9・機能一覧 v1.6・API設計 v1.13・インターフェース仕様書 v1.8・K-02 v2.3 は、この設計より先に出す、設計の修正の MR（`feature/ZPOP-313-equipment-csv-import-design-fix`）で足す。
+画面設計 v1.21・メッセージ一覧 v2.9・機能一覧 v1.6・API設計 v1.13・インターフェース仕様書 v1.8・K-02 v2.3 は、この設計より先に出した、設計の修正の MR（`feature/ZPOP-313-equipment-csv-import-design-fix`）で足した。
 
 ## 1. API基本情報
 
@@ -141,7 +141,9 @@ RestOutDto：`model.<頭>RestOutDto`
 4. Controller が `<頭>ServiceInDto` を作り、`<頭>Service#importCsv` を呼ぶ。ここから8章の `@Transactional` の範囲。
 5. ServiceImpl が、`CsvReader` でファイルを行と値に分け、「＃」の列を除いて、1行目を確かめる。読めない・1行目が違うときは、`file` の欄のエラー（9章の No.2）。
 6. ServiceImpl が、全部の値が空の行を除き、2.4 のとおりに値を直す。残る行がなければ、何も読み書きせず、0件で返す（11へ）。
-7. ServiceImpl が、削除されていない種別を読み（`CategoryCriteria#listAllOrdered`）、**ID の小さい順に** `findByIdForUpdate` で1件ずつ押さえる（8章）。このあと使う種別の値は、押さえて読んだもの（null が返った種別は、消されたので使わない）。
+7. ServiceImpl が、種別の行を押さえる（8章）。
+   1. 削除されていない種別を読み（`CategoryCriteria#listAllOrdered`）、ID の小さい順に `findByIdForUpdate` して、**最初に行が返った所で止める**（順番の行）。
+   2. 順番の行を押さえた**あとで**、種別を ID の順に読み直し（`CategoryCriteria#listAllOrderedById`）、**ID の小さい順に** `findByIdForUpdate` で1件ずつ押さえる。このあと使う種別の値は、ここで押さえて読んだもの（null が返った種別は、消されたので使わない）。
 8. ServiceImpl が、行の管理番号で、削除されていない備品をまとめて読む（`EquipmentCriteria#listByManagementNos`）。
 9. ServiceImpl が、行・すでに使われている管理番号・種別の頭文字の一覧・今日を `<頭>ValidatorDto` に入れて `<頭>Validator#validateError` を呼ぶ。1件でも誤りがあれば `CsvErrorException`（何も登録しない）。
 10. ServiceImpl が、行の順に1行ずつ `EquipmentCriteria#insert` で equipment に足す。
@@ -160,7 +162,8 @@ sequenceDiagram
     Controller->>ServiceImpl: importCsv(ServiceInDto)
     ServiceImpl->>Reader: ファイルを行と値に分ける
     Note over ServiceImpl: 「＃」の列を除き、1行目を確かめ、値を直す
-    ServiceImpl->>Criteria: 種別の行を ID の順に押さえる（FOR UPDATE）
+    ServiceImpl->>Criteria: 順番の行を押さえる（FOR UPDATE）
+    ServiceImpl->>Criteria: 種別を読み直し、ID の順に押さえる（FOR UPDATE）
     ServiceImpl->>Criteria: 管理番号で、備品をまとめて読む
     ServiceImpl->>Validator: validateError（行ごとのチェック）
     ServiceImpl->>Criteria: insert（equipment。行の順）
@@ -249,27 +252,30 @@ No.4 の「読めない」は、`CsvReader` が `CsvFormatException` を投げ�
 
 | No. | Criteria クラスのメソッド | 中で呼ぶ Mapper のメソッド | 使う所 | 操作 | テーブル | 条件 | 読む・書く列 | 件数 |
 |---|---|---|---|---|---|---|---|---|
-| 1 | `CategoryCriteria#listAllOrdered`（すでにある） | CategoryMapper#selectByExample | ServiceImpl | SELECT | categories | 削除されていない | 全列（id を使う） | 種別の数 |
-| 2 | `CategoryCriteria#findByIdForUpdate`（すでにある） | CategoryCustomMapper#selectByIdForUpdate | ServiceImpl | SELECT … FOR UPDATE | categories | id = ?、`deleted_at IS NULL` | id, initial | 種別の数だけ出す |
-| 3 | `EquipmentCriteria#listByManagementNos`（すでにある） | EquipmentMapper#selectByExample | ServiceImpl | SELECT | equipment | `andManagementNoIn(…).andDeletedAtIsNull()`。空なら SQL を出さない | 全列（management_no を使う） | 0件〜行の数 |
-| 4 | `EquipmentCriteria#insert`（すでにある） | EquipmentMapper#insertSelective | ServiceImpl | INSERT | equipment | ― | management_no, category_id, maker, model, serial_no, size, resolution, height_adjustable, pivot, purchased_on, warranty_until, status, disposed_on, last_confirmed_on, note, created_at・updated_at（今）, created_by・updated_by（ログインしている人）。null の列は入れない。version は初期値 0 | 行ごとに1件 |
+| 1 | `CategoryCriteria#listAllOrdered`（すでにある） | CategoryMapper#selectByExample | ServiceImpl（順番の行を探す） | SELECT | categories | 削除されていない | 全列（id を使う） | 種別の数 |
+| 2 | `CategoryCriteria#listAllOrderedById`（**足す**） | CategoryMapper#selectByExample（並び id） | ServiceImpl（順番の行を押さえたあとの読み直し） | SELECT | categories | 削除されていない | 全列（id を使う） | 種別の数 |
+| 3 | `CategoryCriteria#findByIdForUpdate`（すでにある） | CategoryCustomMapper#selectByIdForUpdate | ServiceImpl | SELECT … FOR UPDATE | categories | id = ?、`deleted_at IS NULL` | id, initial | 種別の数だけ出す |
+| 4 | `EquipmentCriteria#listByManagementNos`（すでにある） | EquipmentMapper#selectByExample | ServiceImpl | SELECT | equipment | `andManagementNoIn(…).andDeletedAtIsNull()`。空なら SQL を出さない | 全列（management_no を使う） | 0件〜行の数 |
+| 5 | `EquipmentCriteria#insert`（すでにある） | EquipmentMapper#insertSelective | ServiceImpl | INSERT | equipment | ― | management_no, category_id, maker, model, serial_no, size, resolution, height_adjustable, pivot, purchased_on, warranty_until, status, disposed_on, last_confirmed_on, note, created_at・updated_at（今）, created_by・updated_by（ログインしている人）。null の列は入れない。version は初期値 0 | 行ごとに1件 |
 
-- 手で書く Mapper は、すでにあるものだけを使う（新しい SQL は書かない）。dao.criteria にも、足すメソッドはない。
-- まとめて読む所（N+1 を防ぐ）：No.3 は1回。No.2 は種別の数（数件）。No.4 は、行ごとに1回足す（12章の No.9）。
-- 削除済みを除く条件：No.1〜3 の `deleted_at IS NULL`。
-- 更新した件数の見方：No.4 は1件。重なりは例外になる（5章の No.8）。
+- 手で書く Mapper は、すでにあるものだけを使う（新しい SQL は書かない）。dao.criteria には、No.2 のメソッドを足す。
+- まとめて読む所（N+1 を防ぐ）：No.4 は1回。No.3 は種別の数（数件）。No.5 は、行ごとに1回足す（12章の No.9）。
+- 削除済みを除く条件：No.1〜4 の `deleted_at IS NULL`。
+- 更新した件数の見方：No.5 は1件。重なりは例外になる（5章の No.8）。
 
 ## 8. トランザクション・排他制御
 
 | 項目 | 内容 |
 |---|---|
-| @Transactional | `<頭>ServiceImpl#importCsv` に付ける。`isolation = Isolation.READ_COMMITTED`（種別の行を押さえるのを待っている間に、ほかの人が確定した備品を、あとの読みで見るため。I-01 と同じ理由） |
+| @Transactional | `<頭>ServiceImpl#importCsv` に付ける。`isolation = Isolation.READ_COMMITTED`（種別の行を押さえるのを待っている間に、ほかの人が確定した備品を、あとの読みで見るため。I-01 と同じ理由。順番の行を押さえたあとの読み直しで、待っている間に足された種別を見るためにも要る） |
 | 楽観ロック（version） | 使わない（追加なので） |
 | 同時に操作されたとき | 取り込みどうしは、1つずつ動く。取り込み中の、備品の登録（C-03）・備品の変更（C-04）・種別の追加と変更と削除（K-02・K-03・K-04）は、取り込みが終わるまで待つ |
-| 押さえる行（common.md 3.23） | ①削除されていない種別の行を、ID の小さい順に FOR UPDATE → ②equipment（足す行。確定するまで、ほかの処理からは見えない） |
+| 押さえる行（common.md 3.23） | ①削除されていない種別の行を、ID の小さい順に FOR UPDATE（順番の行を先に押さえ、そのあと一覧を読み直す。下の理由） → ②equipment（足す行。確定するまで、ほかの処理からは見えない） |
 | Slack を送るタイミング | 送らない |
 
 **種別の行を、全部 FOR UPDATE で押さえる理由**：3.23 の3（備品に書く前に、書く先の種別の行を押さえる）と10（足したあとで元に戻すと、同じ値を待つ処理どうしが互いを待つことがある）のため。FOR SHARE だと、取り込みどうしや C-03 が同時に進み、管理番号の重複禁止で互いを待ってデッドロックになりうる（例：2つの取り込みが、同じ2つの番号を逆の順で足す）。FOR UPDATE なら、備品の種別を書く処理は、種別の行で先に待つので、取り込みが足した行を待つ処理がなくなる（12章の No.6）。
+
+**種別の一覧を、順番の行を押さえたあとで読み直す理由**：K-02 が順番の行を持って種別を足している途中（確定の前）に取り込みが始まると、先に読んだ一覧には、足される種別がない。読み直さないと、その頭文字の行が「管理番号の頭文字に合う種別がありません」になり、その種別の行も押さえないまま進む。順番の行を押さえたあとは、K-02 は種別を足せないので、読み直した一覧に、すべての種別がそろう。同じ `listAllOrdered` をもう一度呼ぶと、MyBatis が1回目の結果を返す（1つのまとまりの中の同じ読みは、覚えた結果を返す）ので、並びの違う別のメソッドにする。
 
 **ほかの処理との組み合わせ**（デッドロックにならない理由。InnoDB の公式文書の読みからの推測を含み、実機では確かめていない）
 
@@ -280,11 +286,11 @@ No.4 の「読めない」は、`CsvReader` が `CsvFormatException` を投げ�
 | C-04 | 最初に、送られた種別の行を FOR SHARE で押さえる（C-04 の8章）。C-03 と同じ |
 | K-03・K-04 | 1つの種別の行を押さえるだけで、取り込みが持つほかの行を待たない |
 | C-05・B-02・B-03・B-04・E-02 など | 種別の行を押さえない。取り込みは、すでにある備品の行を書き換えない。C-05 で削除中の番号と同じ番号を足そうとすると、取り込みが待つだけ（C-05 は、取り込みが持つ行を待たない） |
-| K-02（種別を足す） | K-02 は、最初に ID がいちばん小さい種別の行を FOR SHARE で押さえる（K-02 v2.3）。取り込み中は、何も押さえずに待つので、取り込み中に種別は増えない（押さえていない種別はできない） |
+| K-02（種別を足す） | K-02 は、最初に ID がいちばん小さい種別の行を FOR SHARE で押さえる（K-02 v2.3）。取り込み中は、何も押さえずに待つので、取り込み中に種別は増えない（押さえていない種別はできない）。K-02 が先のときは、取り込みが順番の行で待ち、そのあとの読み直しで、足した種別も押さえる |
 
-**押さえている時間**：取り込みが終わるまで、備品の登録・変更と、種別の追加・変更・削除は待つ。行数の上限は設けない。移行で使う数百行なら、数秒以内の見込み（推測）。実装の工程で、実機で確かめる。待ちが MySQL の上限（初期値 50 秒）を超えると、待っていた側は 500 になる。
+**押さえている時間**：取り込みが終わるまで、備品の登録・変更と、種別の追加・変更・削除は待つ。行数の上限は設けない。500行の取り込みは、約0.6秒だった（2027-01-02。開発の PC のテスト用のデータベースで、1回測った。PC や行数で変わる）。待ちが MySQL の上限（初期値 50 秒）を超えると、待っていた側は 500 になる。
 
-実装の工程で、`<頭>LockTest`（テストには `@Transactional` を付けない。common.md 3.23 の9）を作り、次を確かめる。①取り込みどうし（同じ番号が違う順）：1つは 201、もう1つは 400（行のエラー）で、503 にならない。②取り込みと C-03（同じ番号）：どちらが先でも、503 にならず、番号は1つだけ。③取り込みと K-04（取り込みで使う種別の削除）：どちらが先でも、削除済みの種別を持つ備品ができない。④取り込み中の K-02：取り込みが終わるまで待ってから、201 になる。
+単体テストの工程で、`<頭>LockTest`（テストには `@Transactional` を付けない。common.md 3.23 の9）を作り、次を確かめる。①取り込みどうし（同じ番号が違う順）：1つは 201、もう1つは 400（行のエラー）で、503 にならない。②取り込みと C-03（同じ番号）：どちらが先でも、503 にならず、番号は1つだけ。③取り込みと K-04（取り込みで使う種別の削除）：どちらが先でも、削除済みの種別を持つ備品ができない。④取り込み中の K-02：取り込みが終わるまで待ってから、201 になる。⑤K-02 が種別を足している途中（確定の前）に取り込みを始める：K-02 の確定のあと、足した種別の頭文字の行も、登録できる。
 
 ## 9. エラー処理仕様
 
@@ -336,19 +342,22 @@ No.4 の「読めない」は、`CsvReader` が `CsvFormatException` を投げ�
 | 15 | 「＃」の列だけに値がある行は、読み飛ばす | 取り込む値がないため | はい | 済（2027-01-02） |
 | 16 | 行数の上限は設けない | I-01 と同じ。上限の決まりが設計書にない | はい（めったに起きない） | 済（2027-01-02） |
 | 17 | K-02（種別を足す）も、取り込み中は待つようにする | 取り込み中に種別が増えると、デッドロックの余地が残る（8章） | はい（K-02 が待つことがある） | 済（2027-01-02） |
+| 18 | 順番の行を押さえたあとで、種別の一覧を ID の順に読み直す | K-02 が先に動いていると、先に読んだ一覧に、足される種別がない（8章） | いいえ | ― |
 
 ## 13. 実装のときに足すもの（もう1人と共有するファイル）
 
 | 場所 | 足すもの |
 |---|---|
-| errormessage.properties（resources） | コードで返す文：E00034・E00035・E00037・E00038・E00076〜E00078・E00094・E00106〜E00115（どれも、まだない。E00054 は、すでにある。6.2 の No.1・2・6〜10・26 は、印の message に文を書くので、足さない）。**共有するので、実装の前に、もう1人に相談して、先に小さな MR を main に入れる**（CLAUDE.md 9章） |
-| common.csv（新しく足す） | 日付の文字を読む部品（例：`CsvDates#parse`）。今は E-02 の ServiceImpl の中にあるので、common に移して E-02 も直す（書き写さない。CLAUDE.md 4.1）。**2人で相談して、上の小さな MR に入れる** |
-| api.equipment.category.entry.item.service（K-02） | 最初に順番の行を FOR SHARE で押さえ、READ_COMMITTED にする（K-02 v2.3）。I-02 の実装の前に、小さな MR で直す |
-| common のほか・dao.criteria | 足すものはない（`CsvReader`・`@CsvFile`・`CsvErrorException`・`ApiMessages.CSV_ENTRY_ERROR`・Criteria のメソッドは、すでにある） |
-| common.md 3.23 の表 | 種別の行を押さえる処理に、K-02 と I-02 を足す。**2人で相談して、上の小さな MR と一緒に直す** |
+| errormessage.properties（resources） | **済（Server #133）**。コードで返す文：E00034・E00035・E00037・E00038・E00076〜E00078・E00094・E00106〜E00115（E00054 は、前からある。6.2 の No.1・2・6〜10・26 は、印の message に文を書くので、足さない）。**共有するので、実装の前に、もう1人に相談して、先に小さな MR を main に入れる**（CLAUDE.md 9章） |
+| common.csv（新しく足す） | **済（Server #133）**。日付の文字を読む部品（例：`CsvDates#parse`）。今は E-02 の ServiceImpl の中にあるので、common に移して E-02 も直す（書き写さない。CLAUDE.md 4.1）。**2人で相談して、上の小さな MR に入れる** |
+| api.equipment.category.entry.item.service（K-02） | **済（Server #134。ZPOP-491）**。最初に順番の行を FOR SHARE で押さえ、READ_COMMITTED にする（K-02 v2.3）。I-02 の実装の前に、小さな MR で直す |
+| common のほか | 足すものはない（`CsvReader`・`@CsvFile`・`CsvErrorException`・`ApiMessages.CSV_ENTRY_ERROR` は、すでにある） |
+| dao.criteria | `CategoryCriteria#listAllOrderedById`（削除されていない種別を、ID の順に読む。実装の MR で足し、もう1人に伝える。[criteria.md](../../criteria.md) の4.3） |
+| common.md 3.23 の表 | **済（Document #215）**。種別の行を押さえる処理に、K-02 と I-02 を足す。**2人で相談して、上の小さな MR と一緒に直す** |
 
 ## 変更履歴
 
 | 版 | 日付 | 内容 |
 |---|---|---|
 | v1.0 | 2027-01-01 | 初版（ZPOP-313） |
+| v1.1 | 2027-01-02 | 実装の AI レビューで分かった順番の穴を直した：種別の一覧は、順番の行を押さえたあとで読み直す（4章の7、7章、8章、12章の No.18、13章。`CategoryCriteria#listAllOrderedById` を足す）。LockTest は単体テストの工程で作ると直し、⑤を足した。取り込みの時間の実測を書いた（8章）。READ_COMMITTED の理由に読み直しを足し、13章の済んだ作業に「済」と書いた |
