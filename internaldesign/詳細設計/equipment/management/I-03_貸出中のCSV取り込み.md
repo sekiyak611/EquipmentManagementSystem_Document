@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.1 2027-01-02 |
+| 版 | v1.2 2027-01-02 |
 | Jira | ZPOP-102（サブタスク：[詳細設計] ZPOP-317）。障害 ZPOP-493（サブタスク：[詳細設計] ZPOP-494） |
 | 状態 | 作成中（12章のうち、人の確認が「まだ」のものは、MR のレビューで確かめる） |
 | まとまり | [management](management.md)（api.equipment.management） |
@@ -22,7 +22,7 @@
 | URL | /api/imports/loans |
 | 内容 | 今貸出中の情報の CSV を取り込む |
 | 権限項目 | LOAN_MANAGE（貸出・返却を管理する） |
-| 使う画面 | S-21（まだ） |
+| 使う画面 | [S-21 今貸出中の情報の一括登録（移行）](S-21_今貸出中の情報の一括登録.md) |
 | パッケージ | api.equipment.management.importer.itemonloan（API_パッケージとクラス名_決定版.md のとおり） |
 | クラス名の頭（`<頭>`） | EquipmentManagementImporterItemOnLoan |
 | Controller のメソッド | `controller.<頭>Controller#importCsv` |
@@ -348,3 +348,4 @@ loans への INSERT は、外部キーのために、親の行（equipment・借
 |---|---|---|
 | v1.0 | 2027-01-02 | 初版（ZPOP-317） |
 | v1.1 | 2027-01-02 | 障害 ZPOP-493（ZPOP-494）：loans に足す順を、CSV の行の順から、備品の ID の小さい順に直した（4章の11・図・8章）。行の順だと、取り込み中の別の備品の B-02 が、デッドロック（503）になることがあった |
+| v1.2 | 2027-01-02 | S-21 の詳細設計を書いたので、1章の「使う画面」にリンクを足した（ZPOP-430） |
