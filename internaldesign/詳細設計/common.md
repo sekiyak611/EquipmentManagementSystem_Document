@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.59 2027-01-02 |
+| 版 | v1.60 2027-01-02 |
 | Jira | ZPOP-193（3.23）、ZPOP-21（雛形：サーバー）、ZPOP-22（雛形：画面）、ZPOP-122（テーブルと最初のデータ）、ZPOP-55・56・57・103（ログインの最小限）、ZPOP-121（S-19 エラー）、ZPOP-123（Slack送信の部品）、ZPOP-124（アカウントロック。common.passwordlink）、ZPOP-72・ZPOP-197（C-05。警告・親の ServiceInDto・メッセージのコード。3.21）、ZPOP-447・ZPOP-448（ユーザID）、ZPOP-456（開発用の備品。4章）、ZPOP-198（Criteria クラス。3.22）、ZPOP-467（3.14・3.23：前のリンクを無効にする書き方のデッドロックの直し。子：ZPOP-468 詳細設計）、ZPOP-487（日付の確かめを common/format に移す）、ZPOP-488（CSV を送る画面の部品。11.11） |
 | もとにした設計書 | internaldesign/API設計.md v1.1 の2章・6章・7章、externaldesign/基本設計書.md v1.5 の4・5・6・9章、externaldesign/画面設計.md 1章・9章、externaldesign/画面一覧.md 7章、CLAUDE.md 3〜5章 |
 
@@ -88,7 +88,7 @@
 | common.slack | FakeSlackSender・SentSlackMessage・SentSlackMessagesResponse・SlackTestSupportController | テスト用の偽物と、送った内容を読み出すAPI（3.13）。`app.test-support.enabled` が true のときだけ動く |
 | common.csv | CsvWriter | CSV のファイルの中身を作る（3.24。最初に使うのは E-01） |
 | common.csv | CsvReader・CsvFormatException | CSV のファイルの中身を、行と値に分ける／読めないときの例外（3.25。最初に使うのは E-02） |
-| common.csv | CsvDates | CSV に書かれた日付を読む（3.26。E-02・I-02 が使う） |
+| common.csv | CsvDates | CSV に書かれた日付を読む（3.26。E-02・I-02・I-03 が使う） |
 | common.validation | CsvFile・CsvFileCheck | アップロードする CSV のファイルのチェック（選んでいるか・拡張子・大きさ）。RestInDto に付ける（3.25） |
 | common.constant | HealthState | A-08 の state の値（UP）。health の詳細設計に書く。ほかの Enum も、ここに足す |
 
@@ -642,7 +642,7 @@ B-01（一覧）と B-04（確認したあとの最新の一覧。「B-01 と同
 |---|---|---|
 | 1 | categories（種別） | K-02（順番の行だけ。[K-02](equipment/category/K-02_種別を追加する.md) の8章）・K-03・K-04・C-03・C-04・I-02 |
 | 2 | loans（貸出履歴） | B-03（C-07・C-08 も）。**例外は 8** |
-| 3 | equipment（備品） | B-02・B-03・B-04・C-03〜C-06・E-02・I-02・Slack催促の定期実行（ZPOP-127。[reminder.md](batch/reminder/reminder.md) の1.9） |
+| 3 | equipment（備品） | B-02・B-03・B-04・C-03〜C-06・E-02・I-02・I-03・Slack催促の定期実行（ZPOP-127。[reminder.md](batch/reminder/reminder.md) の1.9） |
 | 別 | users → password_tokens → persistent_logins | A-01・A-04・A-06・A-07・G-06（A-06 は、ユーザの行を先に押さえる順に直す。A-06 v1.2。G-06 は persistent_logins を触らない） |
 
 **守ること**
@@ -654,7 +654,7 @@ B-01（一覧）と B-04（確認したあとの最新の一覧。「B-01 と同
 5. 2つ以上の行をまとめて押さえるときは、主キー（ID）の小さい順（B-04 の備品。C-04 で種別が2つ要るようになったときの種別も）。
 6. 子の行を足す INSERT は、親の行を先に押さえる（C-03 の種別、B-02 の備品）。
 7. **押さえた行の最新の値を、普通の読みで見る処理は、transaction の最初の読みを、ロックをかける読みにする**。その前に普通の SELECT を挟まない（普通の SELECT は、その transaction で最初に読んだ時点の記録を見続けるため、あとで押さえた行の最新の値が見えなくなる。B-04 の障害 ZPOP-434 と同じ。デッドロックではなく、読み違いを防ぐ決まり）。A-06 のように、そのあとの書き換えが UPDATE（最新を見る）だけの処理は、当てはまらない。
-8. 例外：貸出履歴を**新しく足すだけ**の処理（B-02）は、貸出履歴の行を押さえず、備品を先に押さえる。**すでにある貸出履歴を FOR UPDATE する処理は、備品より前に押さえる**（3.20。B-03）。備品を押さえたあとで、すでにある貸出履歴を FOR UPDATE する処理は作らない。
+8. 例外：貸出履歴を**新しく足すだけ**の処理（B-02・C-07・I-03）は、貸出履歴の行を押さえず、備品を先に押さえる。**すでにある貸出履歴を FOR UPDATE する処理は、備品より前に押さえる**（3.20。B-03）。備品を押さえたあとで、すでにある貸出履歴を FOR UPDATE する処理は作らない。
 9. 設計書の8章に、「その API が押さえる行を、押さえる順に」と「ほかの API との組み合わせごとに、デッドロックにならない理由」を書く。ロックの順番を決める処理は、`…LockTest`（2つの処理を、間をおいて同時に動かすテスト）で、両方の順を確かめる。
 10. 同じ値（管理番号・名前など）を足す INSERT は、業務の理由で、足したあとに元に戻さない（足したあとで元に戻すと、待っていた複数の INSERT が互いを待つことがある）。足す前に、読みで確かめて、失敗させる。
 11. **外部キーが、暗黙にかける共有ロック**（子の行を足す・親を指す列を書き換えるとき、親の行を FOR SHARE と同じに押さえる。例：備品 → 種別、貸出履歴 → 備品・ユーザ）も、順番に含めて考える。ユーザの行を押さえたまま、備品・貸出履歴を待つ処理は作らない（B-02 は、借りる人のユーザの行を、貸出履歴を足すときに共有ロックする）。
@@ -1281,3 +1281,4 @@ CSV をアップロードする画面（S-11・S-18）で、同じものを使�
 | v1.57 | 2027-01-01 | ZPOP-487：11.2 に、common/format の isRealIsoDate と DATE_INPUT_MAX を足した。equipment/management のフォルダから移す（S-12 も使うため）。画面・API の動きは変えない |
 | v1.58 | 2027-01-01 | ZPOP-488：11.11 を足し、11.2 のファイルの一覧に csvFile.ts と CsvRowErrorTable.tsx を足した。S-11 の中にあったものを移す（S-18 も使うため）。画面・API の動きは変えない。2人で相談した |
 | v1.59 | 2027-01-02 | I-02 の実装の前の、common の小さな作業（ZPOP-101）：CSV の日付を読む部品 CsvDates を足した（1章・2.1・3.26・9章。E-02 から移した）。3.23 の表に、K-02 と I-02 を足した。2人で相談した |
+| v1.60 | 2027-01-02 | I-03 の実装の前の、common の小さな作業（ZPOP-102）：3.23 の表の備品の行と「守ること」8、CsvDates を使う API に、I-03 を足した。エラーの文は Server の errormessage.properties に足す。2人で相談した |
