@@ -2,8 +2,8 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.56 2027-01-01 |
-| Jira | ZPOP-193（3.23）、ZPOP-21（雛形：サーバー）、ZPOP-22（雛形：画面）、ZPOP-122（テーブルと最初のデータ）、ZPOP-55・56・57・103（ログインの最小限）、ZPOP-121（S-19 エラー）、ZPOP-123（Slack送信の部品）、ZPOP-124（アカウントロック。common.passwordlink）、ZPOP-72・ZPOP-197（C-05。警告・親の ServiceInDto・メッセージのコード。3.21）、ZPOP-447・ZPOP-448（ユーザID）、ZPOP-456（開発用の備品。4章）、ZPOP-198（Criteria クラス。3.22）、ZPOP-467（3.14・3.23：前のリンクを無効にする書き方のデッドロックの直し。子：ZPOP-468 詳細設計） |
+| 版 | v1.57 2027-01-01 |
+| Jira | ZPOP-193（3.23）、ZPOP-21（雛形：サーバー）、ZPOP-22（雛形：画面）、ZPOP-122（テーブルと最初のデータ）、ZPOP-55・56・57・103（ログインの最小限）、ZPOP-121（S-19 エラー）、ZPOP-123（Slack送信の部品）、ZPOP-124（アカウントロック。common.passwordlink）、ZPOP-72・ZPOP-197（C-05。警告・親の ServiceInDto・メッセージのコード。3.21）、ZPOP-447・ZPOP-448（ユーザID）、ZPOP-456（開発用の備品。4章）、ZPOP-198（Criteria クラス。3.22）、ZPOP-467（3.14・3.23：前のリンクを無効にする書き方のデッドロックの直し。子：ZPOP-468 詳細設計）、ZPOP-487（日付の確かめを common/format に移す） |
 | もとにした設計書 | internaldesign/API設計.md v1.1 の2章・6章・7章、externaldesign/基本設計書.md v1.5 の4・5・6・9章、externaldesign/画面設計.md 1章・9章、externaldesign/画面一覧.md 7章、CLAUDE.md 3〜5章 |
 
 ## 1. 概要
@@ -1033,7 +1033,7 @@ EquipmentManagementSystem_Client/
 │  │  ├─ components/SubmitButton.tsx   押したら処理が終わるまで押せないボタン（11.6）
 │  │  ├─ components/TopPlaceholderPage.tsx 仮のトップ画面（ログインが要る。S-05・S-07 ができたら置き換える）
 │  │  ├─ components/ErrorPage.tsx      エラー画面 S-19（11.10）
-│  │  ├─ format/format.ts              日付・空の値の表示の形（画面設計 1.3）、日本時間の今日の日付 todayInJapanIso（11.2 の下の説明）
+│  │  ├─ format/format.ts              日付・空の値の表示の形（画面設計 1.3）、日本時間の今日の日付 todayInJapanIso、日付の確かめ isRealIsoDate・日付の入力欄の上限 DATE_INPUT_MAX（11.2 の下の説明）
 │  │  └─ theme/theme.ts                MUI のテーマ（11.4）
 │  ├─ dev/ComponentSamplePage.tsx      共通部品の見本の画面。開発とテストのときだけ開ける（11.7）
 │  └─ dev/CrashSamplePage.tsx          開くと必ず不具合が起きる見本の画面。開発とテストのときだけ開ける（11.10）
@@ -1041,6 +1041,7 @@ EquipmentManagementSystem_Client/
 ```
 
 - **todayInJapanIso**（common/format/format.ts。ZPOP-460）：日本時間の今日の日付を `2026-11-25` の形の文字で返す。引数 `now`（省略すると今）から、日本時間（UTC+9）の日付を求める。入力欄の日付の入力チェック（「今日以前」「今日以降」）に使う。サーバーの今日と違うことがあるので、画面の確かめは目安で、サーバーの答え（400）を優先する。もとは S-06 の `mine/components/borrowDate.ts` にあったが、S-09 も使うので、common/format に移した（2026-12-14 に人が決めた。S-06 の10章 No.11）。
+- **isRealIsoDate**・**DATE_INPUT_MAX**（common/format/format.ts。ZPOP-487）：`isRealIsoDate(value)` は、文字が、年が4桁の `YYYY-MM-DD` の形で、実在する日付なら true を返す（`2026-13-40`・`2026-02-30` は false）。画面のアドレス（URL）の日付の条件を確かめるのに使う。`DATE_INPUT_MAX`（`9999-12-31`）は、日付の入力欄の `max` に入れる値（年を4桁に限る）。もとは `equipment/management/components/` の `loanHistoryConditions.ts`（isRealIsoDate。S-10）と `equipmentDetailDisplay.ts`（DATE_INPUT_MAX。S-08・S-10）にあったが、S-12 も使うので、common/format に移した（2027-01-01 に人が決めた。S-12 の10章 No.9）。S-06 の `BorrowDialog.tsx` の `DUE_ON_MAX` と S-09 の `EquipmentForm.tsx` の `DATE_MAX`（どちらも同じ値）は、今回は変えない。
 
 ### 11.3 APIの呼び出し（common/api）
 
@@ -1231,3 +1232,4 @@ EquipmentManagementSystem_Client/
 | v1.54 | 2026-12-31 | S-11 の実装の前の、common の小さな作業：11.3 の `apiDownload` を作った。見本の画面（/_dev/components）にボタン、11.7 の api.spec.ts にテストを足した |
 | v1.55 | 2027-01-01 | I-01 の実装の前の、common の小さな作業（ZPOP-100）：一括登録の行のエラーの全体の文 `CSV_ENTRY_ERROR` と、文を渡せる CsvErrorException を足した（6章）。errormessage.properties に E00100〜E00103 を足した |
 | v1.56 | 2027-01-01 | Slack催促の実装の前の、common の小さな作業（ZPOP-127）：3.23 の「行を押さえる順番」の表の equipment の「該当する処理」に、催促の定期実行を足した（備品の行を内部IDの順にまとめて押さえるため。2人で相談した） |
+| v1.57 | 2027-01-01 | ZPOP-487：11.2 に、common/format の isRealIsoDate と DATE_INPUT_MAX を足した。equipment/management のフォルダから移す（S-12 も使うため）。画面・API の動きは変えない |
