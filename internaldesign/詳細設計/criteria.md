@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.23 2027-01-01 |
+| 版 | v1.24 2027-01-01 |
 | Jira | ZPOP-451（子：ZPOP-452 詳細設計、ZPOP-453 実装、ZPOP-454 単体テスト） |
 | 状態 | 作成中 |
 | もとにした設計書 | common.md v1.37 の3.22（決まり）と10章 No.29〜31、CLAUDE.md 4.1・5章（`.claude/rules/java.md`）。この資料は、設計書の「何を作るか」を変えない（API の返す値・メッセージ・状態コードは変えない） |
@@ -220,11 +220,12 @@ C-05 で作成済みの1つ（`countLentByEquipmentId`）は、そのまま。�
 
 ### 4.8 ReminderRunCriteria・ReminderLogCriteria・ReminderLogItemCriteria（催促の記録）
 
-ZPOP-127（Slack催促の定期実行。batch/reminder/reminder.md）で足すメソッド。
+ZPOP-127（Slack催促の定期実行。batch/reminder/reminder.md）で足すメソッド。`findLatest` は、ZPOP-81（E-03。equipment/reminder/E-03_直近の催促の結果.md）で足す。
 
 | メソッド | 中で呼ぶ Mapper と条件 | 返す値 | 使う所 |
 |---|---|---|---|
 | `ReminderRunCriteria#findByTargetMonth(String targetMonth)` | ReminderRunMapper#selectByExample：`andTargetMonthEqualTo(targetMonth)` | ReminderRun。なければ null | ReminderRecorder |
+| `ReminderRunCriteria#findLatest()` | ReminderRunMapper#selectByExample：条件なし。orderByClause は `target_month DESC`。先頭の1件（reminder_runs は1か月に多くて1行） | ReminderRun。なければ null | E-03 ServiceImpl |
 | `ReminderRunCriteria#findById(long id)` | ReminderRunMapper#selectByPrimaryKey | ReminderRun。なければ null | ReminderRecorder |
 | `ReminderRunCriteria#insert(ReminderRun row)` | ReminderRunMapper#insert（id は自動で入る） | 件数 | ReminderRecorder |
 | `ReminderRunCriteria#update(ReminderRun row)` | ReminderRunMapper#updateByPrimaryKey | 件数 | ReminderRecorder |
@@ -418,3 +419,4 @@ C-05 で直した EquipmentExistsCheck・EquipmentNotLentCheck は、対象外�
 | v1.21 | 2027-01-01 | ZPOP-309：H-03 が `findDefault`・`findIdByIdForShare` を使うようにした（4.6・5.1） |
 | v1.22 | 2027-01-01 | I-01（ZPOP-100。ZPOP-309）の詳細設計で、UserCriteria に `listByUserCodes`・`listByEmails` を足し、`insert`・RoleCriteria の「使う所」に I-01 を足した（5.1 の行も） |
 | v1.23 | 2027-01-01 | ZPOP-417：Slack催促の定期実行の詳細設計で、ReminderRunCriteria・ReminderLogCriteria・ReminderLogItemCriteria を足した（3章・4.8）。今あるメソッドの「使う所」に、催促を足した（4.1・4.3〜4.5） |
+| v1.24 | 2027-01-01 | ZPOP-233：E-03 の詳細設計で、ReminderRunCriteria に `findLatest` を足した（4.8） |
