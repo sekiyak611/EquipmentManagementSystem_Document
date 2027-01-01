@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.25 2027-01-01 |
+| 版 | v1.26 2027-01-01 |
 | Jira | ZPOP-451（子：ZPOP-452 詳細設計、ZPOP-453 実装、ZPOP-454 単体テスト） |
 | 状態 | 作成中 |
 | もとにした設計書 | common.md v1.37 の3.22（決まり）と10章 No.29〜31、CLAUDE.md 4.1・5章（`.claude/rules/java.md`）。この資料は、設計書の「何を作るか」を変えない（API の返す値・メッセージ・状態コードは変えない） |
@@ -121,12 +121,12 @@
 | メソッド | 中で呼ぶ Mapper と条件 | 返す値 | 使う所 |
 |---|---|---|---|
 | `findById(long id)` | CategoryMapper#selectByExample：`andIdEqualTo(id).andDeletedAtIsNull()` | Category。なければ null | K-03 ServiceImpl（なければ 409）、K-04 ServiceImpl、C-03 ServiceImpl（種別の名前）、CategoryVersionMatchesCheck |
-| `findByIdForUpdate(long id)` | CategoryCustomMapper#selectByIdForUpdate（`deleted_at IS NULL`、FOR UPDATE） | Category。なければ null | `@CategoryExists(forUpdate)` |
-| `findByIdForShare(long id)` | CategoryCustomMapper#selectByIdForShare（`deleted_at IS NULL`、FOR SHARE） | Category。なければ null | `@CategoryExists(forShare)`、C-04 の ServiceImpl（ロックの準備。common.md 3.23 の3） |
+| `findByIdForUpdate(long id)` | CategoryCustomMapper#selectByIdForUpdate（`deleted_at IS NULL`、FOR UPDATE） | Category。なければ null | `@CategoryExists(forUpdate)`、I-02 ServiceImpl |
+| `findByIdForShare(long id)` | CategoryCustomMapper#selectByIdForShare（`deleted_at IS NULL`、FOR SHARE） | Category。なければ null | `@CategoryExists(forShare)`、C-04 の ServiceImpl（ロックの準備。common.md 3.23 の3）、K-02 ServiceImpl（v2.3。順番の行） |
 | `existsById(long id)` | CategoryMapper#countByExample：`andIdEqualTo(id).andDeletedAtIsNull()` が 1 以上 | boolean | `@CategoryExists`（押さえないとき） |
 | `existsByName(String name, Long excludeId)` | CategoryMapper#countByExample：`andNameEqualTo(name).andDeletedAtIsNull()`。`excludeId` が null でなければ `andIdNotEqualTo(excludeId)` を足す（自分を除く）。1 以上 | boolean | CategoryNameNotDuplicatedCheck |
 | `existsByInitial(String initial, Long excludeId)` | 同じ形：`andInitialEqualTo(initial).andDeletedAtIsNull()`（＋自分を除く） | boolean | CategoryInitialNotDuplicatedCheck |
-| `listAllOrdered()` | CategoryMapper#selectByExample：`andDeletedAtIsNull()`、並び `` `initial` IS NULL, `initial`, `name` ``（頭文字の無いものを最後。今の ORDER_BY を移す） | List&lt;Category&gt; | K-01 ServiceImpl |
+| `listAllOrdered()` | CategoryMapper#selectByExample：`andDeletedAtIsNull()`、並び `` `initial` IS NULL, `initial`, `name` ``（頭文字の無いものを最後。今の ORDER_BY を移す） | List&lt;Category&gt; | K-01・K-02（v2.3）・I-02 ServiceImpl |
 | `listByIdsIncludingDeleted(Collection<Long> ids)` | CategoryMapper#selectByExample：`andIdIn(ids)`（削除済みも読む。備品が指していれば、消した種別の名前も出すため。C-01 の7章。今のとおり） | List&lt;Category&gt;。空なら SQL を出さず空 | EquipmentSummaryAssembler、B-05 ServiceImpl、E-01 ServiceImpl・ReminderTargetCollector（ZPOP-127） |
 | `insert(Category row)` | CategoryMapper#insertSelective（version は入れず、テーブルの初期値 0。null の列は入れない）。DuplicateKeyException はそのまま通す（2章 No.3） | 件数（`row` に id が入る） | K-02 ServiceImpl |
 | `updateByIdAndVersion(long id, int version, Category row)` | CategoryMapper#updateByExample（生成列以外の全部の列。`row` は、読んだ行の、変える列だけを書き換えたもの）。条件 `andIdEqualTo(id).andVersionEqualTo(version).andDeletedAtIsNull()`（楽観ロック）。DuplicateKeyException はそのまま通す | 件数（0 なら、呼ぶ側が 409） | K-03 ServiceImpl |
@@ -139,14 +139,14 @@ C-05 で作成済みの4つ（`findById`・`findByIdForUpdate`・`existsById`・
 | メソッド | 中で呼ぶ Mapper と条件 | 返す値 | 使う所 |
 |---|---|---|---|
 | `existsByManagementNo(String managementNo)` | EquipmentMapper#countByExample：`andManagementNoEqualTo(managementNo).andDeletedAtIsNull()` が 1 以上 | boolean | EquipmentManagementNoNotDuplicatedCheck（C-03） |
-| `insert(Equipment row)` | EquipmentMapper#insertSelective（version は入れず初期値 0）。DuplicateKeyException はそのまま通す | 件数（`row` に id が入る） | C-03 ServiceImpl |
+| `insert(Equipment row)` | EquipmentMapper#insertSelective（version は入れず初期値 0）。DuplicateKeyException はそのまま通す | 件数（`row` に id が入る） | C-03・I-02 ServiceImpl |
 | `updateByIdAndVersion(long id, int version, Equipment row)` | EquipmentMapper#updateByExample（生成列 management_no_active 以外の全部の列。`row` は、読んだ行の、変える列だけを書き換えたもの）。条件 `andIdEqualTo(id).andVersionEqualTo(version).andDeletedAtIsNull()`（楽観ロック）。DuplicateKeyException はそのまま通す。version は、呼ぶ側が足した新しい値を `row` に入れる（2章 No.5）。**C-04 の実装 MR で足す**（まだコードにない。CategoryCriteria#updateByIdAndVersion と同じ作り。`row` には id も入れておく（生成された SQL が `id = #{row.id}` を SET に含むため。読んだ行を使えば入っている）。C-04 は管理番号を変えない（同じ値を書くだけ）ので、DuplicateKeyException は起きない） | 件数（0 なら、呼ぶ側が 409） | C-04 ServiceImpl |
 | `countByCategoryId(long categoryId)` | EquipmentMapper#countByExample：`andCategoryIdEqualTo(categoryId).andDeletedAtIsNull()`（押さえない普通の読み方） | long | K-03 ServiceImpl、CategoryNotInUseCheck（K-04 v2.3 で、`countByCategoryIdForShare` から直す） |
 | `countByCategoryIdForShare(long categoryId)` | EquipmentCustomMapper#countByCategoryIdForShare（`deleted_at IS NULL`、FOR SHARE） | long | CategoryNotInUseCheck（K-04）。**K-04 を普通の読み方に直すとき（K-04 v2.3。common.md 3.23 の4）、使わなくなる**。直しはServer の MR #63（Draft）（K-04 は `countByCategoryId` を使い、このメソッドと `EquipmentCustomMapper#countByCategoryIdForShare` を消す） |
 | `countGroupByCategoryId()` | EquipmentCustomMapper#countGroupByCategoryId | List&lt;CategoryEquipmentCount&gt; | K-01 ServiceImpl |
 | `listManagedByIds(Collection<Long> ids)` | EquipmentMapper#selectByExample：`andIdIn(ids).andStatusEqualTo("MANAGED").andDeletedAtIsNull()`（管理中の備品だけ） | List&lt;Equipment&gt;。空なら SQL を出さず空 | MyLoanListAssembler・ReminderTargetCollector（ZPOP-127） |
 | `listManagedExcludingIds(Collection<Long> excludedIds)` | EquipmentMapper#selectByExample：`andStatusEqualTo("MANAGED").andDeletedAtIsNull()`。`excludedIds` が空でなければ `andIdNotIn(excludedIds)` を足す。並び順は `management_no ASC, id ASC`（**E-01 で足す**） | List&lt;Equipment&gt; | E-01 の ServiceImpl |
-| `listByManagementNos(Collection<String> managementNos)` | EquipmentMapper#selectByExample：`andManagementNoIn(managementNos).andDeletedAtIsNull()`。空なら SQL を出さず、空のリストを返す | List&lt;Equipment&gt; | E-02 ServiceImpl |
+| `listByManagementNos(Collection<String> managementNos)` | EquipmentMapper#selectByExample：`andManagementNoIn(managementNos).andDeletedAtIsNull()`。空なら SQL を出さず、空のリストを返す | List&lt;Equipment&gt; | E-02・I-02 ServiceImpl |
 | `listByIdsForUpdate(List<Long> ids)` | EquipmentCustomMapper#selectByIdsForUpdate（主キーの順に、まとめて FOR UPDATE。B-04 の8章。**このまとまりの最初の読みにする**） | List&lt;Equipment&gt; | B-04・E-02 ServiceImpl・ReminderRecorder（ZPOP-127） |
 | `markConfirmed(long id, LocalDate lastConfirmedOn, int version, Long updatedBy, LocalDateTime now)` | EquipmentMapper#updateByExampleSelective：`last_confirmed_on`、`version`（新しい値）、`updated_at` = now、`updated_by`。条件 `andIdEqualTo(id).andDeletedAtIsNull()` | 件数 | C-06 ServiceImpl、B-03 ServiceImpl |
 | `markConfirmedByIds(List<Long> ids, LocalDate lastConfirmedOn, LocalDateTime now, long updatedBy)` | EquipmentCustomMapper#updateLastConfirmedOnByIds（まとめて。version を＋1する） | 件数 | B-04・E-02 ServiceImpl |
@@ -253,7 +253,7 @@ ZPOP-127（Slack催促の定期実行。batch/reminder/reminder.md）で足す�
 | AuthPasswordTokensUsePasswordSetter | UserCriteria#findIdByIdForUpdateIncludingDeleted（先に行を押さえる。A-06 v1.2 で足す。直しはServer の MR #63（Draft））→ PasswordTokenCriteria#markUsed → UserCriteria#updatePassword | A-06 |
 | AuthUpdatePasswordServiceImpl | UserCriteria#findById（null なら 401。今の「null または削除済みなら 401」と同じ）、UserCriteria#changePassword | A-07 |
 | EquipmentCategorySearchItemServiceImpl | CategoryCriteria#listAllOrdered、EquipmentCriteria#countGroupByCategoryId | K-01 |
-| EquipmentCategoryEntryItemServiceImpl | CategoryCriteria#insert（DuplicateKeyException は今のとおり受ける） | K-02 |
+| EquipmentCategoryEntryItemServiceImpl | CategoryCriteria#listAllOrdered → #findByIdForShare（順番の行。**K-02 v2.3。コードは I-02 の実装の前に直す**）→ #insert（DuplicateKeyException は今のとおり受ける） | K-02 |
 | EquipmentCategoryUpdateItemServiceImpl | CategoryCriteria#findById（null なら 409）→ CategoryCriteria#updateByIdAndVersion（0件なら 409）→ EquipmentCriteria#countByCategoryId | K-03 |
 | EquipmentCategoryDeleteItemServiceImpl | CategoryCriteria#findById → CategoryCriteria#markDeleted（version に1を足して渡す。0件なら NotFoundException） | K-04 |
 | EquipmentManagementEntryItemServiceImpl | EquipmentCriteria#insert（DuplicateKeyException は今のとおり受ける）→ CategoryCriteria#findById（FOR SHARE で押さえたあとの読み） | C-03 |
@@ -267,6 +267,7 @@ ZPOP-127（Slack催促の定期実行。batch/reminder/reminder.md）で足す�
 | EquipmentMineUpdateReturnItemServiceImpl | LoanCriteria#findById、EquipmentCriteria#findById、LoanCriteria#markReturned、EquipmentCriteria#markConfirmed（今の順番） | B-03 |
 | EquipmentManagementCreateTemplateServiceImpl | LoanCriteria#listLent、EquipmentCriteria#listManagedExcludingIds、CategoryCriteria#listByIdsIncludingDeleted（**E-01。新しい API なので、5章の「直すクラス」の数は変えていない**） | E-01 |
 | EquipmentManagementImporterConfirmationServiceImpl | EquipmentCriteria#listByManagementNos → #listByIdsForUpdate → #markConfirmedByIds（**E-02。新しい API なので、5章の「直すクラス」の数は変えていない**） | E-02 |
+| EquipmentManagementImporterItemServiceImpl | CategoryCriteria#listAllOrdered → #findByIdForUpdate（ID の順）→ EquipmentCriteria#listByManagementNos → #insert（**I-02。新しい API なので、5章の「直すクラス」の数は変えていない**） | I-02 |
 | HealthServiceImpl | HealthCriteria#ping | A-08 |
 | RoleSearchItemServiceImpl | RoleCriteria#listAllOrdered、RolePermissionCriteria#listByRoleIds、PermissionCriteria#listAllOrdered、UserCriteria#countGroupByRoleId（**H-01。新しい API なので、「直す44クラス」の数は変えない**） | H-01 |
 | RoleSearchItemDetailsServiceImpl | RoleCriteria#findByIdIncludingDeleted、RolePermissionCriteria#listPermissionCodesByRoleId、PermissionCriteria#listByCodesOrdered | H-02 |
@@ -424,3 +425,4 @@ C-05 で直した EquipmentExistsCheck・EquipmentNotLentCheck は、対象外�
 | v1.23 | 2027-01-01 | ZPOP-417：Slack催促の定期実行の詳細設計で、ReminderRunCriteria・ReminderLogCriteria・ReminderLogItemCriteria を足した（3章・4.8）。今あるメソッドの「使う所」に、催促を足した（4.1・4.3〜4.5） |
 | v1.24 | 2027-01-01 | ZPOP-233：E-03 の詳細設計で、ReminderRunCriteria に `findLatest` を足した（4.8） |
 | v1.25 | 2027-01-01 | ZPOP-237：E-04 の詳細設計で、ReminderLogCriteria に `countBySearch`・`listBySearch`、ReminderLogItemCriteria に `listByLogIds` を足した（3章・4.8） |
+| v1.26 | 2027-01-01 | ZPOP-313：I-02 の詳細設計で、CategoryCriteria の `listAllOrdered`・`findByIdForUpdate`、EquipmentCriteria の `insert`・`listByManagementNos` の「使う所」に I-02 を足した（4.3・4.4・5章。足すメソッドはない）。K-02 v2.3 の分として、EquipmentCategoryEntryItemServiceImpl の「使う所」に、`listAllOrdered` → `findByIdForShare` を足した |
