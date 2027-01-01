@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.28 2027-01-02 |
+| 版 | v1.29 2027-01-02 |
 | Jira | ZPOP-451（子：ZPOP-452 詳細設計、ZPOP-453 実装、ZPOP-454 単体テスト） |
 | 状態 | 作成中 |
 | もとにした設計書 | common.md v1.37 の3.22（決まり）と10章 No.29〜31、CLAUDE.md 4.1・5章（`.claude/rules/java.md`）。この資料は、設計書の「何を作るか」を変えない（API の返す値・メッセージ・状態コードは変えない） |
@@ -100,6 +100,7 @@
 | `existsByUserCode(String userCode)` | UserMapper#countByExample：`andUserCodeEqualTo(userCode).andDeletedAtIsNull()` が 1 以上（**G-03 で足す**。ユーザID。大文字・小文字は照合順序で区別する） | boolean | UserCodeNotDuplicatedCheck（G-03） |
 | `listByUserCodes(Collection<String> userCodes)` | UserMapper#selectByExample：`andUserCodeIn(userCodes).andDeletedAtIsNull()`（**I-01 で足す**。取り込むユーザIDのうち、使われているものをまとめて調べる） | List&lt;User&gt;。userCodes が空なら、SQL を出さず空 | I-01 ServiceImpl |
 | `listByEmails(Collection<String> emails)` | UserMapper#selectByExample：`andEmailIn(emails).andDeletedAtIsNull()`（**I-01 で足す**。メールは、呼ぶ側が小文字にしてから渡す） | List&lt;User&gt;。emails が空なら、SQL を出さず空 | I-01 ServiceImpl |
+| `listAll()` | UserMapper#selectByExample：`andDeletedAtIsNull()`（**I-03 で足す**。氏名を、空白を除いて照らし合わせるため、全員を読む） | List&lt;User&gt; | I-03 ServiceImpl |
 | `existsById(long id)` | UserMapper#countByExample：`andIdEqualTo(id).andDeletedAtIsNull()` が 1 以上（**G-02 で足す**。`RoleCriteria#existsById` と同じ作り） | boolean | UserExistsCheck（G-02）、G-06 |
 | `countGroupByRoleId()` | UserCustomMapper#countGroupByRoleId（**H-01 で足す**。`SELECT role_id, COUNT(*) AS user_count FROM users WHERE deleted_at IS NULL GROUP BY role_id`） | List&lt;RoleUserCount&gt;（人のいる権限の分だけ） | H-01 ServiceImpl、PermissionManagerRemainsCheck（H-04） |
 | `countByRoleId(long roleId)` | UserMapper#countByExample：`andRoleIdEqualTo(roleId).andDeletedAtIsNull()`（**H-05 で足す**。`countGroupByRoleId` と同じ人を数える） | long | RoleNotInUseCheck（H-05） |
@@ -147,8 +148,8 @@ C-05 で作成済みの4つ（`findById`・`findByIdForUpdate`・`existsById`・
 | `countGroupByCategoryId()` | EquipmentCustomMapper#countGroupByCategoryId | List&lt;CategoryEquipmentCount&gt; | K-01 ServiceImpl |
 | `listManagedByIds(Collection<Long> ids)` | EquipmentMapper#selectByExample：`andIdIn(ids).andStatusEqualTo("MANAGED").andDeletedAtIsNull()`（管理中の備品だけ） | List&lt;Equipment&gt;。空なら SQL を出さず空 | MyLoanListAssembler・ReminderTargetCollector（ZPOP-127） |
 | `listManagedExcludingIds(Collection<Long> excludedIds)` | EquipmentMapper#selectByExample：`andStatusEqualTo("MANAGED").andDeletedAtIsNull()`。`excludedIds` が空でなければ `andIdNotIn(excludedIds)` を足す。並び順は `management_no ASC, id ASC`（**E-01 で足す**） | List&lt;Equipment&gt; | E-01 の ServiceImpl |
-| `listByManagementNos(Collection<String> managementNos)` | EquipmentMapper#selectByExample：`andManagementNoIn(managementNos).andDeletedAtIsNull()`。空なら SQL を出さず、空のリストを返す | List&lt;Equipment&gt; | E-02・I-02 ServiceImpl |
-| `listByIdsForUpdate(List<Long> ids)` | EquipmentCustomMapper#selectByIdsForUpdate（主キーの順に、まとめて FOR UPDATE。B-04 の8章。**このまとまりの最初の読みにする**） | List&lt;Equipment&gt; | B-04・E-02 ServiceImpl・ReminderRecorder（ZPOP-127） |
+| `listByManagementNos(Collection<String> managementNos)` | EquipmentMapper#selectByExample：`andManagementNoIn(managementNos).andDeletedAtIsNull()`。空なら SQL を出さず、空のリストを返す | List&lt;Equipment&gt; | E-02・I-02・I-03 ServiceImpl |
+| `listByIdsForUpdate(List<Long> ids)` | EquipmentCustomMapper#selectByIdsForUpdate（主キーの順に、まとめて FOR UPDATE。B-04 の8章。**このまとまりの最初の読みにする**） | List&lt;Equipment&gt; | B-04・E-02 ServiceImpl・ReminderRecorder（ZPOP-127）・I-03 ServiceImpl |
 | `markConfirmed(long id, LocalDate lastConfirmedOn, int version, Long updatedBy, LocalDateTime now)` | EquipmentMapper#updateByExampleSelective：`last_confirmed_on`、`version`（新しい値）、`updated_at` = now、`updated_by`。条件 `andIdEqualTo(id).andDeletedAtIsNull()` | 件数 | C-06 ServiceImpl、B-03 ServiceImpl |
 | `markConfirmedByIds(List<Long> ids, LocalDate lastConfirmedOn, LocalDateTime now, long updatedBy)` | EquipmentCustomMapper#updateLastConfirmedOnByIds（まとめて。version を＋1する） | 件数 | B-04・E-02 ServiceImpl |
 | `countBySearch(EquipmentSearchCondition condition)` | EquipmentCustomMapper#countBySearch（C-01）。`condition` の `lentEquipmentIds` が空（null ではない）なら、SQL を出さず 0（2章 No.9） | long | C-01 ServiceImpl |
@@ -176,10 +177,11 @@ C-05 で作成済みの1つ（`countLentByEquipmentId`）は、そのまま。�
 | `listLentByUserIds(Collection<Long> userIds)` | 同：`andUserIdIn(userIds)…` | List&lt;Loan&gt;。空なら SQL を出さず空 | G-01 ServiceImpl |
 | `listLatestByEquipmentId(long equipmentId, int limit)` | LoanCustomMapper#selectLatestByEquipmentId（新しい順。C-02 の7章） | List&lt;Loan&gt; | C-02 ServiceImpl |
 | `markReturned(long id, LocalDate returnedOn, String memo, int version, Long updatedBy, LocalDateTime now)` | LoanMapper#updateByExampleSelective：`returned_on`、`memo`（null なら変えない）、`version`（新しい値）、`updated_at`、`updated_by`。条件 `andIdEqualTo(id).andDeletedAtIsNull()` | 件数 | B-03 ServiceImpl |
-| `insert(Loan row)` | LoanMapper#insertSelective（version は入れず初期値 0。`active_equipment_id` は生成列なので入れない）。重複禁止 `uk_loans_active_equipment_id` に当たると、DuplicateKeyException はそのまま通す | 件数（`row` に id が入る） | B-02 ServiceImpl |
+| `insert(Loan row)` | LoanMapper#insertSelective（version は入れず初期値 0。`active_equipment_id` は生成列なので入れない）。重複禁止 `uk_loans_active_equipment_id` に当たると、DuplicateKeyException はそのまま通す | 件数（`row` に id が入る） | B-02 ServiceImpl・I-03 ServiceImpl |
 | `countBySearch(LoanSearchCondition condition)` | LoanCustomMapper#countBySearch（**D-01 で足す**。`deleted_at IS NULL`、`equipment_id IN`・`user_id IN`（条件があるときだけ）、`lent_on` の期間、状態（貸出中＝`returned_on IS NULL`、返却済み＝`IS NOT NULL`））。`condition` の `equipmentIds`・`userIds` が空（null ではない）なら、SQL を出さず 0 | long | D-01 ServiceImpl |
 | `listBySearch(LoanSearchCondition condition)` | LoanCustomMapper#selectBySearch（**D-01 で足す**。同じ条件＋ `ORDER BY lent_on DESC, id DESC`＋ `LIMIT ? OFFSET ?`）。`equipmentIds`・`userIds` が空（null ではない）なら、SQL を出さず空 | List&lt;Loan&gt; | D-01 ServiceImpl |
 | `listByEquipmentId(long equipmentId)` | LoanMapper#selectByExample（**D-02 で足す**）：`andEquipmentIdEqualTo(equipmentId).andDeletedAtIsNull()`、`orderByClause`＝`lent_on ASC, id ASC`。ロックはかけない普通の読み方（D-02 の8章：貸出履歴・備品を押さえたあとに読む） | List&lt;Loan&gt;（取り消されていない、その備品のすべての履歴） | D-02 ServiceImpl |
+| `listByEquipmentIds(Collection<Long> equipmentIds)` | LoanMapper#selectByExample（**I-03 で足す**）：`andEquipmentIdIn(equipmentIds).andDeletedAtIsNull()`。ロックはかけない普通の読み方（I-03 の8章：備品を押さえたあとに読む） | List&lt;Loan&gt;。equipmentIds が空なら、SQL を出さず空 | I-03 ServiceImpl |
 | `updateByIdAndVersion(long id, int version, Loan row)` | LoanMapper#updateByExample（**D-02 で足す**。生成列 `active_equipment_id` 以外の全部の列。`row` は、読んだ行の、変える列だけを書き換えたもの。空にする変更もできる）。条件 `andIdEqualTo(id).andVersionEqualTo(version).andDeletedAtIsNull()`（楽観ロック）。DuplicateKeyException はそのまま通す。version は、呼ぶ側が足した新しい値を `row` に入れる（`EquipmentCriteria#updateByIdAndVersion` と同じ作り） | 件数（0 なら、呼ぶ側が 409） | D-02 ServiceImpl |
 | `markDeleted(long id, Long updatedBy, int version, LocalDateTime now)` | LoanMapper#updateByExampleSelective（**D-03 で足す**）：`deleted_at`・`updated_at` = now、`updated_by`、`version`（新しい値）。条件 `andIdEqualTo(id).andDeletedAtIsNull()`（`CategoryCriteria#markDeleted` と同じ作り） | 件数（0 なら、呼ぶ側が NotFoundException） | D-03 ServiceImpl |
 
@@ -269,6 +271,7 @@ ZPOP-127（Slack催促の定期実行。batch/reminder/reminder.md）で足す�
 | EquipmentManagementCreateTemplateServiceImpl | LoanCriteria#listLent、EquipmentCriteria#listManagedExcludingIds、CategoryCriteria#listByIdsIncludingDeleted（**E-01。新しい API なので、5章の「直すクラス」の数は変えていない**） | E-01 |
 | EquipmentManagementImporterConfirmationServiceImpl | EquipmentCriteria#listByManagementNos → #listByIdsForUpdate → #markConfirmedByIds（**E-02。新しい API なので、5章の「直すクラス」の数は変えていない**） | E-02 |
 | EquipmentManagementImporterItemServiceImpl | CategoryCriteria#listAllOrdered → #findByIdForUpdate（順番の行）→ #listAllOrderedById → #findByIdForUpdate（ID の順）→ EquipmentCriteria#listByManagementNos → #insert（**I-02。新しい API なので、5章の「直すクラス」の数は変えていない**） | I-02 |
+| EquipmentManagementImporterItemOnLoanServiceImpl | EquipmentCriteria#listByManagementNos → #listByIdsForUpdate → LoanCriteria#listByEquipmentIds・UserCriteria#listAll → LoanCriteria#insert（**I-03。新しい API なので、5章の「直すクラス」の数は変えていない**） | I-03 |
 | HealthServiceImpl | HealthCriteria#ping | A-08 |
 | RoleSearchItemServiceImpl | RoleCriteria#listAllOrdered、RolePermissionCriteria#listByRoleIds、PermissionCriteria#listAllOrdered、UserCriteria#countGroupByRoleId（**H-01。新しい API なので、「直す44クラス」の数は変えない**） | H-01 |
 | RoleSearchItemDetailsServiceImpl | RoleCriteria#findByIdIncludingDeleted、RolePermissionCriteria#listPermissionCodesByRoleId、PermissionCriteria#listByCodesOrdered | H-02 |
@@ -429,3 +432,4 @@ C-05 で直した EquipmentExistsCheck・EquipmentNotLentCheck は、対象外�
 | v1.26 | 2027-01-01 | ZPOP-313：I-02 の詳細設計で、CategoryCriteria の `listAllOrdered`・`findByIdForUpdate`、EquipmentCriteria の `insert`・`listByManagementNos` の「使う所」に I-02 を足した（4.3・4.4・5章。足すメソッドはない）。K-02 v2.3 の分として、EquipmentCategoryEntryItemServiceImpl の「使う所」に、`listAllOrdered` → `findByIdForShare` を足した |
 | v1.27 | 2027-01-02 | ZPOP-489：5章の K-02 の行の「コードは I-02 の実装の前に直す」を、直した課題（ZPOP-491）に書き換えた |
 | v1.28 | 2027-01-02 | ZPOP-313：I-02 の詳細設計の修正（v1.1）で、CategoryCriteria に `listAllOrderedById` を足すと決めた（4.3・5章） |
+| v1.29 | 2027-01-02 | ZPOP-317：I-03 の詳細設計で、UserCriteria に `listAll`、LoanCriteria に `listByEquipmentIds` を足し、使う所に I-03 を足した（4.1・4.4・4.5・5章） |
