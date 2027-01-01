@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.26 2027-01-01 |
+| 版 | v1.27 2027-01-02 |
 | Jira | ZPOP-451（子：ZPOP-452 詳細設計、ZPOP-453 実装、ZPOP-454 単体テスト） |
 | 状態 | 作成中 |
 | もとにした設計書 | common.md v1.37 の3.22（決まり）と10章 No.29〜31、CLAUDE.md 4.1・5章（`.claude/rules/java.md`）。この資料は、設計書の「何を作るか」を変えない（API の返す値・メッセージ・状態コードは変えない） |
@@ -253,7 +253,7 @@ ZPOP-127（Slack催促の定期実行。batch/reminder/reminder.md）で足す�
 | AuthPasswordTokensUsePasswordSetter | UserCriteria#findIdByIdForUpdateIncludingDeleted（先に行を押さえる。A-06 v1.2 で足す。直しはServer の MR #63（Draft））→ PasswordTokenCriteria#markUsed → UserCriteria#updatePassword | A-06 |
 | AuthUpdatePasswordServiceImpl | UserCriteria#findById（null なら 401。今の「null または削除済みなら 401」と同じ）、UserCriteria#changePassword | A-07 |
 | EquipmentCategorySearchItemServiceImpl | CategoryCriteria#listAllOrdered、EquipmentCriteria#countGroupByCategoryId | K-01 |
-| EquipmentCategoryEntryItemServiceImpl | CategoryCriteria#listAllOrdered → #findByIdForShare（順番の行。**K-02 v2.3。コードは I-02 の実装の前に直す**）→ #insert（DuplicateKeyException は今のとおり受ける） | K-02 |
+| EquipmentCategoryEntryItemServiceImpl | CategoryCriteria#listAllOrdered → #findByIdForShare（順番の行。K-02 v2.3。ZPOP-491）→ #insert（DuplicateKeyException は今のとおり受ける） | K-02 |
 | EquipmentCategoryUpdateItemServiceImpl | CategoryCriteria#findById（null なら 409）→ CategoryCriteria#updateByIdAndVersion（0件なら 409）→ EquipmentCriteria#countByCategoryId | K-03 |
 | EquipmentCategoryDeleteItemServiceImpl | CategoryCriteria#findById → CategoryCriteria#markDeleted（version に1を足して渡す。0件なら NotFoundException） | K-04 |
 | EquipmentManagementEntryItemServiceImpl | EquipmentCriteria#insert（DuplicateKeyException は今のとおり受ける）→ CategoryCriteria#findById（FOR SHARE で押さえたあとの読み） | C-03 |
@@ -426,3 +426,4 @@ C-05 で直した EquipmentExistsCheck・EquipmentNotLentCheck は、対象外�
 | v1.24 | 2027-01-01 | ZPOP-233：E-03 の詳細設計で、ReminderRunCriteria に `findLatest` を足した（4.8） |
 | v1.25 | 2027-01-01 | ZPOP-237：E-04 の詳細設計で、ReminderLogCriteria に `countBySearch`・`listBySearch`、ReminderLogItemCriteria に `listByLogIds` を足した（3章・4.8） |
 | v1.26 | 2027-01-01 | ZPOP-313：I-02 の詳細設計で、CategoryCriteria の `listAllOrdered`・`findByIdForUpdate`、EquipmentCriteria の `insert`・`listByManagementNos` の「使う所」に I-02 を足した（4.3・4.4・5章。足すメソッドはない）。K-02 v2.3 の分として、EquipmentCategoryEntryItemServiceImpl の「使う所」に、`listAllOrdered` → `findByIdForShare` を足した |
+| v1.27 | 2027-01-02 | ZPOP-489：5章の K-02 の行の「コードは I-02 の実装の前に直す」を、直した課題（ZPOP-491）に書き換えた |

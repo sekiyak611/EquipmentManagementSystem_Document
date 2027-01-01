@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.58 2027-01-01 |
+| 版 | v1.59 2027-01-02 |
 | Jira | ZPOP-193（3.23）、ZPOP-21（雛形：サーバー）、ZPOP-22（雛形：画面）、ZPOP-122（テーブルと最初のデータ）、ZPOP-55・56・57・103（ログインの最小限）、ZPOP-121（S-19 エラー）、ZPOP-123（Slack送信の部品）、ZPOP-124（アカウントロック。common.passwordlink）、ZPOP-72・ZPOP-197（C-05。警告・親の ServiceInDto・メッセージのコード。3.21）、ZPOP-447・ZPOP-448（ユーザID）、ZPOP-456（開発用の備品。4章）、ZPOP-198（Criteria クラス。3.22）、ZPOP-467（3.14・3.23：前のリンクを無効にする書き方のデッドロックの直し。子：ZPOP-468 詳細設計）、ZPOP-487（日付の確かめを common/format に移す）、ZPOP-488（CSV を送る画面の部品。11.11） |
 | もとにした設計書 | internaldesign/API設計.md v1.1 の2章・6章・7章、externaldesign/基本設計書.md v1.5 の4・5・6・9章、externaldesign/画面設計.md 1章・9章、externaldesign/画面一覧.md 7章、CLAUDE.md 3〜5章 |
 
@@ -20,7 +20,7 @@
 | ログの設定 | logback-spring.xml | 作成済み（ZPOP-21） |
 | テスト用の部品 | TestFlywayConfig、CsrfTestHelper | 作成済み（ZPOP-21） |
 | common.slack | Slack送信の部品と、テスト用の偽物・送った内容を読み出すAPI | 作成済み（ZPOP-123。3.13） |
-| common.csv | CSVの読み書き | 書く側（CsvWriter。3.24）と読む側（CsvReader。3.25）は作成済み |
+| common.csv | CSVの読み書き | 書く側（CsvWriter。3.24）と読む側（CsvReader。3.25）、日付の読み方（CsvDates。3.26）は作成済み |
 | common.calendar | 祝日・催促日の計算、「今月確認済み」の判定 | 作成済み（「今月確認済み」の判定：2026-11-11。3.11。祝日と催促日の計算：ZPOP-126。3.18） |
 | common.passwordlink | パスワード設定用のリンク | 作成済み（ZPOP-124。3.14。リンクを作るところまで。A-04・A-05・A-06 ほかが使う） |
 | common.security（パスワードの決まり） | よく使われるパスワードの照らし合わせ（PasswordBlocklist）と、形式のチェック用の印（common.validation の NewPasswordFormat・PasswordConfirmed） | 作成済み（ZPOP-60。3.15。A-06・A-07 が使う） |
@@ -88,6 +88,7 @@
 | common.slack | FakeSlackSender・SentSlackMessage・SentSlackMessagesResponse・SlackTestSupportController | テスト用の偽物と、送った内容を読み出すAPI（3.13）。`app.test-support.enabled` が true のときだけ動く |
 | common.csv | CsvWriter | CSV のファイルの中身を作る（3.24。最初に使うのは E-01） |
 | common.csv | CsvReader・CsvFormatException | CSV のファイルの中身を、行と値に分ける／読めないときの例外（3.25。最初に使うのは E-02） |
+| common.csv | CsvDates | CSV に書かれた日付を読む（3.26。E-02・I-02 が使う） |
 | common.validation | CsvFile・CsvFileCheck | アップロードする CSV のファイルのチェック（選んでいるか・拡張子・大きさ）。RestInDto に付ける（3.25） |
 | common.constant | HealthState | A-08 の state の値（UP）。health の詳細設計に書く。ほかの Enum も、ここに足す |
 
@@ -639,16 +640,16 @@ B-01（一覧）と B-04（確認したあとの最新の一覧。「B-01 と同
 
 | 順 | 行 | 該当する処理 |
 |---|---|---|
-| 1 | categories（種別） | K-03・K-04・C-03・C-04 |
+| 1 | categories（種別） | K-02（順番の行だけ。[K-02](equipment/category/K-02_種別を追加する.md) の8章）・K-03・K-04・C-03・C-04・I-02 |
 | 2 | loans（貸出履歴） | B-03（C-07・C-08 も）。**例外は 8** |
-| 3 | equipment（備品） | B-02・B-03・B-04・C-03〜C-06・E-02・Slack催促の定期実行（ZPOP-127。[reminder.md](batch/reminder/reminder.md) の1.9） |
+| 3 | equipment（備品） | B-02・B-03・B-04・C-03〜C-06・E-02・I-02・Slack催促の定期実行（ZPOP-127。[reminder.md](batch/reminder/reminder.md) の1.9） |
 | 別 | users → password_tokens → persistent_logins | A-01・A-04・A-06・A-07・G-06（A-06 は、ユーザの行を先に押さえる順に直す。A-06 v1.2。G-06 は persistent_logins を触らない） |
 
 **守ること**
 
 1. 上の表の順に押さえる。逆順にしない。
 2. 共有ロック（FOR SHARE）で押さえた行を、あとで排他ロック（FOR UPDATE や書き換え）に変えない（S→X の格上げをしない）。
-3. **備品の `category_id` を書く処理（C-03・C-04・今後の取込など）は、備品の行を押さえる・書くより前に、書く先の種別の行を FOR SHARE で押さえる**。種別が同じでも押さえる（C-04）。
+3. **備品の `category_id` を書く処理（C-03・C-04・今後の取込など）は、備品の行を押さえる・書くより前に、書く先の種別の行を FOR SHARE で押さえる**。種別が同じでも押さえる（C-04）。I-02 は、削除されていない種別の全部を FOR UPDATE で押さえる（I-02 の8章）。
 4. **範囲を読んでロックをかけない**（主キー・一意索引で1件を指定する読み、B-04 の `id IN` のように ID を指定してまとめて押さえる読みは除く）。K-04 の「使っている備品を数える」は、種別の行を FOR UPDATE で押さえたあとなので、普通の読み方（ロックなし）で数える（K-04 v2.3）。備品を FOR SHARE で数えると、備品の索引の範囲をロックして、備品を先に押さえる処理（C-04 など）と待ち合う。
 5. 2つ以上の行をまとめて押さえるときは、主キー（ID）の小さい順（B-04 の備品。C-04 で種別が2つ要るようになったときの種別も）。
 6. 子の行を足す INSERT は、親の行を先に押さえる（C-03 の種別、B-02 の備品）。
@@ -722,6 +723,18 @@ B-01（一覧）と B-04（確認したあとの最新の一覧。「B-01 と同
 
 - 列の名前の確かめ、値の直し（前後の空白、CsvWriter が足した `'` を外すなど。3.24）、空の行を読み飛ばすことは、この部品は行わない。使う API が決める。
 - `CsvFormatException` は、使う API の ServiceImpl が受けて、入力欄のエラーにする（E-02 は E00048）。
+
+### 3.26 CSV に書かれた日付を読む部品（common.csv.CsvDates。2027-01-02）
+
+写したもと：画面設計.md v1.21 の21章。形は [E-02](equipment/management/E-02_確認日のCSV取り込み.md) で決めたものと同じ（E-02 の中にあった処理を移した。I-02 も使うため）。
+
+`CsvDates.parse(String text)` を呼ぶ。読めれば `LocalDate`、読めなければ null（どの文を返すかは、使う API が決める）。
+
+| 決まり | 内容 |
+|---|---|
+| 受け付ける形 | 年は半角数字4桁、月と日は半角数字1〜2桁。区切りは `/` か `-`（2つとも同じ） |
+| 暦にない日 | null（例：2026/2/29） |
+| 前後の空白 | この部品は取らない。呼ぶ前に取る |
 
 ## 4. データベース
 
@@ -931,6 +944,7 @@ API設計 6章の「データベースの接続先・ユーザ名・パスワー
 | common.calendar.ReminderCalendarTest | 単体（時計を止める。祝日は偽物） | 催促日（25日が平日・土曜・日曜・祝日・祝日が続くとき）／催促の日時（日本時間。cron の時刻。毎日1回の形でなければ 9:00。cron の誤りで作れない）／今月の催促の日時を過ぎたか（前日・前の分・ちょうど・あと。土日にずれた月。設定の時刻）／今月（月末・年の変わり目）／催促を送ってよい日か（催促日の前・当日・あと・土日祝日・月の替わり） |
 | common.csv.CsvWriterTest | 単体 | BOM・カンマ・CRLF／行が0件なら見出しだけ／null は空／要るときだけ引用符／数式の無害化（`'` がすでに続く値を含む。全角と途中の記号には足さない）／無害化のあとに引用符 |
 | common.csv.CsvReaderTest | 単体 | 改行3種・空の値と行／引用符（中のカンマ・改行・`""`・途中の `"`）／BOM・CP932／0バイト／読めない文字コード・引用符の誤り／CsvWriter が作ったものを読み戻す |
+| common.csv.CsvDatesTest | 単体 | 受け付ける形（1〜2桁の月日・`/` と `-`・うるう日）／ほかの形は null（区切りが2つで違う・全角の数字・前後の空白など）／暦にない日は null |
 | common.validation.CsvFileCheckTest | 単体 | 未選択・名前が空／拡張子（大文字・.csv でない）／1MB ちょうどと1バイト超え／確かめる順 |
 | common.error.MultipartLimitTest | 単体（本物のサーバーを起動） | 5MB は API まで届く／10MB を超えると 400 と E00047 の文／255文字の日本語のファイル名でも受け付ける |
 | api.equipment.mine.search.item.EquipmentMineSearchItemApiTest | API（データベースを使う） | B-01：401・403／借りていないとき／1件の形・null／今月確認済み・並び順（未確認が上、貸出日の古い順）／期限超過（昨日・今日・明日・なし）／自分の分だけ（ほかの人・返却済み・取り消し）／管理中でない・削除された備品は出ない／すべて確認済み／催促の日時（+09:00 の形） |
@@ -1266,3 +1280,4 @@ CSV をアップロードする画面（S-11・S-18）で、同じものを使�
 | v1.56 | 2027-01-01 | Slack催促の実装の前の、common の小さな作業（ZPOP-127）：3.23 の「行を押さえる順番」の表の equipment の「該当する処理」に、催促の定期実行を足した（備品の行を内部IDの順にまとめて押さえるため。2人で相談した） |
 | v1.57 | 2027-01-01 | ZPOP-487：11.2 に、common/format の isRealIsoDate と DATE_INPUT_MAX を足した。equipment/management のフォルダから移す（S-12 も使うため）。画面・API の動きは変えない |
 | v1.58 | 2027-01-01 | ZPOP-488：11.11 を足し、11.2 のファイルの一覧に csvFile.ts と CsvRowErrorTable.tsx を足した。S-11 の中にあったものを移す（S-18 も使うため）。画面・API の動きは変えない。2人で相談した |
+| v1.59 | 2027-01-02 | I-02 の実装の前の、common の小さな作業（ZPOP-101）：CSV の日付を読む部品 CsvDates を足した（1章・2.1・3.26・9章。E-02 から移した）。3.23 の表に、K-02 と I-02 を足した。2人で相談した |
