@@ -2,8 +2,8 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.18 2026-12-14 |
-| Jira | ZPOP-63（B-01）、ZPOP-65（B-03）、ZPOP-66（B-04）、ZPOP-107（S-05）、ZPOP-67（B-05）、ZPOP-64（B-02）、ZPOP-108（S-06） |
+| 版 | v1.19 2027-01-02 |
+| Jira | ZPOP-63（B-01）、ZPOP-65（B-03）、ZPOP-66（B-04）、ZPOP-107（S-05）、ZPOP-67（B-05）、ZPOP-64（B-02）、ZPOP-108（S-06）。障害 ZPOP-497（ZPOP-498） |
 | 状態 | 作成中 |
 | もとにした設計書 | 機能一覧.md v1.1 の1章・5章・7章（F-07・F-10・F-18・F-19）、API設計.md v1.4 の2.3〜2.5・3.2・4.5〜4.7、画面設計.md v1.8 の3章・4章・10章、画面一覧.md v1.1 の2章、データ設計.md v1.0 の2章・5.6・5.7。B-02・B-05 の分は、API設計.md v1.5 の2.5・3.2・4.6、画面設計.md v1.10 の4章、機能一覧.md v1.2 の5章（それぞれの詳細設計のもとにした設計書を見る）。S-06 の分は、画面設計.md v1.13 の4章、画面一覧.md v1.5 の2章・4章・5章・7章（S-06_備品を借りる.md のもとにした設計書を見る） |
 
@@ -47,7 +47,7 @@
 | R-5 | 催促日は毎月25日（土日祝日なら前の平日）。催促の日時は、その日の催促の時刻（毎朝9:00）（common.md 3.18） | 機能一覧 7章、API設計 4.5 |
 | R-6 | 一覧に出す備品の管理状態は「管理中」（催促の対象・確認できる備品と同じ。詳細設計 B-01 の12章の No.2） | 機能一覧 7章の3 |
 | R-7 | 借りられるのは、管理中で、保管中（貸出中でない）の備品だけ。管理番号の順に、20件ずつ出す | 機能一覧 5章の1、画面設計 4章 |
-| R-8 | 借りるとき、借用者はログインしている人、貸出日は登録した日（選べない）。返却予定日は任意で、入れるなら今日以降。貸出を登録した日は、その備品の最終確認日も更新する。1つの備品に、貸出中の行は1つだけ | 機能一覧 5章の1・3・6、画面設計 4章、データ設計 5.7 |
+| R-8 | 借りるとき、借用者はログインしている人、貸出日は登録した日（選べない）。返却予定日は任意で、入れるなら今日以降。貸出を登録した日は、その備品の最終確認日も更新する。1つの備品に、貸出中の行は1つだけ。借りる人が削除されていたら、借りられない（削除と同時でも。ZPOP-497） | 機能一覧 5章の1・3・6、画面設計 4章、データ設計 5.7 |
 
 B-01 で使うのは R-1〜R-6。B-05 で使うのは R-7 の「借りられる備品の条件」と「20件ずつ」。B-02 で使うのは、R-7 の「借りられる備品の条件」と R-8。
 
@@ -80,7 +80,7 @@ API ごとのパッケージ（api.equipment.mine の下。その中を controll
 | api.equipment.mine.update.item.model | EquipmentMineUpdateItemRestOutDto | B-04 で返す、確認したあとの最新の一覧（B-01 と同じ形） | B-04 |
 | （テスト）api.equipment.mine.update.item | EquipmentMineUpdateItemApiTest | B-04 のテスト | B-04 |
 | api.equipment.mine.entry.item.controller | EquipmentMineEntryItemController・EquipmentMineEntryItemRestInDto | B-02 の入口。RestInDto（equipmentId・dueOn）と形式のチェック。ServiceInDto を作る。201 で返す | B-02 |
-| api.equipment.mine.entry.item.service | EquipmentMineEntryItemService（interface）・EquipmentMineEntryItemServiceImpl・EquipmentMineEntryItemServiceInDto | B-02 の業務の処理（`@Service`、`@Transactional`）。備品を FOR UPDATE で押さえ（最初の読み）、そのあとで貸出中を普通の SELECT で読み、Validator で確かめ、貸出履歴を足し、備品の最終確認日・version を更新する | B-02 |
+| api.equipment.mine.entry.item.service | EquipmentMineEntryItemService（interface）・EquipmentMineEntryItemServiceImpl・EquipmentMineEntryItemServiceInDto | B-02 の業務の処理（`@Service`、`@Transactional`）。備品を FOR UPDATE で押さえ（最初の読み）、借りる人の行を共有ロックで押さえ（ZPOP-497）、そのあとで貸出中を普通の SELECT で読み、Validator で確かめ、貸出履歴を足し、備品の最終確認日・version を更新する | B-02 |
 | api.equipment.mine.entry.item.validator | EquipmentMineEntryItemValidator・EquipmentMineEntryItemValidatorDto | 業務チェック（管理中か・貸出中でないか・返却予定日が今日以降か。今日の日付と、押さえて読んだ備品・読んだ貸出履歴が要る）。読むだけ | B-02 |
 | api.equipment.mine.entry.item.model | EquipmentMineEntryItemRestOutDto | B-02 で返す、作った貸出履歴の1件（B-01 の items の1件と同じ形） | B-02 |
 | （テスト）api.equipment.mine.entry.item | EquipmentMineEntryItemApiTest・EquipmentMineEntryItemLockTest | B-02 のテストと、同時に借りた・返した・確認したときの結果のテスト | B-02 |
@@ -102,7 +102,7 @@ API ごとのパッケージ（api.equipment.mine の下。その中を controll
 | dao.mapper.custom | LoanCustomMapper | selectCurrentByEquipmentIdsForUpdate（初版の B-04 で足したが、使わなくなる。障害 ZPOP-434 の実装の修正で削除する） | （なし） |
 | dao.criteria | LoanCriteria#listLent | 今借りている貸出履歴を読む（読むだけ。equipment_id だけ使う。中で LoanMapper#selectByExample）（B-05） | B-05 |
 | dao.mapper | LoanMapper | その備品の今借りている貸出履歴を、普通の SELECT で読む（selectByExample）。貸出履歴を足す（insertSelective）（B-02） | B-02 |
-| dao.mapper・dao.mapper.custom | EquipmentMapper・EquipmentCustomMapper#selectByIdForUpdate | 備品を FOR UPDATE で押さえる（selectByIdForUpdate。B-03・C-06 で足したもの）。最終確認日・version を更新する（updateByExampleSelective）（B-02）。**B-02 のために、Mapper・MyBatis Generator の設定（dao）に足すものは、ない。`dao.criteria` には `LoanCriteria#insert` を1つ足した（B-02 の7章。criteria.md 4.5）** | B-02 |
+| dao.mapper・dao.mapper.custom | EquipmentMapper・EquipmentCustomMapper#selectByIdForUpdate | 備品を FOR UPDATE で押さえる（selectByIdForUpdate。B-03・C-06 で足したもの）。最終確認日・version を更新する（updateByExampleSelective）（B-02）。**B-02 の実装（ZPOP-166）では、Mapper・MyBatis Generator の設定（dao）に足すものは、なかった（ZPOP-497 の直しは、3章の No.14）。`dao.criteria` には `LoanCriteria#insert` を1つ足した（B-02 の7章。criteria.md 4.5）** | B-02 |
 | dao.criteria | CategoryCriteria#listByIdsIncludingDeleted | ページの種別の名前を IN でまとめて読む（中で CategoryMapper#selectByExample）（B-05） | B-05 |
 | dao.mapper.custom | EquipmentCustomMapper | countAvailableBySearch・selectAvailableBySearch（足した。実装の MR に入れた。管理中・保管中の備品を、種別・キーワードで絞って数える・20件読む。NOT IN とキーワードの OR は Example では書けない。B-05 の詳細設計の7章） | B-05 |
 | dao.criteria | EquipmentCriteria#countAvailableBySearch・listAvailableBySearch | 借りられる備品の数・1ページ分を読む（足した。中で EquipmentCustomMapper の同名の SQL を呼ぶ）（B-05） | B-05 |
@@ -169,8 +169,9 @@ S-06（ZPOP-108）の分。詳しくは [S-06_備品を借りる.md](S-06_備品
 | 9 | 共有ファイル（common）の変更 | src/common/components/TopPlaceholderPage.tsx に、homePage が MY_EQUIPMENT のとき /my-equipment に移す処理（S-05 の詳細設計の6章・10章 No.14）。影響する既存のテスト：tests/auth/login.spec.ts・tests/common/error-page.spec.ts・tests/common/shell.spec.ts（`top-placeholder` を見ている）。総務の分（EQUIPMENT_LIST なら /equipment に移す）は、S-07 の実装（Client #21）で足した（S-07 の10章 No.3） | common の変更（CLAUDE.md 9章：2人で相談し、その変更だけの小さな作業にして、先に main に入れる） | 実装の MR とは別の小さな MR にする（人の確認は、まだ）。「S-05・S-07 ができたら置き換える」と決まっていた分の一部（S-07 の分は、S-07 のとき） |
 | 10 | dao に足す部品 | EquipmentCustomMapper#countAvailableBySearch・#selectAvailableBySearch と、dao.entity.custom.AvailableEquipmentSearchCondition、dao.criteria の EquipmentCriteria#countAvailableBySearch・listAvailableBySearch（B-05 の詳細設計の7章。管理中・保管中の備品を探す SQL。C-01 の countBySearch・selectBySearch は変えない） | 2人で共有するファイル（CLAUDE.md 9章。dao） | もとは、dao の小さな MR を先に入れる案だった（2026-11-26）が、実装の MR（Server #71）にまとめた（2026-12-13 に人が決めた。G-07 と同じ形。dao.mapper・MyBatis Generator の設定は変えていない）。**もう1人への連絡は、実装の MR #71 の説明で「マージの前に伝える」とした。連絡が済んだかは、人が確かめる** |
 | 11 | 同じ弱点 | page が非常に大きいとき、飛ばす件数 `(page - 1) × 件数` を int で計算すると溢れ、500 になるおそれがある（独立レビューで見つけた）。B-05 の設計は、long で計算し、count 以上なら読まない形にした。C-01 の実装（EquipmentManagementSearchItemServiceImpl）にも同じ計算がある | equipment.management の C-01（実装済み）。ほかに、ページ分けのある API（D-01・E-04・G-01 など）を書くとき | C-01 は、別の小さな作業で直す（2026-11-26 に人が決めた。ZPOP-68 の実装の修正として、Jira の扱いは、そのとき決める）。ほかは、詳細設計を書くとき、同じ形にする |
-| 12 | 同じルールの食い違い | B-02 は、貸出履歴を押さえず、備品だけを押さえる。common.md 3.20 と B-03 の8章は、「貸出履歴 → 備品の順に、B-02・C-07・C-08 でもそろえる」と読める。D-02・D-03（備品を押さえずに貸出履歴を直す・取り消す）は、重複禁止に当たる最後の守りの経路で、行き違う可能性がある（推測。B-02 の独立レビュー） | common.md 3.20（2人で共有するファイル）、B-03 の8章、equipment.management の C-07・C-08・D-02・D-03 | B-02 の設計（備品だけを押さえる）は、人が決めた（2026-11-26）。common.md 3.20 と B-03 に、「B-02 は貸出履歴を押さえない」と一言足すのは、あとで2人で相談する（2人で共有するファイル）。D-02・D-03 の詳細設計を書くとき、備品を先に押さえるか確かめる |
+| 12 | 同じルールの食い違い | B-02 は、貸出履歴を押さえない（備品と、ZPOP-497 からは借りる人のユーザの行を押さえる）。common.md 3.20 と B-03 の8章は、「貸出履歴 → 備品の順に、B-02・C-07・C-08 でもそろえる」と読める。D-02・D-03（備品を押さえずに貸出履歴を直す・取り消す）は、重複禁止に当たる最後の守りの経路で、行き違う可能性がある（推測。B-02 の独立レビュー） | common.md 3.20（2人で共有するファイル）、B-03 の8章、equipment.management の C-07・C-08・D-02・D-03 | B-02 の設計（貸出履歴は押さえない）は、人が決めた（2026-11-26）。common.md 3.20 と B-03 に、「B-02 は貸出履歴を押さえない」と一言足すのは、あとで2人で相談する（2人で共有するファイル）。D-02・D-03 の詳細設計を書くとき、備品を先に押さえるか確かめる |
 | 13 | 共有ファイルへの足し（Client） | S-06 の分：src/routes.tsx に1行（/borrow）、src/common/components/menuItems.ts にメニュー「備品を借りる」の1行（LOAN_SELF。「自分の備品」の次）。メニューに出すことは、画面一覧 4章の「メニューから開く画面」に S-06 がない食い違いがあるため、人に確かめた（S-06 の10章 No.2） | 2人で共有するファイル（CLAUDE.md 9章：routes.tsx・共通ヘッダーのメニューは「1行足すだけ」） | S-06 の実装の MR の説明に書いて、相手に伝える |
+| 14 | dao に足す部品 | B-02 が、借りる人の行を共有ロックで読むために、UserCustomMapper#selectIdsByIdsForShare と UserCriteria#listIdsByIdsForShare を使う（障害 ZPOP-497。[criteria.md](../../criteria.md) の4.1） | 2人で共有する dao | ZPOP-499 の実装の MR で足し、もう1人に伝える |
 
 ## 4. 設計書にない判断
 
@@ -206,3 +207,4 @@ S-06（ZPOP-108）の分。詳しくは [S-06_備品を借りる.md](S-06_備品
 | v1.16 | 2026-12-13 | ZPOP-166（B-02 の実装）：2.1 の B-02 の service・validator の行が、B-02 の詳細設計 v1.1 以降の作りとずれていたので直した（備品を先に押さえてから貸出中を読む。Validator は貸出中も確かめる）。mine の動きは変えていない |
 | v1.17 | 2026-12-13 | ZPOP-178（B-05 の実装）：2.1 の B-05 の dao（LoanMapper・CategoryMapper を Criteria に、EquipmentCriteria の2つを足した）と、3章 No.10（dao を実装の MR にまとめたこと）を直した。mine の動きは変えていない |
 | v1.18 | 2026-12-14 | ZPOP-460：2.2 から borrowDate.ts を外した（`todayInJapanIso` を common/format に移した。S-06 v1.1） |
+| v1.19 | 2027-01-02 | 障害 ZPOP-497（ZPOP-498）：B-02 が、借りる人の行を共有ロックで押さえる形にした（1.3 の R-8、2.1、3章の No.14） |
