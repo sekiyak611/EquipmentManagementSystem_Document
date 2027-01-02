@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.13 2027-01-01 |
+| 版 | v1.14 2027-01-02 |
 | Jira | ZPOP-94（H-01）、ZPOP-95（H-02）、ZPOP-96（H-03）、ZPOP-97（H-04）、ZPOP-98（H-05）、ZPOP-99（H-06）、ZPOP-118（S-16）、ZPOP-119（S-17） |
 | 状態 | 作成中（H-01・H-02・H-03・H-04・H-05・H-06・S-16・S-17 の分だけ。ほかの API・画面は、それぞれの詳細設計の工程で足す） |
 | もとにした設計書 | 機能一覧.md v1.2 の4章（F-14・F-15）・8章、API設計.md v1.5 の3.8、データ設計.md v1.0 の2章・5.2〜5.4、権限の対応表.md v1.1 の6章。H-01・S-16 の分は、API設計.md v1.8 の3.8、画面一覧.md v1.5 の2章・4章・7章、画面設計.md v1.15 の19章、データ設計.md v1.1 の2章・5章。H-03 の分は、API設計.md v1.8 の2.3・2.4・3.8、画面設計.md v1.16 の20章、データ設計.md v1.1 の2章・5.2〜5.4、機能一覧.md v1.4 の4章・8章。H-04 の分は、H-03 の分と同じものと、API設計.md v1.8 の2.7、データ設計.md v1.1 の5.1、メッセージ一覧.md v2.4 の S-17。H-05 の分は、H-04 の分と同じ。S-17 の分は、画面設計.md v1.17 の20章、画面一覧.md v1.5 の2章・4章・7章、画面レイアウト.md v1.4、API設計.md v1.10 の3.8、メッセージ一覧.md v2.5 |
@@ -191,7 +191,7 @@ H-04 で足す共通部品（common。足すことは 2026-12-25 に人が決め
 | パッケージ | クラス | 役割 | 使う API |
 |---|---|---|---|
 | common.validation | RoleVersionMatches（中身は RoleVersionMatchesCheck） | 送られた version が、今の権限の version と同じか（`CategoryVersionMatches` と同じ作り） | H-04 |
-| common.validation | PermissionManagerRemains（中身は PermissionManagerRemainsCheck） | 「権限を管理する」を持つ人が0人にならないか。errormessage.properties に E00074・E00075 も足す | H-04 |
+| common.validation | PermissionManagerRemains（中身は PermissionManagerRemainsCheck） | 「権限を管理する」を持つ人が0人にならないか。人の数え方は、部品 `PermissionManagerCounter`（G-05 と共用）。errormessage.properties に E00074・E00075 も足す | H-04 |
 
 H-05 で足す共通部品（common。足すことは 2026-12-25 にもう1人と相談済み。その部品だけの小さな MR を先に main に入れる。詳細設計 common.md 5章の一覧にも足す。CLAUDE.md 9章）
 
@@ -247,3 +247,4 @@ H-05 で足す共通部品（common。足すことは 2026-12-25 にもう1人�
 | v1.11 | 2026-12-25 | H-05 の実装の前の、common の小さな作業：2.1 と 3章の No.16・17 を、もう1人と相談済みに直した |
 | v1.12 | 2026-12-31 | S-17 の分を足した（ZPOP-385。版・Jira・状態、1.2、2.2、3章の No.4・19・20） |
 | v1.13 | 2027-01-01 | ZPOP-309：H-03 が最初に順番の行を押さえるようにした（2.4・3章の No.12） |
+| v1.14 | 2027-01-02 | ZPOP-274：2.4 の PermissionManagerRemains の行に、数える部品 `PermissionManagerCounter` を足した（作りの動きは変えていない） |

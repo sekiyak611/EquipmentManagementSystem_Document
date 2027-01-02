@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.60 2027-01-02 |
+| 版 | v1.61 2027-01-02 |
 | Jira | ZPOP-193（3.23）、ZPOP-21（雛形：サーバー）、ZPOP-22（雛形：画面）、ZPOP-122（テーブルと最初のデータ）、ZPOP-55・56・57・103（ログインの最小限）、ZPOP-121（S-19 エラー）、ZPOP-123（Slack送信の部品）、ZPOP-124（アカウントロック。common.passwordlink）、ZPOP-72・ZPOP-197（C-05。警告・親の ServiceInDto・メッセージのコード。3.21）、ZPOP-447・ZPOP-448（ユーザID）、ZPOP-456（開発用の備品。4章）、ZPOP-198（Criteria クラス。3.22）、ZPOP-467（3.14・3.23：前のリンクを無効にする書き方のデッドロックの直し。子：ZPOP-468 詳細設計）、ZPOP-487（日付の確かめを common/format に移す）、ZPOP-488（CSV を送る画面の部品。11.11） |
 | もとにした設計書 | internaldesign/API設計.md v1.1 の2章・6章・7章、externaldesign/基本設計書.md v1.5 の4・5・6・9章、externaldesign/画面設計.md 1章・9章、externaldesign/画面一覧.md 7章、CLAUDE.md 3〜5章 |
 
@@ -825,8 +825,8 @@ common には mapper（データベースを読み書きする部品）はない
 - 1つの段で2つ以上の種類が出たら、NotFound → Forbidden → Conflict → BusinessRule → 入力欄のエラーの順に、先のものを返す（Forbidden は ZPOP-65 で足す）。
 - クラスに付けるチェック（2つ以上の項目を見るもの）は、アノテーションの中の Target という interface を ServiceInDto が実装して、値を渡す。入力欄のエラーにするときは、CategoryChecks#addFieldViolation のように、誤りを入力欄に付ける。
 - 今あるチェック用アノテーション（種別）：CategoryExists（forUpdate で行を押さえる）、CategoryVersionMatches、CategoryNameNotDuplicated、CategoryInitialNotDuplicated、CategoryNotInUse。使い方は equipment/category/ の詳細設計。
-- 今あるチェック用アノテーション（ユーザ）：UserExists（G-02。ユーザのID が、削除されていないユーザを指しているか。payload：NotFound で 404。行は押さえない）、UserCodeNotDuplicated・UserEmailNotDuplicated（G-03。ユーザID・メールアドレスが、削除されていないユーザと重ならないか。payload は付けず、入力欄 userCode・email のエラー 400。項目に付ける）。同時に登録されて重複禁止に当たった DuplicateKeyException を入力欄のエラーに変える道具は UserChecks#duplicateKeyToFieldError（CategoryChecks と同じ作り）。使い方は user/ の詳細設計（G-02・G-03）。
-- 今あるチェック用アノテーション（権限）：RoleExists（H-02。権限のID が、削除されていない権限を指しているか。行は押さえない）、RoleNameNotDuplicated（H-03。権限の名前が、削除されていないほかの権限と重ならないか。payload は付けず、入力欄 name のエラー 400。文はコード E00058。クラスに付ける）、RoleVersionMatches（H-04。権限の version が、画面を開いたときと同じか。payload：Conflict で 409。文はコード E00075。クラスに付ける）、PermissionManagerRemains（H-04。権限項目を変えても「権限を管理する」を持つ人が残るか。payload：BusinessRule で 400。文はコード E00074。クラスに付ける。数えるだけで行は押さえないので、呼ぶ側が順番の行を押さえてから確かめる）、RoleNotDefault（H-05。一般社員の権限でないか。payload：BusinessRule で 400。文はコード E00073）、RoleNotInUse（H-05。権限を使っている、削除されていないユーザがいないか。payload：BusinessRule で 400。文はコード E00072 に人数を入れる。数えるだけで行は押さえないので、呼ぶ側が権限の行を押さえてから確かめる）。同時に登録されて重複禁止に当たった DuplicateKeyException を入力欄のエラーに変える道具は RoleChecks#duplicateKeyToFieldError（CategoryChecks と同じ作り）。使い方は role/ の詳細設計（H-02〜H-05）。
+- 今あるチェック用アノテーション（ユーザ）：UserExists（G-02。ユーザのID が、削除されていないユーザを指しているか。payload：NotFound で 404。行は押さえない）、UserCodeNotDuplicated・UserEmailNotDuplicated（G-03。ユーザID・メールアドレスが、削除されていないユーザと重ならないか。payload は付けず、入力欄 userCode・email のエラー 400。項目に付ける）、UserDeletable（G-05。ユーザを削除できるか。自分自身 → 借りている備品がある → 「権限を管理する」を持つ人がいなくなる、の順に確かめ、最初の1つの文だけを返す。payload：BusinessRule で 400。文はコード E00063・E00062・E00064。クラスに付ける。数えるだけで行は押さえないので、呼ぶ側が順番の行と削除するユーザの行を押さえてから確かめる）。同時に登録されて重複禁止に当たった DuplicateKeyException を入力欄のエラーに変える道具は UserChecks#duplicateKeyToFieldError（CategoryChecks と同じ作り）。使い方は user/ の詳細設計（G-02・G-03・G-05）。
+- 今あるチェック用アノテーション（権限）：RoleExists（H-02。権限のID が、削除されていない権限を指しているか。行は押さえない）、RoleNameNotDuplicated（H-03。権限の名前が、削除されていないほかの権限と重ならないか。payload は付けず、入力欄 name のエラー 400。文はコード E00058。クラスに付ける）、RoleVersionMatches（H-04。権限の version が、画面を開いたときと同じか。payload：Conflict で 409。文はコード E00075。クラスに付ける）、PermissionManagerRemains（H-04。権限項目を変えても「権限を管理する」を持つ人が残るか。payload：BusinessRule で 400。文はコード E00074。クラスに付ける。数えるだけで行は押さえないので、呼ぶ側が順番の行を押さえてから確かめる。人の数え方は、部品 PermissionManagerCounter（「権限を管理する」を持つ権限ごとの、削除されていないユーザの数）にまとめ、UserDeletable と共用する）、RoleNotDefault（H-05。一般社員の権限でないか。payload：BusinessRule で 400。文はコード E00073）、RoleNotInUse（H-05。権限を使っている、削除されていないユーザがいないか。payload：BusinessRule で 400。文はコード E00072 に人数を入れる。数えるだけで行は押さえないので、呼ぶ側が権限の行を押さえてから確かめる）。同時に登録されて重複禁止に当たった DuplicateKeyException を入力欄のエラーに変える道具は RoleChecks#duplicateKeyToFieldError（CategoryChecks と同じ作り）。使い方は role/ の詳細設計（H-02〜H-05）。
 
 **3つ目：業務チェック（Validator）**
 - ServiceImpl が読んだ・計算した値が要る業務チェック（例：貸出の期間の重なり、その人が借りている備品か）は、その API の `validator.<頭>Validator`（`@Component`）に書く。common には置かない。
@@ -1282,3 +1282,4 @@ CSV をアップロードする画面（S-11・S-18）で、同じものを使�
 | v1.58 | 2027-01-01 | ZPOP-488：11.11 を足し、11.2 のファイルの一覧に csvFile.ts と CsvRowErrorTable.tsx を足した。S-11 の中にあったものを移す（S-18 も使うため）。画面・API の動きは変えない。2人で相談した |
 | v1.59 | 2027-01-02 | I-02 の実装の前の、common の小さな作業（ZPOP-101）：CSV の日付を読む部品 CsvDates を足した（1章・2.1・3.26・9章。E-02 から移した）。3.23 の表に、K-02 と I-02 を足した。2人で相談した |
 | v1.60 | 2027-01-02 | I-03 の実装の前の、common の小さな作業（ZPOP-102）：3.23 の表の備品の行と「守ること」8、CsvDates を使う API に、I-03 を足した。エラーの文は Server の errormessage.properties に足す。2人で相談した |
+| v1.61 | 2027-01-02 | G-05 の実装の前の、common の小さな作業（ZPOP-274）：5章に、UserDeletable と PermissionManagerCounter を足した。PermissionManagerRemains も、数えるのにこの部品を使う。エラーの文（E00062〜E00064）は Server の errormessage.properties に足す。2人で相談した |
