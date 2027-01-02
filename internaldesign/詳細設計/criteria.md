@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.32 2027-01-02 |
+| 版 | v1.33 2027-01-02 |
 | Jira | ZPOP-451（子：ZPOP-452 詳細設計、ZPOP-453 実装、ZPOP-454 単体テスト） |
 | 状態 | 作成中 |
 | もとにした設計書 | common.md v1.37 の3.22（決まり）と10章 No.29〜31、CLAUDE.md 4.1・5章（`.claude/rules/java.md`）。この資料は、設計書の「何を作るか」を変えない（API の返す値・メッセージ・状態コードは変えない） |
@@ -103,7 +103,7 @@
 | `listByEmails(Collection<String> emails)` | UserMapper#selectByExample：`andEmailIn(emails).andDeletedAtIsNull()`（**I-01 で足す**。メールは、呼ぶ側が小文字にしてから渡す） | List&lt;User&gt;。emails が空なら、SQL を出さず空 | I-01 ServiceImpl |
 | `listAll()` | UserMapper#selectByExample：`andDeletedAtIsNull()`（**I-03 で足す**。氏名を、空白を除いて照らし合わせるため、全員を読む） | List&lt;User&gt; | I-03 ServiceImpl |
 | `existsById(long id)` | UserMapper#countByExample：`andIdEqualTo(id).andDeletedAtIsNull()` が 1 以上（**G-02 で足す**。`RoleCriteria#existsById` と同じ作り） | boolean | UserExistsCheck（G-02）、G-06、G-05、G-04 |
-| `countGroupByRoleId()` | UserCustomMapper#countGroupByRoleId（**H-01 で足す**。`SELECT role_id, COUNT(*) AS user_count FROM users WHERE deleted_at IS NULL GROUP BY role_id`） | List&lt;RoleUserCount&gt;（人のいる権限の分だけ） | H-01 ServiceImpl、PermissionManagerRemainsCheck（H-04）、G-05、G-04 |
+| `countGroupByRoleId()` | UserCustomMapper#countGroupByRoleId（**H-01 で足す**。`SELECT role_id, COUNT(*) AS user_count FROM users WHERE deleted_at IS NULL GROUP BY role_id`） | List&lt;RoleUserCount&gt;（人のいる権限の分だけ） | H-01 ServiceImpl、PermissionManagerCounter（H-04・G-05・G-04 が使う） |
 | `countByRoleId(long roleId)` | UserMapper#countByExample：`andRoleIdEqualTo(roleId).andDeletedAtIsNull()`（**H-05 で足す**。`countGroupByRoleId` と同じ人を数える） | long | RoleNotInUseCheck（H-05） |
 | `insert(User row)` | UserMapper#insertSelective（**G-03 で足す**。password_hash・locked_at などは入れず空、failed_login_count と version はデータベースの初期値 0。`user_code_active`・`email_active` は生成列なので入れない。重複禁止 `uk_users_user_code_active`・`uk_users_email_active` に当たると、DuplicateKeyException はそのまま通す） | 件数（`row` に id が入る） | G-03 の UserEntryItemRegistrar、I-01 ServiceImpl |
 | `markDeleted(long id, Long updatedBy, int version, LocalDateTime now)` | UserMapper#updateByExampleSelective：`deleted_at`・`updated_at` = now、`updated_by`、`version`（呼ぶ側が1を足して渡す）。条件 `andIdEqualTo(id).andDeletedAtIsNull()`（**G-05 で足す**。`RoleCriteria#markDeleted` と同じ作り） | 件数 | G-05 ServiceImpl |
@@ -209,7 +209,7 @@ C-05 で作成済みの1つ（`countLentByEquipmentId`）は、そのまま。�
 | `RolePermissionCriteria#listPermissionCodesByRoleId(long roleId)` | RolePermissionMapper#selectByExample：`andRoleIdEqualTo(roleId)`。コードだけを取り出す | List&lt;String&gt; | H-02 ServiceImpl、LoginUserInfoAssembler、LoginUserRefresherImpl、H-04 ServiceImpl・PermissionManagerRemainsCheck、G-05、G-04 |
 | `RolePermissionCriteria#listByRoleIds(Collection<Long> roleIds)` | RolePermissionMapper#selectByExample：`andRoleIdIn(roleIds)`（**H-01 で足す**） | List&lt;RolePermission&gt;。空なら SQL を出さず空 | H-01 ServiceImpl |
 | `RolePermissionCriteria#insertAll(List<RolePermission> rows)` | RolePermissionCustomMapper#insertList（**H-03 で足す**。手で書く、複数行の INSERT。1行ずつ SQL を出さないため）。空なら SQL を出さず 0 | 件数 | H-03 ServiceImpl、H-04 ServiceImpl |
-| `RolePermissionCriteria#listRoleIdsByPermissionCode(String code)` | RolePermissionMapper#selectByExample：`andPermissionCodeEqualTo(code)`。role_id だけを取り出す（**H-04 で足す**） | List&lt;Long&gt; | PermissionManagerRemainsCheck、G-05、G-04 |
+| `RolePermissionCriteria#listRoleIdsByPermissionCode(String code)` | RolePermissionMapper#selectByExample：`andPermissionCodeEqualTo(code)`。role_id だけを取り出す（**H-04 で足す**） | List&lt;Long&gt; | PermissionManagerCounter（H-04・G-05・G-04 が使う） |
 | `RolePermissionCriteria#deleteByRoleIdAndCodes(long roleId, Collection<String> codes)` | RolePermissionMapper#deleteByExample：`andRoleIdEqualTo(roleId).andPermissionCodeIn(codes)`（**H-04 で足す**。主キーを指定して消す）。codes が空なら SQL を出さず 0 | 件数 | H-04 ServiceImpl |
 
 ### 4.7 HolidayCriteria・PersistentLoginCriteria・HealthCriteria
@@ -281,9 +281,9 @@ ZPOP-127（Slack催促の定期実行。batch/reminder/reminder.md）で足す�
 | RoleSearchItemServiceImpl | RoleCriteria#listAllOrdered、RolePermissionCriteria#listByRoleIds、PermissionCriteria#listAllOrdered、UserCriteria#countGroupByRoleId（**H-01。新しい API なので、「直す44クラス」の数は変えない**） | H-01 |
 | RoleSearchItemDetailsServiceImpl | RoleCriteria#findByIdIncludingDeleted、RolePermissionCriteria#listPermissionCodesByRoleId、PermissionCriteria#listByCodesOrdered | H-02 |
 | RoleEntryItemServiceImpl | RoleCriteria#findDefault・findIdByIdForShare（順番の行）・existsByName（`@RoleNameNotDuplicated` の中）・insert、RolePermissionCriteria#insertAll、PermissionCriteria#listByCodesOrdered（**H-03。新しい API なので、「直す44クラス」の数は変えない**） | H-03 |
-| RoleUpdateItemServiceImpl | RoleCriteria#findDefault・findIdByIdForUpdate・existsById（`@RoleExists` の中）・findById・existsByName（`@RoleNameNotDuplicated` の中）・updateByIdAndVersion、RolePermissionCriteria#listPermissionCodesByRoleId・listRoleIdsByPermissionCode・deleteByRoleIdAndCodes・insertAll、UserCriteria#countGroupByRoleId（`@PermissionManagerRemains` の中）、PermissionCriteria#listByCodesOrdered（**H-04。新しい API なので、「直す44クラス」の数は変えない**） | H-04 |
+| RoleUpdateItemServiceImpl | RoleCriteria#findDefault・findIdByIdForUpdate・existsById（`@RoleExists` の中）・findById・existsByName（`@RoleNameNotDuplicated` の中）・updateByIdAndVersion、RolePermissionCriteria#listPermissionCodesByRoleId・listRoleIdsByPermissionCode・deleteByRoleIdAndCodes・insertAll、UserCriteria#countGroupByRoleId（`PermissionManagerCounter` の中）、PermissionCriteria#listByCodesOrdered（**H-04。新しい API なので、「直す44クラス」の数は変えない**） | H-04 |
 | RoleDeleteItemServiceImpl | RoleCriteria#findDefault・findIdByIdForUpdate・existsById（`@RoleExists` の中）・findById（`@RoleNotDefault` の中でも）・markDeleted、UserCriteria#countByRoleId（`@RoleNotInUse` の中）（**H-05。新しい API なので、「直す44クラス」の数は変えない**） | H-05 |
-| UserDeleteItemServiceImpl | RoleCriteria#findDefault・findIdByIdForUpdate、UserCriteria#findIdByIdForUpdateIncludingDeleted・existsById（`@UserExists` の中）・findById（`@UserDeletable` の中でも）・countGroupByRoleId（同）・markDeleted、LoanCriteria#listLentByUserId（同）、RolePermissionCriteria#listPermissionCodesByRoleId・listRoleIdsByPermissionCode（同）、PersistentLoginCriteria#listByUsername・deleteBySeriesIn（**G-05。新しい API なので、「直すクラス」の数は変えていない**） | G-05 |
+| UserDeleteItemServiceImpl | RoleCriteria#findDefault・findIdByIdForUpdate、UserCriteria#findIdByIdForUpdateIncludingDeleted・existsById（`@UserExists` の中）・findById（`@UserDeletable` の中でも）・countGroupByRoleId（`PermissionManagerCounter` の中）・markDeleted、LoanCriteria#listLentByUserId（同）、RolePermissionCriteria#listPermissionCodesByRoleId・listRoleIdsByPermissionCode（同）、PersistentLoginCriteria#listByUsername・deleteBySeriesIn（**G-05。新しい API なので、「直すクラス」の数は変えていない**） | G-05 |
 | UserUpdateItemServiceImpl | RoleCriteria#findDefault・findIdByIdForUpdate・existsById（`@RoleExists` の中）、UserCriteria#findIdByIdForUpdateIncludingDeleted・existsById（`@UserExists` の中）・findById・findByEmail・countGroupByRoleId（`PermissionManagerCounter` の中）・updateProfileByIdAndVersion、RolePermissionCriteria#listPermissionCodesByRoleId・listRoleIdsByPermissionCode、PasswordTokenCriteria#revokeActiveByUserId、PersistentLoginCriteria#listByUsername・deleteBySeriesIn（**G-04。新しい API なので、「直すクラス」の数は変えていない**） | G-04 |
 | UserSearchItemServiceImpl | UserCriteria#countBySearch・listBySearch、RoleCriteria#listByIdsIncludingDeleted、LoanCriteria#listLentByUserIds | G-01 |
 | UserSearchItemListServiceImpl | UserCriteria#listOptionsByKeyword | G-07 |
@@ -443,3 +443,4 @@ C-05 で直した EquipmentExistsCheck・EquipmentNotLentCheck は、対象外�
 | v1.30 | 2027-01-02 | ZPOP-273：G-05 の詳細設計で、UserCriteria に `markDeleted`、PersistentLoginCriteria に `listByUsername`・`deleteBySeriesIn` を足し、使う所に G-05 を足した（4.1・4.7・5章） |
 | v1.31 | 2027-01-02 | ZPOP-498（障害 ZPOP-497）：UserCriteria に `listIdsByIdsForShare` を足した（4.1・5章） |
 | v1.32 | 2027-01-02 | ZPOP-269：G-04 の詳細設計で、UserCriteria に `updateProfileByIdAndVersion` を足した（4.1・5.1） |
+| v1.33 | 2027-01-02 | ZPOP-274：「権限を管理する」を持つ人を数える部品 `PermissionManagerCounter` を足したので、使う所を直した（4.1・4.6・5章。メソッドは変えていない） |
