@@ -2,10 +2,10 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.14 2027-01-03 |
-| Jira | ZPOP-93（サブタスク：[詳細設計] ZPOP-281。G-07 の分）、ZPOP-87（サブタスク：[詳細設計] ZPOP-257。G-01 の分）、ZPOP-89（サブタスク：[詳細設計] ZPOP-265。G-03 の分）、ZPOP-88（サブタスク：[詳細設計] ZPOP-261。G-02 の分）、ZPOP-92（サブタスク：[詳細設計] ZPOP-277。G-06 の分）、ZPOP-100（サブタスク：[詳細設計] ZPOP-309。I-01 の分）、ZPOP-120（サブタスク：[詳細設計] ZPOP-389。S-18 の分）、ZPOP-91（サブタスク：[詳細設計] ZPOP-273。G-05 の分）、ZPOP-90（サブタスク：[詳細設計] ZPOP-269。G-04 の分）、ZPOP-116（サブタスク：[詳細設計] ZPOP-373。S-14 の分） |
-| 状態 | 作成中（G-07・G-01・G-02・G-03・G-04・G-05・G-06・I-01・S-14・S-18 の分だけ。画面の S-15 は、その詳細設計の工程で足す） |
-| もとにした設計書 | 機能一覧.md v1.4 の4章（F-12・F-13・F-18〜F-20）・6章・8章、API設計.md v1.8 の2.3・2.4・3.7、画面設計.md v1.14 の9・11・13・17・18章、データ設計.md v1.1 の2章・5.1・5.2・5.7・5.8。G-06 は、画面設計 v1.17 の9章の⑧・18章、インターフェース仕様書.md v1.5 の3章、データ設計 v1.2 の5.8。I-01 は、API設計 v1.11 の3.9・4.9、画面設計 v1.18 の21章、データ設計 v1.2 の5.1・5.2、機能一覧 v1.4 の F-16。S-18 は、画面設計 v1.19 の21章、画面一覧 v1.5 の2章・4章・7章、API設計 v1.11 の3.9・4.9。G-05 は、API設計 v1.14 の2.7・3.7、画面設計 v1.24 の17章、データ設計 v1.2 の5.9、機能一覧 v1.7 の8章。G-04 は、API設計 v1.14 の2.7・3.7、画面設計 v1.26 の18章、データ設計 v1.2 の5.1・5.8・5.9、機能一覧 v1.7 の8章。S-14 は、画面設計 v1.26 の1章・17章・22章、画面一覧 v1.5 の2章・4章・7章、画面レイアウト v1.8（案）の S-14、API設計 v1.14 の2.3〜2.5・3.7・3.8 |
+| 版 | v1.15 2027-01-03 |
+| Jira | ZPOP-93（サブタスク：[詳細設計] ZPOP-281。G-07 の分）、ZPOP-87（サブタスク：[詳細設計] ZPOP-257。G-01 の分）、ZPOP-89（サブタスク：[詳細設計] ZPOP-265。G-03 の分）、ZPOP-88（サブタスク：[詳細設計] ZPOP-261。G-02 の分）、ZPOP-92（サブタスク：[詳細設計] ZPOP-277。G-06 の分）、ZPOP-100（サブタスク：[詳細設計] ZPOP-309。I-01 の分）、ZPOP-120（サブタスク：[詳細設計] ZPOP-389。S-18 の分）、ZPOP-91（サブタスク：[詳細設計] ZPOP-273。G-05 の分）、ZPOP-90（サブタスク：[詳細設計] ZPOP-269。G-04 の分）、ZPOP-116（サブタスク：[詳細設計] ZPOP-373。S-14 の分）、ZPOP-117（サブタスク：[詳細設計] ZPOP-377。S-15 の分） |
+| 状態 | 作成中（G-07・G-01・G-02・G-03・G-04・G-05・G-06・I-01・S-14・S-15・S-18 の分） |
+| もとにした設計書 | 機能一覧.md v1.4 の4章（F-12・F-13・F-18〜F-20）・6章・8章、API設計.md v1.8 の2.3・2.4・3.7、画面設計.md v1.14 の9・11・13・17・18章、データ設計.md v1.1 の2章・5.1・5.2・5.7・5.8。G-06 は、画面設計 v1.17 の9章の⑧・18章、インターフェース仕様書.md v1.5 の3章、データ設計 v1.2 の5.8。I-01 は、API設計 v1.11 の3.9・4.9、画面設計 v1.18 の21章、データ設計 v1.2 の5.1・5.2、機能一覧 v1.4 の F-16。S-18 は、画面設計 v1.19 の21章、画面一覧 v1.5 の2章・4章・7章、API設計 v1.11 の3.9・4.9。G-05 は、API設計 v1.14 の2.7・3.7、画面設計 v1.24 の17章、データ設計 v1.2 の5.9、機能一覧 v1.7 の8章。G-04 は、API設計 v1.14 の2.7・3.7、画面設計 v1.26 の18章、データ設計 v1.2 の5.1・5.8・5.9、機能一覧 v1.7 の8章。S-14 は、画面設計 v1.26 の1章・17章・22章、画面一覧 v1.5 の2章・4章・7章、画面レイアウト v1.8（案）の S-14、API設計 v1.14 の2.3〜2.5・3.7・3.8。S-15 は、画面設計 v1.26 の1章・12章・18章・22章、画面一覧 v1.5 の2章・4章・7章、画面レイアウト v1.8（案）の S-15、機能一覧 v1.7 の8章、API設計 v1.14 の2.3・2.4・2.7・3.7・3.8、メッセージ一覧 v2.14 の S-15 |
 
 ## 1. 概要
 
@@ -43,11 +43,12 @@ I-01 は、F-16（移行）の、今のExcelのユーザを CSV でまとめて�
 
 ### 1.2 画面一覧
 
-写したもと：画面一覧.md v1.5 の2章。このファイルには、詳細設計を書いた画面だけを載せる（S-15 は、その詳細設計の工程で足す。G-07 を使う S-08・S-10 のダイアログは、equipment.management の画面の詳細設計で書く）
+写したもと：画面一覧.md v1.5 の2章。このファイルには、詳細設計を書いた画面だけを載せる（G-07 を使う S-08・S-10 のダイアログは、equipment.management の画面の詳細設計で書く）
 
 | ID | 名前 | URL | 使う人 | スマートフォン優先 | 詳細設計 |
 |---|---|---|---|---|---|
 | S-14 | ユーザ一覧 | /users | 総務（ユーザを見る） | いいえ | [S-14_ユーザ一覧.md](S-14_ユーザ一覧.md) |
+| S-15 | ユーザ登録・編集 | /users/new、/users/{id}/edit | 総務（登録：ユーザを登録する、編集：ユーザを編集する） | いいえ | [S-15_ユーザ登録・編集.md](S-15_ユーザ登録・編集.md) |
 | S-18 | ユーザの一括登録（移行） | /users/import | 総務（ユーザを登録する） | いいえ | [S-18_ユーザの一括登録.md](S-18_ユーザの一括登録.md) |
 
 ### 1.3 業務のルール
@@ -162,7 +163,7 @@ API ごとのパッケージ（api.user の下。その中を controller・servi
 
 ### 2.2 Client
 
-S-14・S-18 の分を書く。
+S-14・S-15・S-18 の分を書く。
 
 | ファイル | 役割 | 使う画面 |
 |---|---|---|
@@ -170,6 +171,10 @@ S-14・S-18 の分を書く。
 | src/features/user/components/UserSearchForm.tsx・UserTable.tsx・searchConditions.ts | 探す条件の入力欄、一覧の表、探す条件と URL の変換 | S-14 |
 | src/features/user/api.ts に `getUsers`・`getRoleOptions`・`deleteUser` を足す | G-01・H-01・G-05 の呼び出し | S-14 |
 | src/features/user/types.ts に `UserListItemResponse`・`UserListResponse`・`RoleOptionResponse` を足す | API で受け渡す値の型 | S-14 |
+| src/features/user/pages/UserFormPage.tsx | 画面 | S-15 |
+| src/features/user/components/UserForm.tsx・userFormValues.ts | 入力欄とボタン、入力の値と入力チェック | S-15 |
+| src/features/user/api.ts に `getUser`・`createUser`・`updateUser`・`createPasswordLink` を足す（`getRoleOptions` は S-14 のものを使う） | G-02・G-03・G-04・G-06 の呼び出し | S-15 |
+| src/features/user/types.ts に `UserDetailResponse`・`UserCreateRequest`・`UserCreateResponse`・`UserUpdateRequest`・`PasswordLinkResponse` を足し、`RoleOptionResponse` に `isDefault` を足す | API で受け渡す値の型 | S-15 |
 | src/features/user/pages/UserImportPage.tsx | 画面 | S-18 |
 | src/features/user/components/UserImportResult.tsx | 「結果」の中身 | S-18 |
 | src/features/user/api.ts | `createUsersByCsv`（I-01） | S-18 |
@@ -228,7 +233,7 @@ S-18 が使う共通部品のうち、`common/components/csvFile.ts` と `common
 | 19 | ZPOP-471 の直し（dao に足す・取り込む順） | `RoleCriteria#findIdByIdForShare`・`RoleCustomMapper#selectIdForShare` を足す。G-03 の直しのコードは、H-05 の実装より先に main に入れる（H-05 の8章） | dao（もう1人と共有）、api.role（H-05） | 足すことは、もう1人に伝える（CLAUDE.md 9章） |
 | 20 | common を変える（先に出す別の作業） | `common.constant.PasswordLinkPurpose` に `RESEND` を足し（すでにある Enum の変更）、`PasswordLinkIssuer` の期限の選び方に加える（`reset-validity`）。common.md は、RESEND と「⑧」に合わせて、1章の Enum の表・3.13 の「①〜⑦」・3.14（用途の説明、クラス表、有効期限、テスト用の API）・3.23 の users → password_tokens の行・9章のテストの表を直す。Server は、Enum の説明と PasswordLinkIssuerApiTest（RESEND の期限）も直す | common と 詳細設計/common.md（もう1人と共有） | 実装の前に、もう1人に相談して、この作業だけの小さな MR を先に main に入れる（CLAUDE.md 9章） |
 | 21 | 画面を直す | S-03 の見出しを、用途が RESEND のときも「パスワードの設定」にする（画面の型 `PasswordLinkPurpose`、テストの道具 `tests/support/passwordLink.ts`、`tests/auth/password-set.spec.ts` にも足す） | Client の features/auth（S-03） | 画面設計・S-03 の詳細設計は直した。コードは、G-06 の実装とあわせて、小さな MR で直す |
-| 22 | この API を使う画面 | S-15（編集）の「パスワード設定のリンクを送る」が、`dmSent` で文を出し分ける（画面設計 18章）。押す前の確認の窓の文は、設計書にない | S-15（これから作る） | 画面の詳細設計で、確認の窓の文を人と決める |
+| 22 | この API を使う画面 | S-15（編集）の「パスワード設定のリンクを送る」が、`dmSent` で文を出し分ける（画面設計 18章）。押す前の確認の窓の文は、設計書にない | S-15 | S-15 の詳細設計で決めた（S-15 の10章 No.2） |
 | 23 | ほかの API の作り | G-04・G-05 は、users の行を先に押さえる作りにする（G-06 の8章の組み合わせの前提）。G-04 でメールアドレスを変えてから G-06 で送ると、リンクは新しいアドレスの人に届く | G-04・G-05（これから設計する） | G-05 は、ユーザの行を先に押さえる作りにした（G-05 の8章）。G-04 は、G-04 の詳細設計で確かめる |
 | 24 | common に足す（先に出す別の作業） | errormessage.properties に E00100〜E00103、ApiMessages に一括登録の行のエラーの全体の文（E00104）を足し、CsvErrorException に文を渡せるようにする（I-01 の13章） | common・resources（もう1人と共有） | 2人で相談し、その変更だけの小さな作業にして、先に main に入れる（CLAUDE.md 9章） |
 | 25 | dao.criteria に足す | `UserCriteria` に `listByUserCodes`・`listByEmails` を足す（criteria.md v1.22） | dao.criteria（もう1人と共有） | 実装の MR で足す。足すだけで、もう1人に伝える |
@@ -244,10 +249,15 @@ S-18 が使う共通部品のうち、`common/components/csvFile.ts` と `common
 | 35 | ほかの API の作り（「ログインしたまま」） | G-05 は、削除するときの今のメールアドレスの行だけを消す。G-04 がメールアドレスを変えたときに古いアドレスの行が残ると、G-05 の12章 No.4 の自動ログインが起こりうる（common.md 3.17 の判断 No.5） | G-04（これから設計する） | G-04 の詳細設計で、古いアドレスの行の扱いを決める |
 | 36 | common に足す（先に出す別の作業） | common.validation に `UserVersionMatches`・`UserEmailChangeAllowed`・`UserEmailNotDuplicatedExceptSelf`・`UserRoleChangeKeepsPermissionManager`（中身の `…Check` も）を、errormessage.properties に E00069 を足す。`PermissionManagerCounter`（No.31）も使う | common.validation・resources（もう1人と共有） | 2人で相談し、その変更だけの小さな作業にして、**先に main に入れる**（CLAUDE.md 9章） |
 | 37 | dao.criteria に足す | `UserCriteria` に `updateProfileByIdAndVersion` を足す（criteria.md v1.32） | dao.criteria（もう1人と共有） | 実装の MR で足す。足すだけで、もう1人に伝える |
-| 38 | この API を使う画面 | S-15（編集）が、G-02 で受け取った version を G-04 に送り返し、返す値の name で「保存しました（山田太郎）」を出す。権限を選べない人の画面は、roleId を送らない。「権限を管理する」がない人が、自分にない権限項目を持つ人のメールアドレスを変えて保存すると 403 | S-15（これから作る） | 画面の詳細設計で、403 のときの見せ方を確かめる |
+| 38 | この API を使う画面 | S-15（編集）が、G-02 で受け取った version を G-04 に送り返し、返す値の name で「保存しました（山田太郎）」を出す。権限を選べない人の画面は、roleId を送らない。「権限を管理する」がない人が、自分にない権限項目を持つ人のメールアドレスを変えて保存すると 403 | S-15 | S-15 の詳細設計で決めた：赤の帯でサーバーの文を出し、画面はそのまま（S-15 の10章 No.14） |
 | 39 | 決まったこと | No.23 の「G-04 はユーザの行を先に押さえる」と、No.35 の「古いアドレスの行の扱い」は、G-04 の8章・12章 No.7 で決めた。ほかの資料の「G-04 はこれから設計する」の書き方は、その資料を次に直すときに合わせる | G-03・G-05・G-06・H-04 の詳細設計 | 対応なし |
 | 40 | common.md とログの文を直す（先に出す別の作業） | common.md の3.23の順番の表に、G-04 の順（順番の行 → users → password_tokens → persistent_logins）を、5章のチェック用アノテーションの一覧に、No.36 の4つを足す。リンクを無効にする場面が増えるので、`PasswordLinkVerifier` のログの理由「より新しいリンクがある」も合わせる | common.md・common（もう1人と共有） | No.36 と同じ相談で、どの作業で直すかを決める（CLAUDE.md 9章） |
 | 41 | 2人で共有するファイルに足す（S-14） | `routes.tsx` に `users`、`menuItems.ts` に「ユーザ一覧」（権限一覧の前）、`tests/page-map.txt` に S-14 の行を足す | Client の共有ファイル | 1行ずつ足すだけ（CLAUDE.md 9章） |
+| 42 | H-01 の返す値に足す（S-15） | H-01（権限の一覧）に `isDefault` を足す（H-01 の v1.1）。実装は、S-15 の実装（ZPOP-378）で Server を直す | role の H-01、S-14・S-16 | 画面の動きは変わらない。Server の `RoleSearchItemApiTest` の `fields`（返す項目が4つと確かめている）を5つに直し、H-01 を使う S-14・S-16 の画面のテストも動かす |
+| 43 | S-14 の直し（S-15） | S-14 から S-15 に移るときに `state: { fromList: true }` を付ける（S-14 の v1.1） | user の S-14 | S-15 の実装で直す |
+| 44 | 2人で共有するファイルに足す（S-15） | `routes.tsx` に `users/new`・`users/:id/edit`、`tests/page-map.txt` に S-15 の行を足し、S-14 の行にテストを1つ足す | Client の共有ファイル | 1行ずつ足すだけ。もう1人に伝える |
+| 45 | 実装の前提（S-15） | 編集の保存は G-04 を使う。G-04 の実装（ZPOP-270）がマージされるまで、画面は作れても、本物の Server では保存を確かめられない | api.user.update.item | 実装を始める前に、G-04 の進み具合を確かめる |
+| 46 | 同じ決まりの写し（S-15） | メールアドレスの形の確かめを、features/auth/validation.ts と同じ決まりで userFormValues.ts に書く | auth の画面 | common に移すのは、別の作業（2人で相談する） |
 
 ## 4. 設計書にない判断
 
@@ -272,3 +282,4 @@ S-18 が使う共通部品のうち、`common/components/csvFile.ts` と `common
 | v1.12 | 2027-01-02 | ZPOP-498（障害 ZPOP-497）：3章の No.32 を、決まった直し方に書き換えた |
 | v1.13 | 2027-01-02 | G-04 の分を足した（ZPOP-90。ZPOP-269）。1章・1.1・1.3（R-19〜R-21）・2.1・2.4・3章（No.36〜39）・4章 |
 | v1.14 | 2027-01-03 | S-14（ユーザ一覧）の画面の詳細設計を足した（ZPOP-116。ZPOP-373）。1.2、2.2、3章の No.41。S-14 の判断は S-14 の10章 |
+| v1.15 | 2027-01-03 | S-15（ユーザ登録・編集）の画面の詳細設計を足した（ZPOP-117。ZPOP-377）。1.2、2.2、3章の No.42〜46。S-15 の判断は S-15 の10章 |
