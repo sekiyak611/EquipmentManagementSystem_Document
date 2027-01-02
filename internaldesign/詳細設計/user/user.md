@@ -233,7 +233,7 @@ S-18 が使う共通部品のうち、`common/components/csvFile.ts` と `common
 | 29 | 2人で共有するファイルに足す | `routes.tsx` に `users/import`、`menuItems.ts` に「ユーザの一括登録（移行）」（権限一覧の後ろ）、`tests/page-map.txt` に S-18 の行を足す | Client の共有ファイル | 1行ずつ足すだけ（CLAUDE.md 9章） |
 | 30 | dao.criteria に足す | `UserCriteria` に `markDeleted`、`PersistentLoginCriteria` に `listByUsername`・`deleteBySeriesIn` を足す（criteria.md v1.30） | dao.criteria（もう1人と共有） | 実装の MR で足す。足すだけで、すでにあるメソッドは変えない。もう1人に伝える |
 | 31 | common に足す（先に出す別の作業） | common.validation に `UserDeletable`（中身の `UserDeletableCheck`）と `PermissionManagerCounter`（権限を管理する人の数え方。H-04 の `PermissionManagerRemainsCheck` もこれを使うように直す）を、errormessage.properties に E00062〜E00064 を足す | common.validation・resources（もう1人と共有） | 2人で相談し、その変更だけの小さな作業にして、**先に main に入れる**（CLAUDE.md 9章） |
-| 32 | 貸出を足す API の直し（障害 ZPOP-497） | ユーザの削除があると、削除と同時の貸出の登録や借用者の変更（D-02）で、削除済みの人の貸出ができる。D-02 は、削除されたユーザの貸出履歴を、貸出中に戻せる | equipment.mine（B-02）、equipment.management（C-07・I-03・D-02） | ZPOP-498 の詳細設計で決める（management.md の3章 No.31、C-07 の12章 No.15、I-03 の注、D-02 の12章 No.12 もそこで直す）。**G-05 の実装より先に、直しを main に入れる** |
+| 32 | 貸出を足す API の直し（障害 ZPOP-497） | ユーザの削除があると、削除と同時の貸出の登録や借用者の変更（D-02）で、削除済みの人の貸出ができる。D-02 は、削除されたユーザの貸出履歴を、貸出中に戻せる | equipment.mine（B-02）、equipment.management（C-07・I-03・D-02） | ZPOP-498 の詳細設計で決めた（借用者の行を共有ロックで押さえる。各 API の8章、management.md の3章 No.31）。**G-05 の実装より先に、ZPOP-499 の直しを main に入れる** |
 | 33 | この API を使う画面 | S-14 が、確認のダイアログを出してから G-05 を呼び、完了の文の氏名は一覧の行から出す。画面一覧.md の「削除の確認」の文（「本当に削除しますか」）と、画面設計 17章のダイアログの文は違う | S-14（これから作る） | S-14 の詳細設計で、文を人に確かめる |
 | 34 | 行を押さえる順番（共有の表） | G-05 は、順番の行（roles）→ users → persistent_logins の順に押さえる | common.md 3.23（共有） | 表に足すのは、2人で相談してから（role.md 3章の No.15）。この作業では変えない |
 | 35 | ほかの API の作り（「ログインしたまま」） | G-05 は、削除するときの今のメールアドレスの行だけを消す。G-04 がメールアドレスを変えたときに古いアドレスの行が残ると、G-05 の12章 No.4 の自動ログインが起こりうる（common.md 3.17 の判断 No.5） | G-04（これから設計する） | G-04 の詳細設計で、古いアドレスの行の扱いを決める |
@@ -263,4 +263,5 @@ S-18 が使う共通部品のうち、`common/components/csvFile.ts` と `common
 | v1.9 | 2027-01-01 | ZPOP-389：S-18（ユーザの一括登録）の画面の詳細設計を足した（1.2、2.2、3章の No.27〜29） |
 | v1.10 | 2027-01-01 | ZPOP-488：2.2 に、共通の2つの部品の章（common.md 11.11）を書いた |
 | v1.11 | 2027-01-02 | G-05 の分を足した（ZPOP-91。ZPOP-273）。1章・1.1・1.3（R-16〜R-18）・2.1・2.4・3章（No.23 の直しと No.30〜34）・4章 |
+| v1.12 | 2027-01-02 | ZPOP-498（障害 ZPOP-497）：3章の No.32 を、決まった直し方に書き換えた |
 | v1.13 | 2027-01-02 | G-04 の分を足した（ZPOP-90。ZPOP-269）。1章・1.1・1.3（R-19〜R-21）・2.1・2.4・3章（No.36〜39）・4章 |
