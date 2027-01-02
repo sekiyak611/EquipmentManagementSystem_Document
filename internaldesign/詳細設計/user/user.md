@@ -2,10 +2,10 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.13 2027-01-02 |
-| Jira | ZPOP-93（サブタスク：[詳細設計] ZPOP-281。G-07 の分）、ZPOP-87（サブタスク：[詳細設計] ZPOP-257。G-01 の分）、ZPOP-89（サブタスク：[詳細設計] ZPOP-265。G-03 の分）、ZPOP-88（サブタスク：[詳細設計] ZPOP-261。G-02 の分）、ZPOP-92（サブタスク：[詳細設計] ZPOP-277。G-06 の分）、ZPOP-100（サブタスク：[詳細設計] ZPOP-309。I-01 の分）、ZPOP-120（サブタスク：[詳細設計] ZPOP-389。S-18 の分）、ZPOP-91（サブタスク：[詳細設計] ZPOP-273。G-05 の分）、ZPOP-90（サブタスク：[詳細設計] ZPOP-269。G-04 の分） |
-| 状態 | 作成中（G-07・G-01・G-02・G-03・G-04・G-05・G-06・I-01・S-18 の分だけ。画面（S-14・S-15）は、それぞれの詳細設計の工程で足す） |
-| もとにした設計書 | 機能一覧.md v1.4 の4章（F-12・F-13・F-18〜F-20）・6章・8章、API設計.md v1.8 の2.3・2.4・3.7、画面設計.md v1.14 の9・11・13・17・18章、データ設計.md v1.1 の2章・5.1・5.2・5.7・5.8。G-06 は、画面設計 v1.17 の9章の⑧・18章、インターフェース仕様書.md v1.5 の3章、データ設計 v1.2 の5.8。I-01 は、API設計 v1.11 の3.9・4.9、画面設計 v1.18 の21章、データ設計 v1.2 の5.1・5.2、機能一覧 v1.4 の F-16。S-18 は、画面設計 v1.19 の21章、画面一覧 v1.5 の2章・4章・7章、API設計 v1.11 の3.9・4.9。G-05 は、API設計 v1.14 の2.7・3.7、画面設計 v1.24 の17章、データ設計 v1.2 の5.9、機能一覧 v1.7 の8章。G-04 は、API設計 v1.14 の2.7・3.7、画面設計 v1.26 の18章、データ設計 v1.2 の5.1・5.8・5.9、機能一覧 v1.7 の8章 |
+| 版 | v1.14 2027-01-03 |
+| Jira | ZPOP-93（サブタスク：[詳細設計] ZPOP-281。G-07 の分）、ZPOP-87（サブタスク：[詳細設計] ZPOP-257。G-01 の分）、ZPOP-89（サブタスク：[詳細設計] ZPOP-265。G-03 の分）、ZPOP-88（サブタスク：[詳細設計] ZPOP-261。G-02 の分）、ZPOP-92（サブタスク：[詳細設計] ZPOP-277。G-06 の分）、ZPOP-100（サブタスク：[詳細設計] ZPOP-309。I-01 の分）、ZPOP-120（サブタスク：[詳細設計] ZPOP-389。S-18 の分）、ZPOP-91（サブタスク：[詳細設計] ZPOP-273。G-05 の分）、ZPOP-90（サブタスク：[詳細設計] ZPOP-269。G-04 の分）、ZPOP-116（サブタスク：[詳細設計] ZPOP-373。S-14 の分） |
+| 状態 | 作成中（G-07・G-01・G-02・G-03・G-04・G-05・G-06・I-01・S-14・S-18 の分だけ。画面の S-15 は、その詳細設計の工程で足す） |
+| もとにした設計書 | 機能一覧.md v1.4 の4章（F-12・F-13・F-18〜F-20）・6章・8章、API設計.md v1.8 の2.3・2.4・3.7、画面設計.md v1.14 の9・11・13・17・18章、データ設計.md v1.1 の2章・5.1・5.2・5.7・5.8。G-06 は、画面設計 v1.17 の9章の⑧・18章、インターフェース仕様書.md v1.5 の3章、データ設計 v1.2 の5.8。I-01 は、API設計 v1.11 の3.9・4.9、画面設計 v1.18 の21章、データ設計 v1.2 の5.1・5.2、機能一覧 v1.4 の F-16。S-18 は、画面設計 v1.19 の21章、画面一覧 v1.5 の2章・4章・7章、API設計 v1.11 の3.9・4.9。G-05 は、API設計 v1.14 の2.7・3.7、画面設計 v1.24 の17章、データ設計 v1.2 の5.9、機能一覧 v1.7 の8章。G-04 は、API設計 v1.14 の2.7・3.7、画面設計 v1.26 の18章、データ設計 v1.2 の5.1・5.8・5.9、機能一覧 v1.7 の8章。S-14 は、画面設計 v1.26 の1章・17章・22章、画面一覧 v1.5 の2章・4章・7章、画面レイアウト v1.8（案）の S-14、API設計 v1.14 の2.3〜2.5・3.7・3.8 |
 
 ## 1. 概要
 
@@ -43,10 +43,11 @@ I-01 は、F-16（移行）の、今のExcelのユーザを CSV でまとめて�
 
 ### 1.2 画面一覧
 
-写したもと：画面一覧.md v1.5 の2章。このファイルには、詳細設計を書いた画面だけを載せる（S-14・S-15 は、それぞれの詳細設計の工程で足す。G-07 を使う S-08・S-10 のダイアログは、equipment.management の画面の詳細設計で書く）
+写したもと：画面一覧.md v1.5 の2章。このファイルには、詳細設計を書いた画面だけを載せる（S-15 は、その詳細設計の工程で足す。G-07 を使う S-08・S-10 のダイアログは、equipment.management の画面の詳細設計で書く）
 
 | ID | 名前 | URL | 使う人 | スマートフォン優先 | 詳細設計 |
 |---|---|---|---|---|---|
+| S-14 | ユーザ一覧 | /users | 総務（ユーザを見る） | いいえ | [S-14_ユーザ一覧.md](S-14_ユーザ一覧.md) |
 | S-18 | ユーザの一括登録（移行） | /users/import | 総務（ユーザを登録する） | いいえ | [S-18_ユーザの一括登録.md](S-18_ユーザの一括登録.md) |
 
 ### 1.3 業務のルール
@@ -161,10 +162,14 @@ API ごとのパッケージ（api.user の下。その中を controller・servi
 
 ### 2.2 Client
 
-S-18 の分を書く。
+S-14・S-18 の分を書く。
 
 | ファイル | 役割 | 使う画面 |
 |---|---|---|
+| src/features/user/pages/UserListPage.tsx | 画面 | S-14 |
+| src/features/user/components/UserSearchForm.tsx・UserTable.tsx・searchConditions.ts | 探す条件の入力欄、一覧の表、探す条件と URL の変換 | S-14 |
+| src/features/user/api.ts に `getUsers`・`getRoleOptions`・`deleteUser` を足す | G-01・H-01・G-05 の呼び出し | S-14 |
+| src/features/user/types.ts に `UserListItemResponse`・`UserListResponse`・`RoleOptionResponse` を足す | API で受け渡す値の型 | S-14 |
 | src/features/user/pages/UserImportPage.tsx | 画面 | S-18 |
 | src/features/user/components/UserImportResult.tsx | 「結果」の中身 | S-18 |
 | src/features/user/api.ts | `createUsersByCsv`（I-01） | S-18 |
@@ -209,7 +214,7 @@ S-18 が使う共通部品のうち、`common/components/csvFile.ts` と `common
 | 6 | Flyway・Enum | 変更なし | ― | 対応なし |
 | 7 | common に足す（先に出す別の作業） | LIKE の特別な文字（`%`・`_`・`!`）を打ち消す部品を、common.text に足す。C-01・G-07・G-01 の3つの API が使うため（java.md 5章「2つ以上の API で使う処理は common に1つだけ」）。詳細設計 common.md にも、その部品の章を足す | common（Server・Client の共通部品）と 詳細設計/common.md。C-01（`escapeLike`）、G-07（12章 No.5） | 2人で相談し、その変更だけの小さな作業にして、**先に main に入れる**（CLAUDE.md 9章）。G-01 の実装は、その作業がマージされてから始める。部品の名前・形、C-01・G-07 を直す範囲は、その作業で決める（G-01 の12章 No.5） |
 | 8 | dao（共有）に足す | `UserCustomMapper` に `countBySearch`・`selectBySearch` を足し、`dao.entity.custom.UserSearchCondition` を作る | dao（もう1人と共有。UserCustomMapper は A-01・A-04・A-06・A-07・C-01 が使っている。G-07 も同じファイルに `selectOptionsByKeyword` を足す） | 実装の MR で足す。足すだけで、すでにあるメソッドは変えない。実装の前に、もう1人に伝える（CLAUDE.md 9章。G-01 の12章の No.6） |
-| 9 | この API を使う画面 | S-14 が、G-01 の返す値（G-01 の3章の形）でユーザ一覧を出す。権限の絞り込みの選択肢は、H-01（権限の一覧）から読む | S-14（これから作る）、H-01 | 返す値の形・件数を変えるときは、使っている画面も直す |
+| 9 | この API を使う画面 | S-14 が、G-01 の返す値（G-01 の3章の形）でユーザ一覧を出す。権限の絞り込みの選択肢は、H-01（権限の一覧）から読む | [S-14](S-14_ユーザ一覧.md)（詳細設計は書いた。これから作る）、H-01 | 返す値の形・件数を変えるときは、使っている画面も直す |
 | 10 | users に列を足した | users に `user_code`（表示用のユーザID）と `user_code_active`（UNIQUE 用の生成列）を足した（データ設計 v1.1。ZPOP-447・448）。G-01 は userCode を返す。G-07 は返さない（借用者の選択欄は、氏名・メールアドレスで選ぶ） | テーブル.md・Flyway（共有。ZPOP-448）、G-03・G-02・G-04 | G-01 は、v1.3 で直した。G-03 は、v1.4 で書いた（登録で userCode を受け取り、重複を確かめる。下の No.11・12）。G-02 は、v1.5 で書いた（userCode を返す。No.18）。CSV 取込 I-01 の詳細設計の工程で書く |
 | 11 | 実装の前提（先にマージする別の作業） | G-03 の実装（ZPOP-266）と G-02 の実装（ZPOP-262）は、users の `user_code`・`user_code_active` が、Flyway と MyBatis Generator の作ったもの（User・UserMapper・UserExample）に入っていることが前提。今の Server の release/main にはない（ZPOP-449。未着手）。G-01 の items の userCode も同じ前提（G-02 は No.18） | Flyway（V1）・dao（MyBatis Generator の作り直し。2人で相談。ZPOP-449）、実装タスク一覧.md | ZPOP-449 を先にマージする。実装タスク一覧.md の ZPOP-89・ZPOP-87 の「先にやるタスク」に足すかは、人が決める（G-03 の12章 No.12。G-02 の12章 No.7）。ZPOP-88 の「先にやるタスク」にも同じ（人が決める） |
 | 12 | dao（共有）に足す | `UserCriteria` に `existsByUserCode`・`insert`、`RoleCriteria` に `findDefault` を足す（criteria.md v1.10） | dao.criteria（もう1人と共有） | 実装の MR で足す。足すだけで、すでにあるメソッドは変えない。実装の前に、もう1人に伝える（CLAUDE.md 9章。G-03 の12章 No.11） |
@@ -234,7 +239,7 @@ S-18 が使う共通部品のうち、`common/components/csvFile.ts` と `common
 | 30 | dao.criteria に足す | `UserCriteria` に `markDeleted`、`PersistentLoginCriteria` に `listByUsername`・`deleteBySeriesIn` を足す（criteria.md v1.30） | dao.criteria（もう1人と共有） | 実装の MR で足す。足すだけで、すでにあるメソッドは変えない。もう1人に伝える |
 | 31 | common に足す（先に出す別の作業） | common.validation に `UserDeletable`（中身の `UserDeletableCheck`）と `PermissionManagerCounter`（権限を管理する人の数え方。H-04 の `PermissionManagerRemainsCheck` もこれを使うように直す）を、errormessage.properties に E00062〜E00064 を足す | common.validation・resources（もう1人と共有） | 2人で相談し、その変更だけの小さな作業にして、**先に main に入れる**（CLAUDE.md 9章） |
 | 32 | 貸出を足す API の直し（障害 ZPOP-497） | ユーザの削除があると、削除と同時の貸出の登録や借用者の変更（D-02）で、削除済みの人の貸出ができる。D-02 は、削除されたユーザの貸出履歴を、貸出中に戻せる | equipment.mine（B-02）、equipment.management（C-07・I-03・D-02） | ZPOP-498 の詳細設計で決めた（借用者の行を共有ロックで押さえる。各 API の8章、management.md の3章 No.31）。**G-05 の実装より先に、ZPOP-499 の直しを main に入れる** |
-| 33 | この API を使う画面 | S-14 が、確認のダイアログを出してから G-05 を呼び、完了の文の氏名は一覧の行から出す。画面一覧.md の「削除の確認」の文（「本当に削除しますか」）と、画面設計 17章のダイアログの文は違う | S-14（これから作る） | S-14 の詳細設計で、文を人に確かめる |
+| 33 | この API を使う画面 | S-14 が、確認のダイアログを出してから G-05 を呼び、完了の文の氏名は一覧の行から出す。画面一覧.md の「削除の確認」の文（「本当に削除しますか」）と、画面設計 17章のダイアログの文は違う | [S-14](S-14_ユーザ一覧.md) | S-14 の詳細設計で、画面設計 17章の文に決めた（S-14 の10章 No.1。2027-01-03） |
 | 34 | 行を押さえる順番（共有の表） | G-05 は、順番の行（roles）→ users → persistent_logins の順に押さえる | common.md 3.23（共有） | 表に足すのは、2人で相談してから（role.md 3章の No.15）。この作業では変えない |
 | 35 | ほかの API の作り（「ログインしたまま」） | G-05 は、削除するときの今のメールアドレスの行だけを消す。G-04 がメールアドレスを変えたときに古いアドレスの行が残ると、G-05 の12章 No.4 の自動ログインが起こりうる（common.md 3.17 の判断 No.5） | G-04（これから設計する） | G-04 の詳細設計で、古いアドレスの行の扱いを決める |
 | 36 | common に足す（先に出す別の作業） | common.validation に `UserVersionMatches`・`UserEmailChangeAllowed`・`UserEmailNotDuplicatedExceptSelf`・`UserRoleChangeKeepsPermissionManager`（中身の `…Check` も）を、errormessage.properties に E00069 を足す。`PermissionManagerCounter`（No.31）も使う | common.validation・resources（もう1人と共有） | 2人で相談し、その変更だけの小さな作業にして、**先に main に入れる**（CLAUDE.md 9章） |
@@ -242,6 +247,7 @@ S-18 が使う共通部品のうち、`common/components/csvFile.ts` と `common
 | 38 | この API を使う画面 | S-15（編集）が、G-02 で受け取った version を G-04 に送り返し、返す値の name で「保存しました（山田太郎）」を出す。権限を選べない人の画面は、roleId を送らない。「権限を管理する」がない人が、自分にない権限項目を持つ人のメールアドレスを変えて保存すると 403 | S-15（これから作る） | 画面の詳細設計で、403 のときの見せ方を確かめる |
 | 39 | 決まったこと | No.23 の「G-04 はユーザの行を先に押さえる」と、No.35 の「古いアドレスの行の扱い」は、G-04 の8章・12章 No.7 で決めた。ほかの資料の「G-04 はこれから設計する」の書き方は、その資料を次に直すときに合わせる | G-03・G-05・G-06・H-04 の詳細設計 | 対応なし |
 | 40 | common.md とログの文を直す（先に出す別の作業） | common.md の3.23の順番の表に、G-04 の順（順番の行 → users → password_tokens → persistent_logins）を、5章のチェック用アノテーションの一覧に、No.36 の4つを足す。リンクを無効にする場面が増えるので、`PasswordLinkVerifier` のログの理由「より新しいリンクがある」も合わせる | common.md・common（もう1人と共有） | No.36 と同じ相談で、どの作業で直すかを決める（CLAUDE.md 9章） |
+| 41 | 2人で共有するファイルに足す（S-14） | `routes.tsx` に `users`、`menuItems.ts` に「ユーザ一覧」（権限一覧の前）、`tests/page-map.txt` に S-14 の行を足す | Client の共有ファイル | 1行ずつ足すだけ（CLAUDE.md 9章） |
 
 ## 4. 設計書にない判断
 
@@ -265,3 +271,4 @@ S-18 が使う共通部品のうち、`common/components/csvFile.ts` と `common
 | v1.11 | 2027-01-02 | G-05 の分を足した（ZPOP-91。ZPOP-273）。1章・1.1・1.3（R-16〜R-18）・2.1・2.4・3章（No.23 の直しと No.30〜34）・4章 |
 | v1.12 | 2027-01-02 | ZPOP-498（障害 ZPOP-497）：3章の No.32 を、決まった直し方に書き換えた |
 | v1.13 | 2027-01-02 | G-04 の分を足した（ZPOP-90。ZPOP-269）。1章・1.1・1.3（R-19〜R-21）・2.1・2.4・3章（No.36〜39）・4章 |
+| v1.14 | 2027-01-03 | S-14（ユーザ一覧）の画面の詳細設計を足した（ZPOP-116。ZPOP-373）。1.2、2.2、3章の No.41。S-14 の判断は S-14 の10章 |
