@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | v1.29 2027-01-02 |
+| 版 | v1.30 2027-01-02 |
 | Jira | ZPOP-451（子：ZPOP-452 詳細設計、ZPOP-453 実装、ZPOP-454 単体テスト） |
 | 状態 | 作成中 |
 | もとにした設計書 | common.md v1.37 の3.22（決まり）と10章 No.29〜31、CLAUDE.md 4.1・5章（`.claude/rules/java.md`）。この資料は、設計書の「何を作るか」を変えない（API の返す値・メッセージ・状態コードは変えない） |
@@ -84,9 +84,9 @@
 | メソッド | 中で呼ぶ Mapper と条件 | 返す値 | 使う所 |
 |---|---|---|---|
 | `findByEmail(String email)` | UserMapper#selectByExample：`andEmailEqualTo(email).andDeletedAtIsNull()`。先頭の1件。メールは、呼ぶ側が小文字にしてから渡す（2章 No.8） | User。なければ null | A-01 ServiceImpl、A-04 ServiceImpl、RememberMeUserDetailsService、PasswordLinkTestSupportService、UserEmailNotDuplicatedCheck（G-03） |
-| `findById(long id)` | UserMapper#selectByExample：`andIdEqualTo(id).andDeletedAtIsNull()` | User。なければ（削除済みも）null | A-03 ServiceImpl、LoginUserRefresherImpl、A-07 ServiceImpl、PasswordLinkVerifier、LoginFailureRecorder、LoginRememberMe、G-02 ServiceImpl、G-06 |
+| `findById(long id)` | UserMapper#selectByExample：`andIdEqualTo(id).andDeletedAtIsNull()` | User。なければ（削除済みも）null | A-03 ServiceImpl、LoginUserRefresherImpl、A-07 ServiceImpl、PasswordLinkVerifier、LoginFailureRecorder、LoginRememberMe、G-02 ServiceImpl、G-06、G-05 |
 | `listByIdsIncludingDeleted(Collection<Long> ids)` | UserMapper#selectByExample：`andIdIn(ids)`。**削除済みのユーザも読む**（貸出履歴の借用者の氏名に、削除済みのユーザも出すため。C-02 の7章） | List&lt;User&gt;。ids が空なら、SQL を出さず空（2章 No.9） | EquipmentSummaryAssembler、C-02 ServiceImpl・ReminderTargetCollector（ZPOP-127）・E-04 ServiceImpl |
-| `findIdByIdForUpdateIncludingDeleted(long id)` | UserCustomMapper#selectIdForUpdate：`SELECT id FROM users WHERE id = ? FOR UPDATE`（削除済みも押さえる。今のとおり）。ロックは、呼んだ側のトランザクションが終わるまで続く | Long。なければ null | A-04 の AuthPasswordResetRequestsLinkIssuer、A-06 の AuthPasswordTokensUsePasswordSetter（v1.2 で足す）、G-06 |
+| `findIdByIdForUpdateIncludingDeleted(long id)` | UserCustomMapper#selectIdForUpdate：`SELECT id FROM users WHERE id = ? FOR UPDATE`（削除済みも押さえる。今のとおり）。ロックは、呼んだ側のトランザクションが終わるまで続く | Long。なければ null | A-04 の AuthPasswordResetRequestsLinkIssuer、A-06 の AuthPasswordTokensUsePasswordSetter（v1.2 で足す）、G-06、G-05 |
 | `incrementFailedLoginCount(long id, LocalDateTime now)` | UserCustomMapper#incrementFailedLoginCount（`failed_login_count + 1`、`updated_at`。`locked_at IS NULL AND deleted_at IS NULL`） | 書き換えた件数 | LoginFailureRecorder |
 | `lockAccount(long id, LocalDateTime now)` | UserMapper#updateByExampleSelective：`locked_at = now`、`updated_at = now`。条件 `andIdEqualTo(id).andLockedAtIsNull()` | 件数（0なら、同時にロックされた） | LoginFailureRecorder |
 | `resetFailedLoginCount(long id, LocalDateTime now)` | UserMapper#updateByExampleSelective：`failed_login_count = 0`、`updated_at = now`。条件 `andIdEqualTo(id)`（今は deleted_at を条件にしていない。そのまま） | 件数 | LoginFailureRecorder |
@@ -101,10 +101,11 @@
 | `listByUserCodes(Collection<String> userCodes)` | UserMapper#selectByExample：`andUserCodeIn(userCodes).andDeletedAtIsNull()`（**I-01 で足す**。取り込むユーザIDのうち、使われているものをまとめて調べる） | List&lt;User&gt;。userCodes が空なら、SQL を出さず空 | I-01 ServiceImpl |
 | `listByEmails(Collection<String> emails)` | UserMapper#selectByExample：`andEmailIn(emails).andDeletedAtIsNull()`（**I-01 で足す**。メールは、呼ぶ側が小文字にしてから渡す） | List&lt;User&gt;。emails が空なら、SQL を出さず空 | I-01 ServiceImpl |
 | `listAll()` | UserMapper#selectByExample：`andDeletedAtIsNull()`（**I-03 で足す**。氏名を、空白を除いて照らし合わせるため、全員を読む） | List&lt;User&gt; | I-03 ServiceImpl |
-| `existsById(long id)` | UserMapper#countByExample：`andIdEqualTo(id).andDeletedAtIsNull()` が 1 以上（**G-02 で足す**。`RoleCriteria#existsById` と同じ作り） | boolean | UserExistsCheck（G-02）、G-06 |
-| `countGroupByRoleId()` | UserCustomMapper#countGroupByRoleId（**H-01 で足す**。`SELECT role_id, COUNT(*) AS user_count FROM users WHERE deleted_at IS NULL GROUP BY role_id`） | List&lt;RoleUserCount&gt;（人のいる権限の分だけ） | H-01 ServiceImpl、PermissionManagerRemainsCheck（H-04） |
+| `existsById(long id)` | UserMapper#countByExample：`andIdEqualTo(id).andDeletedAtIsNull()` が 1 以上（**G-02 で足す**。`RoleCriteria#existsById` と同じ作り） | boolean | UserExistsCheck（G-02）、G-06、G-05 |
+| `countGroupByRoleId()` | UserCustomMapper#countGroupByRoleId（**H-01 で足す**。`SELECT role_id, COUNT(*) AS user_count FROM users WHERE deleted_at IS NULL GROUP BY role_id`） | List&lt;RoleUserCount&gt;（人のいる権限の分だけ） | H-01 ServiceImpl、PermissionManagerRemainsCheck（H-04）、G-05 |
 | `countByRoleId(long roleId)` | UserMapper#countByExample：`andRoleIdEqualTo(roleId).andDeletedAtIsNull()`（**H-05 で足す**。`countGroupByRoleId` と同じ人を数える） | long | RoleNotInUseCheck（H-05） |
 | `insert(User row)` | UserMapper#insertSelective（**G-03 で足す**。password_hash・locked_at などは入れず空、failed_login_count と version はデータベースの初期値 0。`user_code_active`・`email_active` は生成列なので入れない。重複禁止 `uk_users_user_code_active`・`uk_users_email_active` に当たると、DuplicateKeyException はそのまま通す） | 件数（`row` に id が入る） | G-03 の UserEntryItemRegistrar、I-01 ServiceImpl |
+| `markDeleted(long id, Long updatedBy, int version, LocalDateTime now)` | UserMapper#updateByExampleSelective：`deleted_at`・`updated_at` = now、`updated_by`、`version`（呼ぶ側が1を足して渡す）。条件 `andIdEqualTo(id).andDeletedAtIsNull()`（**G-05 で足す**。`RoleCriteria#markDeleted` と同じ作り） | 件数 | G-05 ServiceImpl |
 
 ### 4.2 PasswordTokenCriteria（password_tokens）
 
@@ -173,7 +174,7 @@ C-05 で作成済みの1つ（`countLentByEquipmentId`）は、そのまま。�
 | `listLent()` | LoanMapper#selectByExample：`andReturnedOnIsNull().andDeletedAtIsNull()`（貸出中の全部） | List&lt;Loan&gt; | C-01・B-05・E-01 ServiceImpl・ReminderTargetCollector（ZPOP-127） |
 | `listLentByEquipmentId(long equipmentId)` | 同：`andEquipmentIdEqualTo(equipmentId).andReturnedOnIsNull().andDeletedAtIsNull()`（0〜1件） | List&lt;Loan&gt; | C-02 ServiceImpl、C-06 ServiceImpl |
 | `listLentByEquipmentIds(Collection<Long> equipmentIds)` | 同：`andEquipmentIdIn(equipmentIds)…`。ロックはかけない普通の読み方（B-04 の8章：備品を押さえたあとに読む） | List&lt;Loan&gt;。空なら SQL を出さず空 | B-04 ServiceImpl |
-| `listLentByUserId(long userId)` | 同：`andUserIdEqualTo(userId)…` | List&lt;Loan&gt; | MyLoanListAssembler |
+| `listLentByUserId(long userId)` | 同：`andUserIdEqualTo(userId)…` | List&lt;Loan&gt; | MyLoanListAssembler、G-05 |
 | `listLentByUserIds(Collection<Long> userIds)` | 同：`andUserIdIn(userIds)…` | List&lt;Loan&gt;。空なら SQL を出さず空 | G-01 ServiceImpl |
 | `listLatestByEquipmentId(long equipmentId, int limit)` | LoanCustomMapper#selectLatestByEquipmentId（新しい順。C-02 の7章） | List&lt;Loan&gt; | C-02 ServiceImpl |
 | `markReturned(long id, LocalDate returnedOn, String memo, int version, Long updatedBy, LocalDateTime now)` | LoanMapper#updateByExampleSelective：`returned_on`、`memo`（null なら変えない）、`version`（新しい値）、`updated_at`、`updated_by`。条件 `andIdEqualTo(id).andDeletedAtIsNull()` | 件数 | B-03 ServiceImpl |
@@ -194,19 +195,19 @@ C-05 で作成済みの1つ（`countLentByEquipmentId`）は、そのまま。�
 | `RoleCriteria#insert(Role row)` | RoleMapper#insertSelective（version は入れず、テーブルの初期値 0。null の列は入れない）。DuplicateKeyException はそのまま通す（**H-03 で足す**） | 件数（`row` に id が入る） | H-03 ServiceImpl |
 | `RoleCriteria#findByIdIncludingDeleted(long id)` | RoleMapper#selectByPrimaryKey（**削除済みも読む。今のとおり**） | Role。なければ null | H-02 ServiceImpl、LoginUserInfoAssembler |
 | `RoleCriteria#existsById(long id)` | RoleMapper#countByExample：`andIdEqualTo(id).andDeletedAtIsNull()` が 1 以上 | boolean | RoleExistsCheck、H-04・H-05 の `@RoleExists` |
-| `RoleCriteria#findDefault()` | RoleMapper#selectByExample：`andIsDefaultEqualTo(true).andDeletedAtIsNull()`。先頭の1件（**G-03 で足す**。is_default が true になれるのは1行だけ） | Role。なければ null | G-03 の UserEntryItemRegistrar、H-04・H-05 ServiceImpl、H-03 ServiceImpl、I-01 ServiceImpl |
+| `RoleCriteria#findDefault()` | RoleMapper#selectByExample：`andIsDefaultEqualTo(true).andDeletedAtIsNull()`。先頭の1件（**G-03 で足す**。is_default が true になれるのは1行だけ） | Role。なければ null | G-03 の UserEntryItemRegistrar、H-04・H-05 ServiceImpl、H-03 ServiceImpl、I-01 ServiceImpl、G-05 |
 | `RoleCriteria#findById(long id)` | RoleMapper#selectByExample：`andIdEqualTo(id).andDeletedAtIsNull()`（**H-04 で足す**。`CategoryCriteria#findById` と同じ形） | Role。なければ null | RoleVersionMatchesCheck、RoleNotDefaultCheck（H-05）、H-04・H-05 ServiceImpl |
-| `RoleCriteria#findIdByIdForUpdate(long id)` | RoleCustomMapper#selectIdForUpdate：`SELECT id FROM roles WHERE id = ? AND deleted_at IS NULL FOR UPDATE`（**H-04 で足す**。一般社員の権限の行を、順番の行として押さえるのに使う。H-05 は、消す権限の行にも使う） | Long。なければ null | H-04・H-05 ServiceImpl、I-01 ServiceImpl（すべての権限の行を押さえる） |
+| `RoleCriteria#findIdByIdForUpdate(long id)` | RoleCustomMapper#selectIdForUpdate：`SELECT id FROM roles WHERE id = ? AND deleted_at IS NULL FOR UPDATE`（**H-04 で足す**。一般社員の権限の行を、順番の行として押さえるのに使う。H-05 は、消す権限の行にも使う） | Long。なければ null | H-04・H-05 ServiceImpl、I-01 ServiceImpl（すべての権限の行を押さえる）、G-05 |
 | `RoleCriteria#findIdByIdForShare(long id)` | RoleCustomMapper#selectIdForShare：`SELECT id FROM roles WHERE id = ? AND deleted_at IS NULL FOR SHARE`（**ZPOP-471 で足す**。ユーザに付ける権限の行を、足し終わるまで押さえる） | Long。なければ null | G-03 の UserEntryItemRegistrar、H-03 ServiceImpl（順番の行） |
 | `RoleCriteria#updateByIdAndVersion(long id, int version, Role row)` | RoleMapper#updateByExample（生成列 name_active 以外の全部の列。`row` は、読んだ行の、変える列だけを書き換えたもの）。条件 `andIdEqualTo(id).andVersionEqualTo(version).andDeletedAtIsNull()`。DuplicateKeyException はそのまま通す（**H-04 で足す**） | 件数（0 なら、呼ぶ側が 409） | H-04 ServiceImpl |
 | `RoleCriteria#markDeleted(long id, Long updatedBy, int version, LocalDateTime now)` | RoleMapper#updateByExampleSelective：`deleted_at`・`updated_at` = now、`updated_by`、`version`（新しい値）。条件 `andIdEqualTo(id).andDeletedAtIsNull()`（**H-05 で足す**。`CategoryCriteria#markDeleted` と同じ形） | 件数（0 なら、呼ぶ側が NotFoundException） | H-05 ServiceImpl |
 | `RoleCriteria#listByIdsIncludingDeleted(Collection<Long> ids)` | RoleMapper#selectByExample：`andIdIn(ids)`（削除済みも読む。G-01 の7章 No.3） | List&lt;Role&gt;。空なら SQL を出さず空 | G-01 ServiceImpl |
 | `PermissionCriteria#listByCodesOrdered(Collection<String> codes)` | PermissionMapper#selectByExample：`andCodeIn(codes)`、並び `sort_order`（権限項目の並び順。今の ORDER_BY を移す） | List&lt;Permission&gt;。空なら SQL を出さず空 | H-02 ServiceImpl、H-03 ServiceImpl、LoginUserInfoAssembler、H-04 ServiceImpl |
 | `PermissionCriteria#listAllOrdered()` | PermissionMapper#selectByExample：条件なし（permissions に deleted_at はない）、並び `sort_order`（`listByCodesOrdered` と同じ ORDER_BY の文字を使う） | List&lt;Permission&gt;（18件） | H-06 ServiceImpl（RoleSearchItemListServiceImpl。新しい API なので、5章の「直す44クラス」には入れない）、H-01 ServiceImpl |
-| `RolePermissionCriteria#listPermissionCodesByRoleId(long roleId)` | RolePermissionMapper#selectByExample：`andRoleIdEqualTo(roleId)`。コードだけを取り出す | List&lt;String&gt; | H-02 ServiceImpl、LoginUserInfoAssembler、LoginUserRefresherImpl、H-04 ServiceImpl・PermissionManagerRemainsCheck |
+| `RolePermissionCriteria#listPermissionCodesByRoleId(long roleId)` | RolePermissionMapper#selectByExample：`andRoleIdEqualTo(roleId)`。コードだけを取り出す | List&lt;String&gt; | H-02 ServiceImpl、LoginUserInfoAssembler、LoginUserRefresherImpl、H-04 ServiceImpl・PermissionManagerRemainsCheck、G-05 |
 | `RolePermissionCriteria#listByRoleIds(Collection<Long> roleIds)` | RolePermissionMapper#selectByExample：`andRoleIdIn(roleIds)`（**H-01 で足す**） | List&lt;RolePermission&gt;。空なら SQL を出さず空 | H-01 ServiceImpl |
 | `RolePermissionCriteria#insertAll(List<RolePermission> rows)` | RolePermissionCustomMapper#insertList（**H-03 で足す**。手で書く、複数行の INSERT。1行ずつ SQL を出さないため）。空なら SQL を出さず 0 | 件数 | H-03 ServiceImpl、H-04 ServiceImpl |
-| `RolePermissionCriteria#listRoleIdsByPermissionCode(String code)` | RolePermissionMapper#selectByExample：`andPermissionCodeEqualTo(code)`。role_id だけを取り出す（**H-04 で足す**） | List&lt;Long&gt; | PermissionManagerRemainsCheck |
+| `RolePermissionCriteria#listRoleIdsByPermissionCode(String code)` | RolePermissionMapper#selectByExample：`andPermissionCodeEqualTo(code)`。role_id だけを取り出す（**H-04 で足す**） | List&lt;Long&gt; | PermissionManagerRemainsCheck、G-05 |
 | `RolePermissionCriteria#deleteByRoleIdAndCodes(long roleId, Collection<String> codes)` | RolePermissionMapper#deleteByExample：`andRoleIdEqualTo(roleId).andPermissionCodeIn(codes)`（**H-04 で足す**。主キーを指定して消す）。codes が空なら SQL を出さず 0 | 件数 | H-04 ServiceImpl |
 
 ### 4.7 HolidayCriteria・PersistentLoginCriteria・HealthCriteria
@@ -219,6 +220,8 @@ C-05 で作成済みの1つ（`countLentByEquipmentId`）は、そのまま。�
 | `PersistentLoginCriteria#findBySeries(String series)` | PersistentLoginMapper#selectByPrimaryKey | PersistentLogin。なければ null | RememberMeTokenRepository |
 | `PersistentLoginCriteria#deleteByUsername(String username)` | PersistentLoginMapper#deleteByExample：`andUsernameEqualTo(username)` | 件数 | RememberMeTokenRepository（その人の「ログインしたまま」を全部消す） |
 | `PersistentLoginCriteria#deleteBySeries(String series)` | PersistentLoginMapper#deleteByPrimaryKey | 件数 | RememberMeTokenRepository（この端末の分だけ） |
+| `PersistentLoginCriteria#listByUsername(String username)` | PersistentLoginMapper#selectByExample：`andUsernameEqualTo(username)`（**G-05 で足す**。消す前に、番号（series）を調べる） | List&lt;PersistentLogin&gt; | G-05 ServiceImpl |
+| `PersistentLoginCriteria#deleteBySeriesIn(Collection<String> series)` | PersistentLoginMapper#deleteByExample：`andSeriesIn(series)`（**G-05 で足す**。主キーを指定して消す。common.md 3.23 の12） | 件数。series が空なら、SQL を出さず 0 | G-05 ServiceImpl |
 | `HealthCriteria#ping()` | HealthCustomMapper#selectOne（`SELECT 1`）。DataAccessException は、そのまま通す（呼ぶ側が ServiceUnavailableException にする） | int | A-08 ServiceImpl |
 
 ### 4.8 ReminderRunCriteria・ReminderLogCriteria・ReminderLogItemCriteria（催促の記録）
@@ -278,6 +281,7 @@ ZPOP-127（Slack催促の定期実行。batch/reminder/reminder.md）で足す�
 | RoleEntryItemServiceImpl | RoleCriteria#findDefault・findIdByIdForShare（順番の行）・existsByName（`@RoleNameNotDuplicated` の中）・insert、RolePermissionCriteria#insertAll、PermissionCriteria#listByCodesOrdered（**H-03。新しい API なので、「直す44クラス」の数は変えない**） | H-03 |
 | RoleUpdateItemServiceImpl | RoleCriteria#findDefault・findIdByIdForUpdate・existsById（`@RoleExists` の中）・findById・existsByName（`@RoleNameNotDuplicated` の中）・updateByIdAndVersion、RolePermissionCriteria#listPermissionCodesByRoleId・listRoleIdsByPermissionCode・deleteByRoleIdAndCodes・insertAll、UserCriteria#countGroupByRoleId（`@PermissionManagerRemains` の中）、PermissionCriteria#listByCodesOrdered（**H-04。新しい API なので、「直す44クラス」の数は変えない**） | H-04 |
 | RoleDeleteItemServiceImpl | RoleCriteria#findDefault・findIdByIdForUpdate・existsById（`@RoleExists` の中）・findById（`@RoleNotDefault` の中でも）・markDeleted、UserCriteria#countByRoleId（`@RoleNotInUse` の中）（**H-05。新しい API なので、「直す44クラス」の数は変えない**） | H-05 |
+| UserDeleteItemServiceImpl | RoleCriteria#findDefault・findIdByIdForUpdate、UserCriteria#findIdByIdForUpdateIncludingDeleted・existsById（`@UserExists` の中）・findById（`@UserDeletable` の中でも）・countGroupByRoleId（同）・markDeleted、LoanCriteria#listLentByUserId（同）、RolePermissionCriteria#listPermissionCodesByRoleId・listRoleIdsByPermissionCode（同）、PersistentLoginCriteria#listByUsername・deleteBySeriesIn（**G-05。新しい API なので、「直すクラス」の数は変えていない**） | G-05 |
 | UserSearchItemServiceImpl | UserCriteria#countBySearch・listBySearch、RoleCriteria#listByIdsIncludingDeleted、LoanCriteria#listLentByUserIds | G-01 |
 | UserSearchItemListServiceImpl | UserCriteria#listOptionsByKeyword | G-07 |
 | UserEntryItemRegistrar | UserCriteria#existsByUserCode・findByEmail（チェック用アノテーションの中）、RoleCriteria#existsById（同）、RoleCriteria#findDefault・findIdByIdForShare、UserCriteria#insert（**G-03。新しい API なので、「直す44クラス」の数は変えない**） | G-03 |
@@ -433,3 +437,4 @@ C-05 で直した EquipmentExistsCheck・EquipmentNotLentCheck は、対象外�
 | v1.27 | 2027-01-02 | ZPOP-489：5章の K-02 の行の「コードは I-02 の実装の前に直す」を、直した課題（ZPOP-491）に書き換えた |
 | v1.28 | 2027-01-02 | ZPOP-313：I-02 の詳細設計の修正（v1.1）で、CategoryCriteria に `listAllOrderedById` を足すと決めた（4.3・5章） |
 | v1.29 | 2027-01-02 | ZPOP-317：I-03 の詳細設計で、UserCriteria に `listAll`、LoanCriteria に `listByEquipmentIds` を足し、使う所に I-03 を足した（4.1・4.4・4.5・5章） |
+| v1.30 | 2027-01-02 | ZPOP-273：G-05 の詳細設計で、UserCriteria に `markDeleted`、PersistentLoginCriteria に `listByUsername`・`deleteBySeriesIn` を足し、使う所に G-05 を足した（4.1・4.7・5章） |
